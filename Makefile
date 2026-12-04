@@ -47,6 +47,10 @@ nft-demo: ## Create a collection, mint, transfer and burn an NFT
 app-demo: ## Create an app, link assets, freeze and unfreeze
 	./scripts/app-demo.sh
 
+dashboard: ## Run the developer dashboard (make dev in another terminal)
+	pnpm install --silent
+	pnpm --filter @mabed/dashboard dev
+
 reset: ## Wipe devnet state
 	./scripts/devnet.sh reset
 

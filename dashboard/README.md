@@ -1,6 +1,39 @@
-# Developer dashboard (planned, phase 2)
+# Mabed developer dashboard
 
-Create tokens and NFT collections without code, manage app namespaces, API keys,
-sponsorship budgets and webhooks.
+Vite + React + TypeScript. A client-side dashboard for the Mabed chain: connect a
+devnet key, create app namespaces and see the tokens and NFT collections linked to
+each app.
 
-Nothing here yet.
+## Run
+
+```bash
+# repository root, terminal 1
+make dev
+
+# terminal 2
+make dashboard
+```
+
+Open <http://localhost:5173> and press **«Использовать тестовый ключ девнета»**.
+The key is the public `sdk-dev` key created by the devnet script.
+
+## What works
+
+- Connect with a mnemonic (kept in `sessionStorage`, never sent anywhere).
+- List app namespaces owned by the connected key.
+- Create an app (name, slug, description) with a fee paid from the wallet.
+- App detail: status, quotas, linked tokens and NFT collections.
+
+## Next
+
+- Create a token from the app screen.
+- Create a collection and mint NFTs.
+- Freeze/unfreeze an app (operator key).
+- Raw transaction playground.
+
+## Notes
+
+- The devnet must allow browser CORS on RPC; `scripts/devnet.sh` sets
+  `cors_allowed_origins = ["*"]`.
+- The dashboard imports `@mabed/sdk` from the workspace (`sdk-ts`), so
+  `pnpm install` must run at the repository root.

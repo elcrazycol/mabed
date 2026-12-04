@@ -1418,6 +1418,82 @@ export const QueryParamsResponse = {
   },
 };
 
+export interface Msg {
+  CreateApp(request: MsgCreateApp): Promise<MsgCreateAppResponse>;
+  UpdateApp(request: MsgUpdateApp): Promise<MsgUpdateAppResponse>;
+  SetAppStatus(request: MsgSetAppStatus): Promise<MsgSetAppStatusResponse>;
+}
+
+export const MsgServiceName = "mabed.apps.v1.Msg";
+export class MsgClientImpl implements Msg {
+  private readonly rpc: Rpc;
+  private readonly service: string;
+  constructor(rpc: Rpc, opts?: { service?: string }) {
+    this.service = opts?.service || MsgServiceName;
+    this.rpc = rpc;
+    this.CreateApp = this.CreateApp.bind(this);
+    this.UpdateApp = this.UpdateApp.bind(this);
+    this.SetAppStatus = this.SetAppStatus.bind(this);
+  }
+  CreateApp(request: MsgCreateApp): Promise<MsgCreateAppResponse> {
+    const data = MsgCreateApp.encode(request).finish();
+    const promise = this.rpc.request(this.service, "CreateApp", data);
+    return promise.then((data) => MsgCreateAppResponse.decode(_m0.Reader.create(data)));
+  }
+
+  UpdateApp(request: MsgUpdateApp): Promise<MsgUpdateAppResponse> {
+    const data = MsgUpdateApp.encode(request).finish();
+    const promise = this.rpc.request(this.service, "UpdateApp", data);
+    return promise.then((data) => MsgUpdateAppResponse.decode(_m0.Reader.create(data)));
+  }
+
+  SetAppStatus(request: MsgSetAppStatus): Promise<MsgSetAppStatusResponse> {
+    const data = MsgSetAppStatus.encode(request).finish();
+    const promise = this.rpc.request(this.service, "SetAppStatus", data);
+    return promise.then((data) => MsgSetAppStatusResponse.decode(_m0.Reader.create(data)));
+  }
+}
+
+export interface Query {
+  App(request: QueryAppRequest): Promise<QueryAppResponse>;
+  AppsByOwner(request: QueryAppsByOwnerRequest): Promise<QueryAppsByOwnerResponse>;
+  Params(request: QueryParamsRequest): Promise<QueryParamsResponse>;
+}
+
+export const QueryServiceName = "mabed.apps.v1.Query";
+export class QueryClientImpl implements Query {
+  private readonly rpc: Rpc;
+  private readonly service: string;
+  constructor(rpc: Rpc, opts?: { service?: string }) {
+    this.service = opts?.service || QueryServiceName;
+    this.rpc = rpc;
+    this.App = this.App.bind(this);
+    this.AppsByOwner = this.AppsByOwner.bind(this);
+    this.Params = this.Params.bind(this);
+  }
+  App(request: QueryAppRequest): Promise<QueryAppResponse> {
+    const data = QueryAppRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "App", data);
+    return promise.then((data) => QueryAppResponse.decode(_m0.Reader.create(data)));
+  }
+
+  AppsByOwner(request: QueryAppsByOwnerRequest): Promise<QueryAppsByOwnerResponse> {
+    const data = QueryAppsByOwnerRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "AppsByOwner", data);
+    return promise.then((data) => QueryAppsByOwnerResponse.decode(_m0.Reader.create(data)));
+  }
+
+  Params(request: QueryParamsRequest): Promise<QueryParamsResponse> {
+    const data = QueryParamsRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "Params", data);
+    return promise.then((data) => QueryParamsResponse.decode(_m0.Reader.create(data)));
+  }
+}
+
+interface Rpc {
+  request(service: string, method: string, data: Uint8Array): Promise<Uint8Array>;
+}
+
 function bytesFromBase64(b64: string): Uint8Array {
   if ((globalThis as any).Buffer) {
     return Uint8Array.from(globalThis.Buffer.from(b64, "base64"));

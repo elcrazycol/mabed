@@ -32,7 +32,7 @@ jobs:
       - name: Test
         run: cd spikes/passkey && go test ./...
 
-  sdk:
+  js:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -43,9 +43,11 @@ jobs:
         with:
           node-version: "24"
           cache: pnpm
-          cache-dependency-path: sdk-ts/pnpm-lock.yaml
-      - run: cd sdk-ts && pnpm install --frozen-lockfile
-      - run: cd sdk-ts && pnpm typecheck
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @mabed/sdk typecheck
+      - run: pnpm --filter @mabed/dashboard typecheck
+      - run: pnpm --filter @mabed/dashboard build
 
   vuln:
     runs-on: ubuntu-latest

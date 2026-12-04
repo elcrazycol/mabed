@@ -45,6 +45,15 @@ make payments-demo   # memo, order-id idempotency, fee cap (CLI)
 make recovery-demo   # create account, guardians, recovery, key rotation
 ```
 
+The developer dashboard:
+
+```bash
+make dev             # terminal 1
+make dashboard       # terminal 2 → http://localhost:5173
+```
+
+Use the "тестовый ключ девнета" button to connect with the funded dev key.
+
 `make dev` creates two funded dev keys: `alice` (validator) and `sdk-dev`
 (the public Cosmos test mnemonic used by the SDK examples). See
 `sdk-ts/.env.example`.

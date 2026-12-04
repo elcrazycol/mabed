@@ -16,7 +16,7 @@ protoc \
   -I "$SDK_ROOT/proto" -I "$SDK/proto" -I "$GOGO" -I "$CPROTO/proto" \
   --plugin=protoc-gen-ts_proto=./node_modules/.bin/protoc-gen-ts_proto \
   --ts_proto_out=./src/gen \
-  --ts_proto_opt=esModuleInterop=true,outputServices=false,useOptionals=messages,useProtobufjs=true,enumsAsLiterals=true \
+  --ts_proto_opt=esModuleInterop=true,outputServices=default,outputClientImpl=true,useOptionals=messages,useProtobufjs=true,enumsAsLiterals=true \
   "$SDK_ROOT/proto/mabed/accounts/v1/accounts.proto" \
   "$SDK_ROOT/proto/mabed/payments/v1/payments.proto" \
   "$SDK_ROOT/proto/mabed/tokenfactory/v1/tokenfactory.proto" \

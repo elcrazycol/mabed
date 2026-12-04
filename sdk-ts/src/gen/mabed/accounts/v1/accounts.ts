@@ -2448,6 +2448,122 @@ export const QueryParamsResponse = {
   },
 };
 
+export interface Msg {
+  CreateAccount(request: MsgCreateAccount): Promise<MsgCreateAccountResponse>;
+  AddKey(request: MsgAddKey): Promise<MsgAddKeyResponse>;
+  RemoveKey(request: MsgRemoveKey): Promise<MsgRemoveKeyResponse>;
+  SetGuardians(request: MsgSetGuardians): Promise<MsgSetGuardiansResponse>;
+  InitiateRecovery(request: MsgInitiateRecovery): Promise<MsgInitiateRecoveryResponse>;
+  ExecuteRecovery(request: MsgExecuteRecovery): Promise<MsgExecuteRecoveryResponse>;
+  CancelRecovery(request: MsgCancelRecovery): Promise<MsgCancelRecoveryResponse>;
+}
+
+export const MsgServiceName = "mabed.accounts.v1.Msg";
+export class MsgClientImpl implements Msg {
+  private readonly rpc: Rpc;
+  private readonly service: string;
+  constructor(rpc: Rpc, opts?: { service?: string }) {
+    this.service = opts?.service || MsgServiceName;
+    this.rpc = rpc;
+    this.CreateAccount = this.CreateAccount.bind(this);
+    this.AddKey = this.AddKey.bind(this);
+    this.RemoveKey = this.RemoveKey.bind(this);
+    this.SetGuardians = this.SetGuardians.bind(this);
+    this.InitiateRecovery = this.InitiateRecovery.bind(this);
+    this.ExecuteRecovery = this.ExecuteRecovery.bind(this);
+    this.CancelRecovery = this.CancelRecovery.bind(this);
+  }
+  CreateAccount(request: MsgCreateAccount): Promise<MsgCreateAccountResponse> {
+    const data = MsgCreateAccount.encode(request).finish();
+    const promise = this.rpc.request(this.service, "CreateAccount", data);
+    return promise.then((data) => MsgCreateAccountResponse.decode(_m0.Reader.create(data)));
+  }
+
+  AddKey(request: MsgAddKey): Promise<MsgAddKeyResponse> {
+    const data = MsgAddKey.encode(request).finish();
+    const promise = this.rpc.request(this.service, "AddKey", data);
+    return promise.then((data) => MsgAddKeyResponse.decode(_m0.Reader.create(data)));
+  }
+
+  RemoveKey(request: MsgRemoveKey): Promise<MsgRemoveKeyResponse> {
+    const data = MsgRemoveKey.encode(request).finish();
+    const promise = this.rpc.request(this.service, "RemoveKey", data);
+    return promise.then((data) => MsgRemoveKeyResponse.decode(_m0.Reader.create(data)));
+  }
+
+  SetGuardians(request: MsgSetGuardians): Promise<MsgSetGuardiansResponse> {
+    const data = MsgSetGuardians.encode(request).finish();
+    const promise = this.rpc.request(this.service, "SetGuardians", data);
+    return promise.then((data) => MsgSetGuardiansResponse.decode(_m0.Reader.create(data)));
+  }
+
+  InitiateRecovery(request: MsgInitiateRecovery): Promise<MsgInitiateRecoveryResponse> {
+    const data = MsgInitiateRecovery.encode(request).finish();
+    const promise = this.rpc.request(this.service, "InitiateRecovery", data);
+    return promise.then((data) => MsgInitiateRecoveryResponse.decode(_m0.Reader.create(data)));
+  }
+
+  ExecuteRecovery(request: MsgExecuteRecovery): Promise<MsgExecuteRecoveryResponse> {
+    const data = MsgExecuteRecovery.encode(request).finish();
+    const promise = this.rpc.request(this.service, "ExecuteRecovery", data);
+    return promise.then((data) => MsgExecuteRecoveryResponse.decode(_m0.Reader.create(data)));
+  }
+
+  CancelRecovery(request: MsgCancelRecovery): Promise<MsgCancelRecoveryResponse> {
+    const data = MsgCancelRecovery.encode(request).finish();
+    const promise = this.rpc.request(this.service, "CancelRecovery", data);
+    return promise.then((data) => MsgCancelRecoveryResponse.decode(_m0.Reader.create(data)));
+  }
+}
+
+export interface Query {
+  Account(request: QueryAccountRequest): Promise<QueryAccountResponse>;
+  AccountByKey(request: QueryAccountByKeyRequest): Promise<QueryAccountByKeyResponse>;
+  PendingRecovery(request: QueryPendingRecoveryRequest): Promise<QueryPendingRecoveryResponse>;
+  Params(request: QueryParamsRequest): Promise<QueryParamsResponse>;
+}
+
+export const QueryServiceName = "mabed.accounts.v1.Query";
+export class QueryClientImpl implements Query {
+  private readonly rpc: Rpc;
+  private readonly service: string;
+  constructor(rpc: Rpc, opts?: { service?: string }) {
+    this.service = opts?.service || QueryServiceName;
+    this.rpc = rpc;
+    this.Account = this.Account.bind(this);
+    this.AccountByKey = this.AccountByKey.bind(this);
+    this.PendingRecovery = this.PendingRecovery.bind(this);
+    this.Params = this.Params.bind(this);
+  }
+  Account(request: QueryAccountRequest): Promise<QueryAccountResponse> {
+    const data = QueryAccountRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "Account", data);
+    return promise.then((data) => QueryAccountResponse.decode(_m0.Reader.create(data)));
+  }
+
+  AccountByKey(request: QueryAccountByKeyRequest): Promise<QueryAccountByKeyResponse> {
+    const data = QueryAccountByKeyRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "AccountByKey", data);
+    return promise.then((data) => QueryAccountByKeyResponse.decode(_m0.Reader.create(data)));
+  }
+
+  PendingRecovery(request: QueryPendingRecoveryRequest): Promise<QueryPendingRecoveryResponse> {
+    const data = QueryPendingRecoveryRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "PendingRecovery", data);
+    return promise.then((data) => QueryPendingRecoveryResponse.decode(_m0.Reader.create(data)));
+  }
+
+  Params(request: QueryParamsRequest): Promise<QueryParamsResponse> {
+    const data = QueryParamsRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "Params", data);
+    return promise.then((data) => QueryParamsResponse.decode(_m0.Reader.create(data)));
+  }
+}
+
+interface Rpc {
+  request(service: string, method: string, data: Uint8Array): Promise<Uint8Array>;
+}
+
 function bytesFromBase64(b64: string): Uint8Array {
   if ((globalThis as any).Buffer) {
     return Uint8Array.from(globalThis.Buffer.from(b64, "base64"));

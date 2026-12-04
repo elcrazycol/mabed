@@ -1969,6 +1969,106 @@ export const QueryParamsResponse = {
   },
 };
 
+export interface Msg {
+  CreateDenom(request: MsgCreateDenom): Promise<MsgCreateDenomResponse>;
+  Mint(request: MsgMint): Promise<MsgMintResponse>;
+  Burn(request: MsgBurn): Promise<MsgBurnResponse>;
+  ChangeAdmin(request: MsgChangeAdmin): Promise<MsgChangeAdminResponse>;
+  FreezeAccount(request: MsgFreezeAccount): Promise<MsgFreezeAccountResponse>;
+}
+
+export const MsgServiceName = "mabed.tokenfactory.v1.Msg";
+export class MsgClientImpl implements Msg {
+  private readonly rpc: Rpc;
+  private readonly service: string;
+  constructor(rpc: Rpc, opts?: { service?: string }) {
+    this.service = opts?.service || MsgServiceName;
+    this.rpc = rpc;
+    this.CreateDenom = this.CreateDenom.bind(this);
+    this.Mint = this.Mint.bind(this);
+    this.Burn = this.Burn.bind(this);
+    this.ChangeAdmin = this.ChangeAdmin.bind(this);
+    this.FreezeAccount = this.FreezeAccount.bind(this);
+  }
+  CreateDenom(request: MsgCreateDenom): Promise<MsgCreateDenomResponse> {
+    const data = MsgCreateDenom.encode(request).finish();
+    const promise = this.rpc.request(this.service, "CreateDenom", data);
+    return promise.then((data) => MsgCreateDenomResponse.decode(_m0.Reader.create(data)));
+  }
+
+  Mint(request: MsgMint): Promise<MsgMintResponse> {
+    const data = MsgMint.encode(request).finish();
+    const promise = this.rpc.request(this.service, "Mint", data);
+    return promise.then((data) => MsgMintResponse.decode(_m0.Reader.create(data)));
+  }
+
+  Burn(request: MsgBurn): Promise<MsgBurnResponse> {
+    const data = MsgBurn.encode(request).finish();
+    const promise = this.rpc.request(this.service, "Burn", data);
+    return promise.then((data) => MsgBurnResponse.decode(_m0.Reader.create(data)));
+  }
+
+  ChangeAdmin(request: MsgChangeAdmin): Promise<MsgChangeAdminResponse> {
+    const data = MsgChangeAdmin.encode(request).finish();
+    const promise = this.rpc.request(this.service, "ChangeAdmin", data);
+    return promise.then((data) => MsgChangeAdminResponse.decode(_m0.Reader.create(data)));
+  }
+
+  FreezeAccount(request: MsgFreezeAccount): Promise<MsgFreezeAccountResponse> {
+    const data = MsgFreezeAccount.encode(request).finish();
+    const promise = this.rpc.request(this.service, "FreezeAccount", data);
+    return promise.then((data) => MsgFreezeAccountResponse.decode(_m0.Reader.create(data)));
+  }
+}
+
+export interface Query {
+  Denom(request: QueryDenomRequest): Promise<QueryDenomResponse>;
+  DenomsByCreator(request: QueryDenomsByCreatorRequest): Promise<QueryDenomsByCreatorResponse>;
+  Freezes(request: QueryFreezesRequest): Promise<QueryFreezesResponse>;
+  Params(request: QueryParamsRequest): Promise<QueryParamsResponse>;
+}
+
+export const QueryServiceName = "mabed.tokenfactory.v1.Query";
+export class QueryClientImpl implements Query {
+  private readonly rpc: Rpc;
+  private readonly service: string;
+  constructor(rpc: Rpc, opts?: { service?: string }) {
+    this.service = opts?.service || QueryServiceName;
+    this.rpc = rpc;
+    this.Denom = this.Denom.bind(this);
+    this.DenomsByCreator = this.DenomsByCreator.bind(this);
+    this.Freezes = this.Freezes.bind(this);
+    this.Params = this.Params.bind(this);
+  }
+  Denom(request: QueryDenomRequest): Promise<QueryDenomResponse> {
+    const data = QueryDenomRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "Denom", data);
+    return promise.then((data) => QueryDenomResponse.decode(_m0.Reader.create(data)));
+  }
+
+  DenomsByCreator(request: QueryDenomsByCreatorRequest): Promise<QueryDenomsByCreatorResponse> {
+    const data = QueryDenomsByCreatorRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "DenomsByCreator", data);
+    return promise.then((data) => QueryDenomsByCreatorResponse.decode(_m0.Reader.create(data)));
+  }
+
+  Freezes(request: QueryFreezesRequest): Promise<QueryFreezesResponse> {
+    const data = QueryFreezesRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "Freezes", data);
+    return promise.then((data) => QueryFreezesResponse.decode(_m0.Reader.create(data)));
+  }
+
+  Params(request: QueryParamsRequest): Promise<QueryParamsResponse> {
+    const data = QueryParamsRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "Params", data);
+    return promise.then((data) => QueryParamsResponse.decode(_m0.Reader.create(data)));
+  }
+}
+
+interface Rpc {
+  request(service: string, method: string, data: Uint8Array): Promise<Uint8Array>;
+}
+
 function bytesFromBase64(b64: string): Uint8Array {
   if ((globalThis as any).Buffer) {
     return Uint8Array.from(globalThis.Buffer.from(b64, "base64"));

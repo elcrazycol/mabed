@@ -20,8 +20,10 @@ import {
   type GeneratedType,
 } from "@cosmjs/proto-signing";
 import {
+  QueryClient as StargateQueryClient,
   SigningStargateClient,
   coin,
+  createProtobufRpcClient,
   type DeliverTxResponse,
   type IndexedTx,
   type StdFee,
@@ -46,7 +48,11 @@ import {
   MsgCreateApp,
   MsgSetAppStatus,
   MsgUpdateApp,
+  QueryClientImpl as AppsQueryClient,
 } from "./gen/mabed/apps/v1/apps.ts";
+import { QueryClientImpl as TokenFactoryQueryClient } from "./gen/mabed/tokenfactory/v1/tokenfactory.ts";
+import { QueryClientImpl as NftFactoryQueryClient } from "./gen/mabed/nftfactory/v1/nftfactory.ts";
+import { connectComet } from "@cosmjs/tendermint-rpc";
 
 export const DENOM = "umbd";
 export const DEFAULT_RPC = "http://127.0.0.1:26657";
@@ -561,3 +567,41 @@ export async function setAppStatus(
     options.fee ?? defaultFee(),
   );
 }
+
+// ---------------------------------------------------------------------------
+// Queries
+// ---------------------------------------------------------------------------
+
+/** Typed read-only clients for the Mabed modules. */
+export interface MabedQueries {
+  apps: AppsQueryClient;
+  tokenfactory: TokenFactoryQueryClient;
+  nftfactory: NftFactoryQueryClient;
+  disconnect(): void;
+}
+
+/**
+ * Connects read-only clients. Queries are separate from the signing client
+ * because they do not need a key.
+ */
+export async function connectMabedQueries(rpc = DEFAULT_RPC): Promise<MabedQueries> {
+  const cometClient = await connectComet(rpc);
+  const queryClient = StargateQueryClient.withExtensions(cometClient);
+  const rpcClient = createProtobufRpcClient(queryClient);
+  return {
+    apps: new AppsQueryClient(rpcClient),
+    tokenfactory: new TokenFactoryQueryClient(rpcClient),
+    nftfactory: new NftFactoryQueryClient(rpcClient),
+    disconnect: () => cometClient.disconnect(),
+  };
+}
+
+/** Converts a bech32 address to the bytes the protobuf messages expect. */
+export function addressToBytes(address: string): Uint8Array {
+  return fromBech32(address).data;
+}
+
+// Public types used by the dashboard and other clients.
+export type { App as AppInfo, Params as AppParams } from "./gen/mabed/apps/v1/apps.ts";
+export type { DenomInfo as TokenInfo } from "./gen/mabed/tokenfactory/v1/tokenfactory.ts";
+export type { ClassInfo as NftCollectionInfo } from "./gen/mabed/nftfactory/v1/nftfactory.ts";

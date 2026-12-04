@@ -34,6 +34,8 @@ patch_genesis() {
 patch_config() {
   # Fast blocks and a reachable REST API for the devnet.
   perl -0pi -e 's/^timeout_commit = .*/timeout_commit = "1s"/m' "$MABED_HOME/config/config.toml"
+  # The dashboard runs in a browser and talks to RPC directly.
+  perl -0pi -e 's/^cors_allowed_origins = .*/cors_allowed_origins = ["*"]/m' "$MABED_HOME/config/config.toml"
   perl -0pi -e 's/(\[api\]\n)(?:[^\[]*?)enable = false/${1}enable = true/s' "$MABED_HOME/config/app.toml"
 }
 

@@ -673,6 +673,58 @@ export const QueryParamsResponse = {
   },
 };
 
+export interface Msg {
+  Transfer(request: MsgTransfer): Promise<MsgTransferResponse>;
+}
+
+export const MsgServiceName = "mabed.payments.v1.Msg";
+export class MsgClientImpl implements Msg {
+  private readonly rpc: Rpc;
+  private readonly service: string;
+  constructor(rpc: Rpc, opts?: { service?: string }) {
+    this.service = opts?.service || MsgServiceName;
+    this.rpc = rpc;
+    this.Transfer = this.Transfer.bind(this);
+  }
+  Transfer(request: MsgTransfer): Promise<MsgTransferResponse> {
+    const data = MsgTransfer.encode(request).finish();
+    const promise = this.rpc.request(this.service, "Transfer", data);
+    return promise.then((data) => MsgTransferResponse.decode(_m0.Reader.create(data)));
+  }
+}
+
+export interface Query {
+  Transfer(request: QueryTransferRequest): Promise<QueryTransferResponse>;
+  Params(request: QueryParamsRequest): Promise<QueryParamsResponse>;
+}
+
+export const QueryServiceName = "mabed.payments.v1.Query";
+export class QueryClientImpl implements Query {
+  private readonly rpc: Rpc;
+  private readonly service: string;
+  constructor(rpc: Rpc, opts?: { service?: string }) {
+    this.service = opts?.service || QueryServiceName;
+    this.rpc = rpc;
+    this.Transfer = this.Transfer.bind(this);
+    this.Params = this.Params.bind(this);
+  }
+  Transfer(request: QueryTransferRequest): Promise<QueryTransferResponse> {
+    const data = QueryTransferRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "Transfer", data);
+    return promise.then((data) => QueryTransferResponse.decode(_m0.Reader.create(data)));
+  }
+
+  Params(request: QueryParamsRequest): Promise<QueryParamsResponse> {
+    const data = QueryParamsRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "Params", data);
+    return promise.then((data) => QueryParamsResponse.decode(_m0.Reader.create(data)));
+  }
+}
+
+interface Rpc {
+  request(service: string, method: string, data: Uint8Array): Promise<Uint8Array>;
+}
+
 function bytesFromBase64(b64: string): Uint8Array {
   if ((globalThis as any).Buffer) {
     return Uint8Array.from(globalThis.Buffer.from(b64, "base64"));

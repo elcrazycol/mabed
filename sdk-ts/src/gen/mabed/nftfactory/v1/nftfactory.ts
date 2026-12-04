@@ -2183,6 +2183,114 @@ export const QueryParamsResponse = {
   },
 };
 
+export interface Msg {
+  CreateClass(request: MsgCreateClass): Promise<MsgCreateClassResponse>;
+  MintNFT(request: MsgMintNFT): Promise<MsgMintNFTResponse>;
+  BurnNFT(request: MsgBurnNFT): Promise<MsgBurnNFTResponse>;
+  TransferNFT(request: MsgTransferNFT): Promise<MsgTransferNFTResponse>;
+}
+
+export const MsgServiceName = "mabed.nftfactory.v1.Msg";
+export class MsgClientImpl implements Msg {
+  private readonly rpc: Rpc;
+  private readonly service: string;
+  constructor(rpc: Rpc, opts?: { service?: string }) {
+    this.service = opts?.service || MsgServiceName;
+    this.rpc = rpc;
+    this.CreateClass = this.CreateClass.bind(this);
+    this.MintNFT = this.MintNFT.bind(this);
+    this.BurnNFT = this.BurnNFT.bind(this);
+    this.TransferNFT = this.TransferNFT.bind(this);
+  }
+  CreateClass(request: MsgCreateClass): Promise<MsgCreateClassResponse> {
+    const data = MsgCreateClass.encode(request).finish();
+    const promise = this.rpc.request(this.service, "CreateClass", data);
+    return promise.then((data) => MsgCreateClassResponse.decode(_m0.Reader.create(data)));
+  }
+
+  MintNFT(request: MsgMintNFT): Promise<MsgMintNFTResponse> {
+    const data = MsgMintNFT.encode(request).finish();
+    const promise = this.rpc.request(this.service, "MintNFT", data);
+    return promise.then((data) => MsgMintNFTResponse.decode(_m0.Reader.create(data)));
+  }
+
+  BurnNFT(request: MsgBurnNFT): Promise<MsgBurnNFTResponse> {
+    const data = MsgBurnNFT.encode(request).finish();
+    const promise = this.rpc.request(this.service, "BurnNFT", data);
+    return promise.then((data) => MsgBurnNFTResponse.decode(_m0.Reader.create(data)));
+  }
+
+  TransferNFT(request: MsgTransferNFT): Promise<MsgTransferNFTResponse> {
+    const data = MsgTransferNFT.encode(request).finish();
+    const promise = this.rpc.request(this.service, "TransferNFT", data);
+    return promise.then((data) => MsgTransferNFTResponse.decode(_m0.Reader.create(data)));
+  }
+}
+
+export interface Query {
+  ClassInfo(request: QueryClassInfoRequest): Promise<QueryClassInfoResponse>;
+  ClassesByCreator(request: QueryClassesByCreatorRequest): Promise<QueryClassesByCreatorResponse>;
+  NFT(request: QueryNFTRequest): Promise<QueryNFTResponse>;
+  NFTsByClass(request: QueryNFTsByClassRequest): Promise<QueryNFTsByClassResponse>;
+  NFTsByOwner(request: QueryNFTsByOwnerRequest): Promise<QueryNFTsByOwnerResponse>;
+  Params(request: QueryParamsRequest): Promise<QueryParamsResponse>;
+}
+
+export const QueryServiceName = "mabed.nftfactory.v1.Query";
+export class QueryClientImpl implements Query {
+  private readonly rpc: Rpc;
+  private readonly service: string;
+  constructor(rpc: Rpc, opts?: { service?: string }) {
+    this.service = opts?.service || QueryServiceName;
+    this.rpc = rpc;
+    this.ClassInfo = this.ClassInfo.bind(this);
+    this.ClassesByCreator = this.ClassesByCreator.bind(this);
+    this.NFT = this.NFT.bind(this);
+    this.NFTsByClass = this.NFTsByClass.bind(this);
+    this.NFTsByOwner = this.NFTsByOwner.bind(this);
+    this.Params = this.Params.bind(this);
+  }
+  ClassInfo(request: QueryClassInfoRequest): Promise<QueryClassInfoResponse> {
+    const data = QueryClassInfoRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "ClassInfo", data);
+    return promise.then((data) => QueryClassInfoResponse.decode(_m0.Reader.create(data)));
+  }
+
+  ClassesByCreator(request: QueryClassesByCreatorRequest): Promise<QueryClassesByCreatorResponse> {
+    const data = QueryClassesByCreatorRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "ClassesByCreator", data);
+    return promise.then((data) => QueryClassesByCreatorResponse.decode(_m0.Reader.create(data)));
+  }
+
+  NFT(request: QueryNFTRequest): Promise<QueryNFTResponse> {
+    const data = QueryNFTRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "NFT", data);
+    return promise.then((data) => QueryNFTResponse.decode(_m0.Reader.create(data)));
+  }
+
+  NFTsByClass(request: QueryNFTsByClassRequest): Promise<QueryNFTsByClassResponse> {
+    const data = QueryNFTsByClassRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "NFTsByClass", data);
+    return promise.then((data) => QueryNFTsByClassResponse.decode(_m0.Reader.create(data)));
+  }
+
+  NFTsByOwner(request: QueryNFTsByOwnerRequest): Promise<QueryNFTsByOwnerResponse> {
+    const data = QueryNFTsByOwnerRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "NFTsByOwner", data);
+    return promise.then((data) => QueryNFTsByOwnerResponse.decode(_m0.Reader.create(data)));
+  }
+
+  Params(request: QueryParamsRequest): Promise<QueryParamsResponse> {
+    const data = QueryParamsRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "Params", data);
+    return promise.then((data) => QueryParamsResponse.decode(_m0.Reader.create(data)));
+  }
+}
+
+interface Rpc {
+  request(service: string, method: string, data: Uint8Array): Promise<Uint8Array>;
+}
+
 function bytesFromBase64(b64: string): Uint8Array {
   if ((globalThis as any).Buffer) {
     return Uint8Array.from(globalThis.Buffer.from(b64, "base64"));
