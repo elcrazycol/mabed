@@ -10,6 +10,7 @@ import (
 
 	accountstypes "github.com/mabed/mabed/x/accounts/types"
 	feeskeeper "github.com/mabed/mabed/x/fees/keeper"
+	tokenfactorytypes "github.com/mabed/mabed/x/tokenfactory/types"
 )
 
 // AuthAccountKeeper is the part of x/auth the account decorator needs.
@@ -90,17 +91,10 @@ func NewAutoCreateAccountDecorator(ak AuthAccountKeeper) AutoCreateAccountDecora
 }
 
 func (d AutoCreateAccountDecorator) AnteHandle(ctx sdk.Context, tx sdk.Tx, simulate bool, next sdk.AnteHandler) (sdk.Context, error) {
-	feeTx, isFeeTx := tx.(sdk.FeeTx)
 	for _, msg := range tx.GetMsgs() {
 		create, ok := msg.(*accountstypes.MsgCreateAccount)
 		if !ok {
 			continue
-		}
-		// Account creation writes two accounts and a key index. Requiring a
-		// non-zero fee (paid by the user or a sponsor) keeps it from becoming a
-		// free state-bloat primitive.
-		if !simulate && (!isFeeTx || feeTx.GetFee().IsZero()) {
-			return ctx, accountstypes.ErrCreationFeeRequired
 		}
 		pk, err := accountstypes.ParseSecp256k1PubKey(create.InitialPubkey)
 		if err != nil {
@@ -137,7 +131,21 @@ func (d FeeGuardDecorator) AnteHandle(ctx sdk.Context, tx sdk.Tx, simulate bool,
 	if !ok {
 		return ctx, accountstypes.ErrUnauthorized.Wrap("transaction must expose a fee")
 	}
-	if err := d.keeper.CheckFee(ctx, feeTx.GetFee()); err != nil {
+	fee := feeTx.GetFee()
+	if fee.IsZero() {
+		// Creating an account or a token writes state and must not be free.
+		// A sponsor pays a real fee through x/feegrant, so this stays
+		// compatible with sponsored onboarding.
+		for _, msg := range tx.GetMsgs() {
+			switch msg.(type) {
+			case *accountstypes.MsgCreateAccount:
+				return ctx, accountstypes.ErrCreationFeeRequired
+			case *tokenfactorytypes.MsgCreateDenom:
+				return ctx, tokenfactorytypes.ErrCreationFeeRequired
+			}
+		}
+	}
+	if err := d.keeper.CheckFee(ctx, fee); err != nil {
 		return ctx, err
 	}
 	return next(ctx, tx, simulate)

@@ -99,6 +99,9 @@ import (
 	paymentskeeper "github.com/mabed/mabed/x/payments/keeper"
 	paymentsmodule "github.com/mabed/mabed/x/payments/module"
 	paymentstypes "github.com/mabed/mabed/x/payments/types"
+	tokenfactorykeeper "github.com/mabed/mabed/x/tokenfactory/keeper"
+	tokenfactorymodule "github.com/mabed/mabed/x/tokenfactory/module"
+	tokenfactorytypes "github.com/mabed/mabed/x/tokenfactory/types"
 )
 
 const appName = "mabed"
@@ -116,6 +119,7 @@ var (
 		stakingtypes.NotBondedPoolName:      {authtypes.Burner, authtypes.Staking},
 		stakingtypes.KeyRotationFeePoolName: {authtypes.Burner},
 		govtypes.ModuleName:                 {authtypes.Burner},
+		tokenfactorytypes.ModuleName:        {authtypes.Minter, authtypes.Burner},
 	}
 )
 
@@ -155,9 +159,10 @@ type SimApp struct {
 	EpochsKeeper   *epochskeeper.Keeper
 
 	// mabed keepers
-	AccountsKeeper accountskeeper.Keeper
-	PaymentsKeeper paymentskeeper.Keeper
-	FeesKeeper     feeskeeper.Keeper
+	AccountsKeeper     accountskeeper.Keeper
+	PaymentsKeeper     paymentskeeper.Keeper
+	FeesKeeper         feeskeeper.Keeper
+	TokenFactoryKeeper tokenfactorykeeper.Keeper
 
 	// the module manager
 	ModuleManager      *module.Manager
@@ -263,6 +268,7 @@ func NewSimApp(
 		accountstypes.StoreKey,
 		paymentstypes.StoreKey,
 		feestypes.StoreKey,
+		tokenfactorytypes.StoreKey,
 	)
 
 	stores := make([]storetypes.StoreKey, 0, len(keys))
@@ -336,6 +342,14 @@ func NewSimApp(
 		app.BankKeeper,
 		authority,
 	)
+	app.TokenFactoryKeeper = tokenfactorykeeper.NewKeeper(
+		appCodec,
+		runtime.NewKVStoreService(keys[tokenfactorytypes.StoreKey]),
+		app.BankKeeper,
+		authority,
+	)
+	// Freezes are enforced by the bank keeper on every send.
+	app.BankKeeper.AppendSendRestriction(app.TokenFactoryKeeper.SendRestriction)
 
 	txConfig, err := authtx.NewTxConfigWithOptions(
 		appCodec,
@@ -505,6 +519,7 @@ func NewSimApp(
 		accountsmodule.NewAppModule(appCodec, app.AccountsKeeper),
 		paymentsmodule.NewAppModule(appCodec, app.PaymentsKeeper),
 		feesmodule.NewAppModule(appCodec, app.FeesKeeper),
+		tokenfactorymodule.NewAppModule(appCodec, app.TokenFactoryKeeper),
 	)
 
 	// BasicModuleManager defines the module BasicManager is in charge of setting up basic,
@@ -558,6 +573,7 @@ func NewSimApp(
 		accountstypes.ModuleName,
 		paymentstypes.ModuleName,
 		feestypes.ModuleName,
+		tokenfactorytypes.ModuleName,
 		distrtypes.ModuleName,
 		stakingtypes.ModuleName,
 		slashingtypes.ModuleName,
@@ -580,6 +596,7 @@ func NewSimApp(
 		accountstypes.ModuleName,
 		paymentstypes.ModuleName,
 		feestypes.ModuleName,
+		tokenfactorytypes.ModuleName,
 		distrtypes.ModuleName,
 		stakingtypes.ModuleName,
 		slashingtypes.ModuleName,

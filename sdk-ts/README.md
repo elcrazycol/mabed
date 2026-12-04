@@ -35,11 +35,30 @@ const payment = await transfer(ctx, {
 console.log(payment.code, payment.transactionHash);
 ```
 
+## Token factory
+
+```ts
+import { connectMabed, createToken, mintToken, freezeToken } from "@mabed/sdk";
+
+const ctx = await connectMabed({ rpc, mnemonic });
+
+const { denom } = await createToken(ctx, {
+  subdenom: "coffee",
+  name: "Coffee Coin",
+  symbol: "COFFEE",
+  decimals: 6,
+});
+
+await mintToken(ctx, { denom, amount: "1000000", recipient: ctx.address });
+await freezeToken(ctx, { denom, account: "mbd1...", frozen: true });
+```
+
 ## What is covered
 
 - `connectMabed` — wallet + signing client with the Mabed registry.
 - `createAccount` — protocol account creation (requires a fee or a sponsor).
 - `transfer` — payment with memo and idempotent `orderId`.
+- `createToken`, `mintToken`, `burnToken`, `freezeToken`, `denomFor`.
 - `waitForTx` — wait until a transaction is indexed.
 - `addressFromMnemonic`, `pubkeyFromMnemonic` — account helpers.
 
@@ -60,6 +79,7 @@ The examples use public, valueless keys:
 ```bash
 make dev            # repository root, terminal 1
 pnpm checkout       # signup, pay, receipt, duplicate rejected
+pnpm token-demo     # create, mint, transfer, freeze, unfreeze, burn
 pnpm transfer       # plain bank send through the same registry
 ```
 

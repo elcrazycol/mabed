@@ -8,7 +8,8 @@
     "transfer": "tsx --env-file-if-exists=.env examples/transfer.ts",
     "checkout": "tsx --env-file-if-exists=.env examples/checkout.ts",
     "gen": "./scripts/gen-proto.sh",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "token-demo": "tsx --env-file-if-exists=.env examples/token.ts"
   },
   "dependencies": {
     "@cosmjs/crypto": "^0.39.0",

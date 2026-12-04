@@ -38,6 +38,9 @@ recovery-demo: ## Run the account recovery and key rotation demo
 checkout-demo: ## Run the TypeScript checkout example
 	cd sdk-ts && pnpm install --silent && pnpm checkout
 
+token-demo: ## Create, mint, freeze and burn an app token
+	./scripts/token-demo.sh
+
 reset: ## Wipe devnet state
 	./scripts/devnet.sh reset
 

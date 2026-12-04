@@ -29,6 +29,12 @@ import {
 
 import { MsgCreateAccount } from "./gen/mabed/accounts/v1/accounts.ts";
 import { MsgTransfer } from "./gen/mabed/payments/v1/payments.ts";
+import {
+  MsgBurn,
+  MsgCreateDenom,
+  MsgFreezeAccount,
+  MsgMint,
+} from "./gen/mabed/tokenfactory/v1/tokenfactory.ts";
 
 export const DENOM = "umbd";
 export const DEFAULT_RPC = "http://127.0.0.1:26657";
@@ -36,6 +42,10 @@ export const DEFAULT_RPC = "http://127.0.0.1:26657";
 export const TYPE_URL = {
   createAccount: "/mabed.accounts.v1.MsgCreateAccount",
   transfer: "/mabed.payments.v1.MsgTransfer",
+  createDenom: "/mabed.tokenfactory.v1.MsgCreateDenom",
+  mint: "/mabed.tokenfactory.v1.MsgMint",
+  burn: "/mabed.tokenfactory.v1.MsgBurn",
+  freeze: "/mabed.tokenfactory.v1.MsgFreezeAccount",
 } as const;
 
 /** Registers Mabed messages on a CosmJS registry. */
@@ -46,6 +56,10 @@ export function mabedRegistry(): Registry {
     MsgCreateAccount as unknown as GeneratedType,
   );
   registry.register(TYPE_URL.transfer, MsgTransfer as unknown as GeneratedType);
+  registry.register(TYPE_URL.createDenom, MsgCreateDenom as unknown as GeneratedType);
+  registry.register(TYPE_URL.mint, MsgMint as unknown as GeneratedType);
+  registry.register(TYPE_URL.burn, MsgBurn as unknown as GeneratedType);
+  registry.register(TYPE_URL.freeze, MsgFreezeAccount as unknown as GeneratedType);
   return registry;
 }
 
@@ -182,4 +196,126 @@ export async function waitForTx(
 /** Formats a coin for human output. */
 export function formatCoin(amount: string, denom = DENOM): string {
   return `${amount} ${denom}`;
+}
+
+// ---------------------------------------------------------------------------
+// Token factory
+// ---------------------------------------------------------------------------
+
+/** Canonical denom of an app token. */
+export function denomFor(address: string, subdenom: string): string {
+  return `factory/${address}/${subdenom}`;
+}
+
+export interface CreateTokenOptions {
+  subdenom: string;
+  name: string;
+  symbol: string;
+  decimals?: number;
+  description?: string;
+  uri?: string;
+  /** Defaults to the creator. */
+  admin?: string;
+  fee?: StdFee;
+}
+
+/**
+ * Creates an app token. The transaction must carry a non-zero fee, which keeps
+ * token creation from being free state bloat.
+ */
+export async function createToken(
+  ctx: MabedContext,
+  options: CreateTokenOptions,
+): Promise<{ denom: string; response: DeliverTxResponse }> {
+  const msg = {
+    creator: fromBech32(ctx.address).data,
+    subdenom: options.subdenom,
+    name: options.name,
+    symbol: options.symbol,
+    decimals: options.decimals ?? 6,
+    description: options.description ?? "",
+    uri: options.uri ?? "",
+    admin: fromBech32(options.admin ?? ctx.address).data,
+  };
+  const response = await ctx.client.signAndBroadcast(
+    ctx.address,
+    [{ typeUrl: TYPE_URL.createDenom, value: msg }],
+    options.fee ?? defaultFee(),
+  );
+  return { denom: denomFor(ctx.address, options.subdenom), response };
+}
+
+export interface MintTokenOptions {
+  denom: string;
+  amount: string;
+  recipient: string;
+  fee?: StdFee;
+}
+
+/** Mints tokens. The wallet must be the token admin. */
+export async function mintToken(
+  ctx: MabedContext,
+  options: MintTokenOptions,
+): Promise<DeliverTxResponse> {
+  const msg = {
+    authority: fromBech32(ctx.address).data,
+    denom: options.denom,
+    amount: { denom: options.denom, amount: options.amount },
+    recipient: fromBech32(options.recipient).data,
+  };
+  return ctx.client.signAndBroadcast(
+    ctx.address,
+    [{ typeUrl: TYPE_URL.mint, value: msg }],
+    options.fee ?? defaultFee(),
+  );
+}
+
+export interface BurnTokenOptions {
+  denom: string;
+  amount: string;
+  from: string;
+  fee?: StdFee;
+}
+
+/** Burns tokens held by an account. The wallet must be the token admin. */
+export async function burnToken(
+  ctx: MabedContext,
+  options: BurnTokenOptions,
+): Promise<DeliverTxResponse> {
+  const msg = {
+    authority: fromBech32(ctx.address).data,
+    denom: options.denom,
+    amount: { denom: options.denom, amount: options.amount },
+    from: fromBech32(options.from).data,
+  };
+  return ctx.client.signAndBroadcast(
+    ctx.address,
+    [{ typeUrl: TYPE_URL.burn, value: msg }],
+    options.fee ?? defaultFee(),
+  );
+}
+
+export interface FreezeTokenOptions {
+  denom: string;
+  account: string;
+  frozen: boolean;
+  fee?: StdFee;
+}
+
+/** Freezes or unfreezes an account for a token. The wallet must be the admin. */
+export async function freezeToken(
+  ctx: MabedContext,
+  options: FreezeTokenOptions,
+): Promise<DeliverTxResponse> {
+  const msg = {
+    authority: fromBech32(ctx.address).data,
+    denom: options.denom,
+    account: fromBech32(options.account).data,
+    frozen: options.frozen,
+  };
+  return ctx.client.signAndBroadcast(
+    ctx.address,
+    [{ typeUrl: TYPE_URL.freeze, value: msg }],
+    options.fee ?? defaultFee(),
+  );
 }

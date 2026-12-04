@@ -11,7 +11,8 @@ learn what "gas" means.
 
 - **Status:** pre-alpha. Phase 0 complete. Phase 1 complete: protocol accounts,
   key rotation and recovery, payments with order-id idempotency, fee allowlist
-  and cap, sponsored gas, TypeScript SDK and a checkout example.
+  and cap, sponsored gas, TypeScript SDK and a checkout example. Phase 2 in
+  progress: the token factory is live.
 - **Stack:** Cosmos SDK + CometBFT, no general VM in v1.
 - **License:** Apache-2.0 (`LICENSE` file to be added before the first public release).
 
