@@ -20,6 +20,7 @@ protoc \
   "$SDK_ROOT/proto/mabed/accounts/v1/accounts.proto" \
   "$SDK_ROOT/proto/mabed/payments/v1/payments.proto" \
   "$SDK_ROOT/proto/mabed/tokenfactory/v1/tokenfactory.proto" \
+  "$SDK_ROOT/proto/mabed/nftfactory/v1/nftfactory.proto" \
   "$SDK/proto/cosmos/base/v1beta1/coin.proto"
 
 echo "generated into sdk-ts/src/gen"

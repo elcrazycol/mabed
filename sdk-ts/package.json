@@ -9,7 +9,8 @@
     "checkout": "tsx --env-file-if-exists=.env examples/checkout.ts",
     "gen": "./scripts/gen-proto.sh",
     "typecheck": "tsc --noEmit",
-    "token-demo": "tsx --env-file-if-exists=.env examples/token.ts"
+    "token-demo": "tsx --env-file-if-exists=.env examples/token.ts",
+    "nft-demo": "tsx --env-file-if-exists=.env examples/nft.ts"
   },
   "dependencies": {
     "@cosmjs/crypto": "^0.39.0",

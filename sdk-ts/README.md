@@ -53,12 +53,30 @@ await mintToken(ctx, { denom, amount: "1000000", recipient: ctx.address });
 await freezeToken(ctx, { denom, account: "mbd1...", frozen: true });
 ```
 
+## NFT factory
+
+```ts
+import { connectMabed, createNftCollection, mintNft, transferNft } from "@mabed/sdk";
+
+const ctx = await connectMabed({ rpc, mnemonic });
+
+const { classId } = await createNftCollection(ctx, {
+  subdenom: "tickets",
+  name: "Event Tickets",
+  symbol: "TIX",
+});
+
+await mintNft(ctx, { classId, nftId: "ticket-1", recipient: ctx.address });
+await transferNft(ctx, { classId, nftId: "ticket-1", recipient: "mbd1..." });
+```
+
 ## What is covered
 
 - `connectMabed` — wallet + signing client with the Mabed registry.
 - `createAccount` — protocol account creation (requires a fee or a sponsor).
 - `transfer` — payment with memo and idempotent `orderId`.
 - `createToken`, `mintToken`, `burnToken`, `freezeToken`, `denomFor`.
+- `createNftCollection`, `mintNft`, `transferNft`, `burnNft`, `classIdFor`.
 - `waitForTx` — wait until a transaction is indexed.
 - `addressFromMnemonic`, `pubkeyFromMnemonic` — account helpers.
 
@@ -80,6 +98,7 @@ The examples use public, valueless keys:
 make dev            # repository root, terminal 1
 pnpm checkout       # signup, pay, receipt, duplicate rejected
 pnpm token-demo     # create, mint, transfer, freeze, unfreeze, burn
+pnpm nft-demo       # create collection, mint, transfer, burn
 pnpm transfer       # plain bank send through the same registry
 ```
 

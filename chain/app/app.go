@@ -102,6 +102,10 @@ import (
 	tokenfactorykeeper "github.com/mabed/mabed/x/tokenfactory/keeper"
 	tokenfactorymodule "github.com/mabed/mabed/x/tokenfactory/module"
 	tokenfactorytypes "github.com/mabed/mabed/x/tokenfactory/types"
+
+	nftfactorykeeper "github.com/mabed/mabed/x/nftfactory/keeper"
+	nftfactorymodule "github.com/mabed/mabed/x/nftfactory/module"
+	nftfactorytypes "github.com/mabed/mabed/x/nftfactory/types"
 )
 
 const appName = "mabed"
@@ -163,6 +167,7 @@ type SimApp struct {
 	PaymentsKeeper     paymentskeeper.Keeper
 	FeesKeeper         feeskeeper.Keeper
 	TokenFactoryKeeper tokenfactorykeeper.Keeper
+	NFTFactoryKeeper   nftfactorykeeper.Keeper
 
 	// the module manager
 	ModuleManager      *module.Manager
@@ -269,6 +274,7 @@ func NewSimApp(
 		paymentstypes.StoreKey,
 		feestypes.StoreKey,
 		tokenfactorytypes.StoreKey,
+		nftfactorytypes.StoreKey,
 	)
 
 	stores := make([]storetypes.StoreKey, 0, len(keys))
@@ -350,6 +356,12 @@ func NewSimApp(
 	)
 	// Freezes are enforced by the bank keeper on every send.
 	app.BankKeeper.AppendSendRestriction(app.TokenFactoryKeeper.SendRestriction)
+
+	app.NFTFactoryKeeper = nftfactorykeeper.NewKeeper(
+		appCodec,
+		runtime.NewKVStoreService(keys[nftfactorytypes.StoreKey]),
+		authority,
+	)
 
 	txConfig, err := authtx.NewTxConfigWithOptions(
 		appCodec,
@@ -520,6 +532,7 @@ func NewSimApp(
 		paymentsmodule.NewAppModule(appCodec, app.PaymentsKeeper),
 		feesmodule.NewAppModule(appCodec, app.FeesKeeper),
 		tokenfactorymodule.NewAppModule(appCodec, app.TokenFactoryKeeper),
+		nftfactorymodule.NewAppModule(appCodec, app.NFTFactoryKeeper),
 	)
 
 	// BasicModuleManager defines the module BasicManager is in charge of setting up basic,
@@ -574,6 +587,7 @@ func NewSimApp(
 		paymentstypes.ModuleName,
 		feestypes.ModuleName,
 		tokenfactorytypes.ModuleName,
+		nftfactorytypes.ModuleName,
 		distrtypes.ModuleName,
 		stakingtypes.ModuleName,
 		slashingtypes.ModuleName,
@@ -597,6 +611,7 @@ func NewSimApp(
 		paymentstypes.ModuleName,
 		feestypes.ModuleName,
 		tokenfactorytypes.ModuleName,
+		nftfactorytypes.ModuleName,
 		distrtypes.ModuleName,
 		stakingtypes.ModuleName,
 		slashingtypes.ModuleName,

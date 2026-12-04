@@ -35,6 +35,12 @@ import {
   MsgFreezeAccount,
   MsgMint,
 } from "./gen/mabed/tokenfactory/v1/tokenfactory.ts";
+import {
+  MsgBurnNFT,
+  MsgCreateClass,
+  MsgMintNFT,
+  MsgTransferNFT,
+} from "./gen/mabed/nftfactory/v1/nftfactory.ts";
 
 export const DENOM = "umbd";
 export const DEFAULT_RPC = "http://127.0.0.1:26657";
@@ -46,6 +52,10 @@ export const TYPE_URL = {
   mint: "/mabed.tokenfactory.v1.MsgMint",
   burn: "/mabed.tokenfactory.v1.MsgBurn",
   freeze: "/mabed.tokenfactory.v1.MsgFreezeAccount",
+  createClass: "/mabed.nftfactory.v1.MsgCreateClass",
+  mintNft: "/mabed.nftfactory.v1.MsgMintNFT",
+  burnNft: "/mabed.nftfactory.v1.MsgBurnNFT",
+  transferNft: "/mabed.nftfactory.v1.MsgTransferNFT",
 } as const;
 
 /** Registers Mabed messages on a CosmJS registry. */
@@ -60,6 +70,10 @@ export function mabedRegistry(): Registry {
   registry.register(TYPE_URL.mint, MsgMint as unknown as GeneratedType);
   registry.register(TYPE_URL.burn, MsgBurn as unknown as GeneratedType);
   registry.register(TYPE_URL.freeze, MsgFreezeAccount as unknown as GeneratedType);
+  registry.register(TYPE_URL.createClass, MsgCreateClass as unknown as GeneratedType);
+  registry.register(TYPE_URL.mintNft, MsgMintNFT as unknown as GeneratedType);
+  registry.register(TYPE_URL.burnNft, MsgBurnNFT as unknown as GeneratedType);
+  registry.register(TYPE_URL.transferNft, MsgTransferNFT as unknown as GeneratedType);
   return registry;
 }
 
@@ -316,6 +330,127 @@ export async function freezeToken(
   return ctx.client.signAndBroadcast(
     ctx.address,
     [{ typeUrl: TYPE_URL.freeze, value: msg }],
+    options.fee ?? defaultFee(),
+  );
+}
+
+// ---------------------------------------------------------------------------
+// NFT factory
+// ---------------------------------------------------------------------------
+
+/** Canonical id of an NFT collection. */
+export function classIdFor(address: string, subdenom: string): string {
+  return `class/${address}/${subdenom}`;
+}
+
+export interface CreateNftCollectionOptions {
+  subdenom: string;
+  name: string;
+  symbol: string;
+  description?: string;
+  uri?: string;
+  uriHash?: string;
+  /** Defaults to the creator. */
+  admin?: string;
+  fee?: StdFee;
+}
+
+/** Creates an NFT collection. The transaction must carry a non-zero fee. */
+export async function createNftCollection(
+  ctx: MabedContext,
+  options: CreateNftCollectionOptions,
+): Promise<{ classId: string; response: DeliverTxResponse }> {
+  const msg = {
+    creator: fromBech32(ctx.address).data,
+    subdenom: options.subdenom,
+    name: options.name,
+    symbol: options.symbol,
+    description: options.description ?? "",
+    uri: options.uri ?? "",
+    uriHash: options.uriHash ?? "",
+    admin: fromBech32(options.admin ?? ctx.address).data,
+  };
+  const response = await ctx.client.signAndBroadcast(
+    ctx.address,
+    [{ typeUrl: TYPE_URL.createClass, value: msg }],
+    options.fee ?? defaultFee(),
+  );
+  return { classId: classIdFor(ctx.address, options.subdenom), response };
+}
+
+export interface MintNftOptions {
+  classId: string;
+  nftId: string;
+  recipient: string;
+  uri?: string;
+  uriHash?: string;
+  fee?: StdFee;
+}
+
+/** Mints an NFT. The wallet must be the collection admin. */
+export async function mintNft(
+  ctx: MabedContext,
+  options: MintNftOptions,
+): Promise<DeliverTxResponse> {
+  const msg = {
+    authority: fromBech32(ctx.address).data,
+    classId: options.classId,
+    nftId: options.nftId,
+    uri: options.uri ?? "",
+    uriHash: options.uriHash ?? "",
+    recipient: fromBech32(options.recipient).data,
+  };
+  return ctx.client.signAndBroadcast(
+    ctx.address,
+    [{ typeUrl: TYPE_URL.mintNft, value: msg }],
+    options.fee ?? defaultFee(),
+  );
+}
+
+export interface TransferNftOptions {
+  classId: string;
+  nftId: string;
+  recipient: string;
+  fee?: StdFee;
+}
+
+/** Transfers an NFT. The wallet must be the current owner. */
+export async function transferNft(
+  ctx: MabedContext,
+  options: TransferNftOptions,
+): Promise<DeliverTxResponse> {
+  const msg = {
+    authority: fromBech32(ctx.address).data,
+    classId: options.classId,
+    nftId: options.nftId,
+    recipient: fromBech32(options.recipient).data,
+  };
+  return ctx.client.signAndBroadcast(
+    ctx.address,
+    [{ typeUrl: TYPE_URL.transferNft, value: msg }],
+    options.fee ?? defaultFee(),
+  );
+}
+
+export interface BurnNftOptions {
+  classId: string;
+  nftId: string;
+  fee?: StdFee;
+}
+
+/** Burns an NFT. The wallet must be the admin or the owner. */
+export async function burnNft(
+  ctx: MabedContext,
+  options: BurnNftOptions,
+): Promise<DeliverTxResponse> {
+  const msg = {
+    authority: fromBech32(ctx.address).data,
+    classId: options.classId,
+    nftId: options.nftId,
+  };
+  return ctx.client.signAndBroadcast(
+    ctx.address,
+    [{ typeUrl: TYPE_URL.burnNft, value: msg }],
     options.fee ?? defaultFee(),
   );
 }

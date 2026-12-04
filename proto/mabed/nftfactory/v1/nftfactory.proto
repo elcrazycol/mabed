@@ -1,0 +1,165 @@
+syntax = "proto3";
+package mabed.nftfactory.v1;
+
+import "gogoproto/gogo.proto";
+import "cosmos/msg/v1/msg.proto";
+
+option go_package = "github.com/mabed/mabed/x/nftfactory/types";
+
+// ClassInfo is the app-facing record of an NFT collection.
+message ClassInfo {
+  string class_id = 1;
+  string subdenom = 2;
+  bytes creator = 3 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  bytes admin = 4 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  string name = 5;
+  string symbol = 6;
+  string description = 7;
+  string uri = 8;
+  string uri_hash = 9;
+  int64 created_at = 10;
+  bool mintable = 11;
+}
+
+// NFTRecord is a single token plus its current owner.
+message NFTRecord {
+  string class_id = 1;
+  string nft_id = 2;
+  string uri = 3;
+  string uri_hash = 4;
+  bytes owner = 5 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  int64 minted_at = 6;
+}
+
+message Params {
+  uint32 min_subdenom_length = 1;
+  uint32 max_subdenom_length = 2;
+  uint32 max_nft_id_length = 3;
+  uint32 max_uri_length = 4;
+  uint32 max_name_length = 5;
+  uint32 max_symbol_length = 6;
+  uint32 max_description_length = 7;
+}
+
+message GenesisState {
+  repeated ClassInfo classes = 1 [(gogoproto.nullable) = false];
+  repeated NFTRecord nfts = 2 [(gogoproto.nullable) = false];
+  Params params = 3 [(gogoproto.nullable) = false];
+}
+
+message MsgCreateClass {
+  option (cosmos.msg.v1.signer) = "creator";
+
+  bytes creator = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  string subdenom = 2;
+  string name = 3;
+  string symbol = 4;
+  string description = 5;
+  string uri = 6;
+  string uri_hash = 7;
+  bytes admin = 8 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+}
+
+message MsgCreateClassResponse {
+  string class_id = 1;
+}
+
+message MsgMintNFT {
+  option (cosmos.msg.v1.signer) = "authority";
+
+  bytes authority = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  string class_id = 2;
+  string nft_id = 3;
+  string uri = 4;
+  string uri_hash = 5;
+  bytes recipient = 6 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+}
+
+message MsgMintNFTResponse {}
+
+message MsgBurnNFT {
+  option (cosmos.msg.v1.signer) = "authority";
+
+  bytes authority = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  string class_id = 2;
+  string nft_id = 3;
+}
+
+message MsgBurnNFTResponse {}
+
+message MsgTransferNFT {
+  option (cosmos.msg.v1.signer) = "authority";
+
+  bytes authority = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  string class_id = 2;
+  string nft_id = 3;
+  bytes recipient = 4 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+}
+
+message MsgTransferNFTResponse {}
+
+service Msg {
+  option (cosmos.msg.v1.service) = true;
+
+  rpc CreateClass(MsgCreateClass) returns (MsgCreateClassResponse);
+  rpc MintNFT(MsgMintNFT) returns (MsgMintNFTResponse);
+  rpc BurnNFT(MsgBurnNFT) returns (MsgBurnNFTResponse);
+  rpc TransferNFT(MsgTransferNFT) returns (MsgTransferNFTResponse);
+}
+
+service Query {
+  rpc ClassInfo(QueryClassInfoRequest) returns (QueryClassInfoResponse);
+  rpc ClassesByCreator(QueryClassesByCreatorRequest) returns (QueryClassesByCreatorResponse);
+  rpc NFT(QueryNFTRequest) returns (QueryNFTResponse);
+  rpc NFTsByClass(QueryNFTsByClassRequest) returns (QueryNFTsByClassResponse);
+  rpc NFTsByOwner(QueryNFTsByOwnerRequest) returns (QueryNFTsByOwnerResponse);
+  rpc Params(QueryParamsRequest) returns (QueryParamsResponse);
+}
+
+message QueryClassInfoRequest {
+  string class_id = 1;
+}
+
+message QueryClassInfoResponse {
+  ClassInfo class = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryClassesByCreatorRequest {
+  bytes creator = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+}
+
+message QueryClassesByCreatorResponse {
+  repeated ClassInfo classes = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryNFTRequest {
+  string class_id = 1;
+  string nft_id = 2;
+}
+
+message QueryNFTResponse {
+  NFTRecord nft = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryNFTsByClassRequest {
+  string class_id = 1;
+}
+
+message QueryNFTsByClassResponse {
+  repeated NFTRecord nfts = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryNFTsByOwnerRequest {
+  string class_id = 1;
+  bytes owner = 2 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+}
+
+message QueryNFTsByOwnerResponse {
+  repeated NFTRecord nfts = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryParamsRequest {}
+
+message QueryParamsResponse {
+  Params params = 1 [(gogoproto.nullable) = false];
+}

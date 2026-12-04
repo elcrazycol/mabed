@@ -41,6 +41,9 @@ checkout-demo: ## Run the TypeScript checkout example
 token-demo: ## Create, mint, freeze and burn an app token
 	./scripts/token-demo.sh
 
+nft-demo: ## Create a collection, mint, transfer and burn an NFT
+	./scripts/nft-demo.sh
+
 reset: ## Wipe devnet state
 	./scripts/devnet.sh reset
 

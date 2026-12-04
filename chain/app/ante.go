@@ -10,6 +10,7 @@ import (
 
 	accountstypes "github.com/mabed/mabed/x/accounts/types"
 	feeskeeper "github.com/mabed/mabed/x/fees/keeper"
+	nftfactorytypes "github.com/mabed/mabed/x/nftfactory/types"
 	tokenfactorytypes "github.com/mabed/mabed/x/tokenfactory/types"
 )
 
@@ -142,6 +143,8 @@ func (d FeeGuardDecorator) AnteHandle(ctx sdk.Context, tx sdk.Tx, simulate bool,
 				return ctx, accountstypes.ErrCreationFeeRequired
 			case *tokenfactorytypes.MsgCreateDenom:
 				return ctx, tokenfactorytypes.ErrCreationFeeRequired
+			case *nftfactorytypes.MsgCreateClass:
+				return ctx, nftfactorytypes.ErrCreationFeeRequired
 			}
 		}
 	}
