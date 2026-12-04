@@ -35,6 +35,9 @@ payments-demo: ## Run the payment idempotency and fee cap demo
 recovery-demo: ## Run the account recovery and key rotation demo
 	./scripts/recovery-demo.sh
 
+checkout-demo: ## Run the TypeScript checkout example
+	cd sdk-ts && pnpm install --silent && pnpm checkout
+
 reset: ## Wipe devnet state
 	./scripts/devnet.sh reset
 

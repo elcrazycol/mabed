@@ -9,9 +9,9 @@ permissioned chain with a first-class account and asset model, built so that a d
 with a side project can accept payments in an afternoon and a first-time user never has to
 learn what "gas" means.
 
-- **Status:** pre-alpha. Phase 0 complete (devnet + SDK slice). Phase 1 core
-  complete: protocol accounts, key rotation and recovery, payments with order-id
-  idempotency, fee allowlist and cap, sponsored gas.
+- **Status:** pre-alpha. Phase 0 complete. Phase 1 complete: protocol accounts,
+  key rotation and recovery, payments with order-id idempotency, fee allowlist
+  and cap, sponsored gas, TypeScript SDK and a checkout example.
 - **Stack:** Cosmos SDK + CometBFT, no general VM in v1.
 - **License:** Apache-2.0 (`LICENSE` file to be added before the first public release).
 
@@ -39,7 +39,8 @@ In a second terminal:
 
 ```bash
 make demo-transfer   # send a transfer to alice through the TypeScript SDK
-make payments-demo   # memo, order-id idempotency, fee cap
+make checkout-demo   # signup, pay with an order id, retry is rejected
+make payments-demo   # memo, order-id idempotency, fee cap (CLI)
 make recovery-demo   # create account, guardians, recovery, key rotation
 ```
 

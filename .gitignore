@@ -6,7 +6,6 @@ chain/build/
 node_modules/
 .pnpm-store/
 dist/
-sdk-ts/src/gen/
 
 # Local devnet state
 .devnet/
