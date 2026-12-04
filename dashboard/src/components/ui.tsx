@@ -9,7 +9,7 @@ import { createPortal } from "react-dom";
 import { IconCheck, IconCopy } from "./icons";
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: "primary" | "ghost" | "subtle";
+  variant?: "primary" | "ghost" | "subtle" | "danger";
   size?: "md" | "sm";
   loading?: boolean;
 };

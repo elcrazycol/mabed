@@ -14,7 +14,7 @@ make dev
 make dashboard
 ```
 
-Open <http://localhost:5173> and press **«Использовать тестовый ключ девнета»**.
+Open <http://127.0.0.1:5173> and press **«Использовать тестовый ключ девнета»**.
 The key is the public `sdk-dev` key created by the devnet script.
 
 ## What works
@@ -25,11 +25,13 @@ The key is the public `sdk-dev` key created by the devnet script.
 - App detail: status, quotas, linked tokens and NFT collections.
 - Create a token from the app screen (name, symbol, decimals, denom).
 - Create an NFT collection and mint NFTs into it.
+- Token detail: total supply, mint, burn, freeze and unfreeze accounts.
+- `make dashboard` binds to <http://127.0.0.1:5173>.
 
 ## Next
 
 - Freeze/unfreeze an app (operator key).
-- Token detail screen with mint/burn/freeze.
+- Token and collection list tabs in the top bar.
 - Raw transaction playground.
 - Freeze/unfreeze an app (operator key).
 - Raw transaction playground.

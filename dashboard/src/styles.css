@@ -1046,9 +1046,18 @@ a {
   align-items: center;
   gap: 13px;
   padding: 13px 16px;
+  border: 1px solid transparent;
   border-radius: 18px;
   background: var(--surface);
   box-shadow: var(--shadow-card);
+  transition: border-color 160ms ease, transform 160ms ease,
+    box-shadow 160ms ease;
+}
+
+a.asset-row:hover {
+  transform: translateY(-1px);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-lift);
 }
 
 .asset-row__icon {

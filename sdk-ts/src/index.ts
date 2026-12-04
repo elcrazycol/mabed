@@ -24,6 +24,8 @@ import {
   SigningStargateClient,
   coin,
   createProtobufRpcClient,
+  setupBankExtension,
+  type BankExtension,
   type DeliverTxResponse,
   type IndexedTx,
   type StdFee,
@@ -577,6 +579,8 @@ export interface MabedQueries {
   apps: AppsQueryClient;
   tokenfactory: TokenFactoryQueryClient;
   nftfactory: NftFactoryQueryClient;
+  /** Bank balances and total supply. */
+  bank: BankExtension["bank"];
   disconnect(): void;
 }
 
@@ -586,12 +590,16 @@ export interface MabedQueries {
  */
 export async function connectMabedQueries(rpc = DEFAULT_RPC): Promise<MabedQueries> {
   const cometClient = await connectComet(rpc);
-  const queryClient = StargateQueryClient.withExtensions(cometClient);
+  const queryClient = StargateQueryClient.withExtensions(
+    cometClient,
+    setupBankExtension,
+  );
   const rpcClient = createProtobufRpcClient(queryClient);
   return {
     apps: new AppsQueryClient(rpcClient),
     tokenfactory: new TokenFactoryQueryClient(rpcClient),
     nftfactory: new NftFactoryQueryClient(rpcClient),
+    bank: queryClient.bank,
     disconnect: () => cometClient.disconnect(),
   };
 }

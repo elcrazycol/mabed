@@ -19,6 +19,7 @@ import {
 import {
   IconAlert,
   IconChevronLeft,
+  IconChevronRight,
   IconCoin,
   IconImage,
   IconPlus,
@@ -268,7 +269,11 @@ export function AppDetail() {
         ) : (
           <div className="list">
             {tokens.map((token) => (
-              <div className="asset-row" key={token.denom}>
+              <Link
+                className="asset-row"
+                key={token.denom}
+                to={`/tokens/${token.denom}`}
+              >
                 <div className="asset-row__icon">
                   {(token.symbol || "TK").slice(0, 2).toUpperCase()}
                 </div>
@@ -281,7 +286,11 @@ export function AppDetail() {
                 <span className="badge badge--muted">
                   {token.decimals} dec
                 </span>
-              </div>
+                <IconChevronRight
+                  size={18}
+                  className="row-card__chevron"
+                />
+              </Link>
             ))}
           </div>
         )}

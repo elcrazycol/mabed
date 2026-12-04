@@ -60,3 +60,19 @@ export function denomLabel(denom: string): string {
   const factoryParts = denom.split("/");
   return factoryParts[factoryParts.length - 1] || denom;
 }
+
+export function formatTokenAmount(amount: string, decimals: number): string {
+  if (decimals <= 0) return amount;
+  const padded = amount.padStart(decimals + 1, "0");
+  const whole = padded.slice(0, -decimals);
+  const fraction = padded.slice(-decimals).replace(/0+$/, "");
+  return fraction ? `${whole}.${fraction}` : whole;
+}
+
+export function bytesEqual(a: Uint8Array, b: Uint8Array): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i += 1) {
+    if (a[i] !== b[i]) return false;
+  }
+  return true;
+}

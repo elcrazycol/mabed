@@ -49,7 +49,7 @@ The developer dashboard:
 
 ```bash
 make dev             # terminal 1
-make dashboard       # terminal 2 → http://localhost:5173
+make dashboard       # terminal 2 → http://127.0.0.1:5173
 ```
 
 Use the "тестовый ключ девнета" button to connect with the funded dev key.

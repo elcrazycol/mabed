@@ -5,6 +5,7 @@ import { useWallet } from "./lib/wallet";
 import { AppDetail } from "./screens/AppDetail";
 import { Apps } from "./screens/Apps";
 import { Connect } from "./screens/Connect";
+import { TokenDetail } from "./screens/TokenDetail";
 
 export default function App() {
   const { session, bootstrapping } = useWallet();
@@ -21,6 +22,7 @@ export default function App() {
       <Route element={<Layout />}>
         <Route index element={<Apps />} />
         <Route path="apps/*" element={<AppDetail />} />
+        <Route path="tokens/*" element={<TokenDetail />} />
         <Route path="*" element={<Apps />} />
       </Route>
     </Routes>
