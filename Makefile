@@ -1,0 +1,49 @@
+SHELL := /bin/bash
+CHAIN_DIR := chain
+BIN := $(CHAIN_DIR)/build/mabed
+DENOM := umbd
+
+.PHONY: help build dev init start stop status reset test vet fmt tidy clean
+
+help: ## Show this help
+	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-10s\033[0m %s\n", $$1, $$2}'
+
+build: ## Build the mabed binary
+	cd $(CHAIN_DIR) && go build -o build/mabed ./cmd/mabed
+
+dev: build init start ## Build, initialise and run a single-node devnet (foreground)
+
+init: build ## Initialise the devnet home
+	./scripts/devnet.sh init
+
+start: ## Start the devnet (foreground)
+	./scripts/devnet.sh start
+
+stop: ## Stop the devnet
+	./scripts/devnet.sh stop
+
+status: ## Print devnet height
+	./scripts/devnet.sh status
+
+demo-transfer: ## Send a transfer from the SDK dev key to alice
+	@TO=$$(cd $(CHAIN_DIR) && ./build/mabed keys show alice -a --keyring-backend test --home ../.devnet/node0) && \
+	cd sdk-ts && pnpm install --silent && MABED_TO=$$TO pnpm transfer
+
+reset: ## Wipe devnet state
+	./scripts/devnet.sh reset
+
+test: ## Run Go tests (chain + passkey spike)
+	cd $(CHAIN_DIR) && go test ./...
+	cd spikes/passkey && go test ./...
+
+vet: ## Static checks
+	cd $(CHAIN_DIR) && go vet ./...
+
+fmt: ## Format Go code
+	cd $(CHAIN_DIR) && gofmt -w .
+
+tidy: ## Tidy the chain module
+	cd $(CHAIN_DIR) && go mod tidy
+
+clean: reset ## Remove build artifacts and devnet state
+	rm -rf $(CHAIN_DIR)/build

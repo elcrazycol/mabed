@@ -1,0 +1,23 @@
+# Go
+chain/build/
+*.test
+
+# Node
+node_modules/
+.pnpm-store/
+dist/
+sdk-ts/src/gen/
+
+# Local devnet state
+.devnet/
+.tmp/
+
+# Env & secrets
+.env
+.env.*
+!.env.example
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/

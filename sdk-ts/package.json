@@ -1,0 +1,19 @@
+{
+  "name": "@mabed/sdk",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TypeScript SDK for the Mabed chain (phase 0: thin client over Cosmos SDK).",
+  "scripts": {
+    "transfer": "node --env-file-if-exists=.env examples/transfer.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@cosmjs/proto-signing": "^0.39.0",
+    "@cosmjs/stargate": "^0.39.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.9.0"
+  }
+}
