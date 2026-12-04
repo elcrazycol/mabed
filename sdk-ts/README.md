@@ -70,6 +70,26 @@ await mintNft(ctx, { classId, nftId: "ticket-1", recipient: ctx.address });
 await transferNft(ctx, { classId, nftId: "ticket-1", recipient: "mbd1..." });
 ```
 
+## App namespaces
+
+```ts
+import { connectMabed, createApp, createToken } from "@mabed/sdk";
+
+const ctx = await connectMabed({ rpc, mnemonic });
+
+const { appId } = await createApp(ctx, {
+  slug: "coffee",
+  name: "Coffee App",
+});
+
+await createToken(ctx, {
+  subdenom: "beans",
+  name: "Beans",
+  symbol: "BEAN",
+  appId, // links the token to the app and its quota
+});
+```
+
 ## What is covered
 
 - `connectMabed` — wallet + signing client with the Mabed registry.
@@ -77,6 +97,7 @@ await transferNft(ctx, { classId, nftId: "ticket-1", recipient: "mbd1..." });
 - `transfer` — payment with memo and idempotent `orderId`.
 - `createToken`, `mintToken`, `burnToken`, `freezeToken`, `denomFor`.
 - `createNftCollection`, `mintNft`, `transferNft`, `burnNft`, `classIdFor`.
+- `createApp`, `updateApp`, `setAppStatus`, `appIdFor`.
 - `waitForTx` — wait until a transaction is indexed.
 - `addressFromMnemonic`, `pubkeyFromMnemonic` — account helpers.
 
@@ -99,6 +120,7 @@ make dev            # repository root, terminal 1
 pnpm checkout       # signup, pay, receipt, duplicate rejected
 pnpm token-demo     # create, mint, transfer, freeze, unfreeze, burn
 pnpm nft-demo       # create collection, mint, transfer, burn
+pnpm app-demo       # create app, link token and collection
 pnpm transfer       # plain bank send through the same registry
 ```
 

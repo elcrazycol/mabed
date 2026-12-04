@@ -29,6 +29,9 @@ func (m *MsgCreateDenom) ValidateBasic() error {
 	if len(DenomFor(m.Creator, m.Subdenom)) > MaxDenomLength {
 		return ErrInvalidDenom.Wrap("resulting denom is too long")
 	}
+	if len(m.AppId) > 128 {
+		return ErrInvalidDenom.Wrap("app id is too long")
+	}
 	return nil
 }
 

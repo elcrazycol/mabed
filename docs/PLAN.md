@@ -1,6 +1,6 @@
 # Mabed — план разработки
 
-Статус: **фаза 2 в работе: tokenfactory и nftfactory готовы**. Дальше — namespace приложения и дашборд. Последнее обновление: 2026-12-05.
+Статус: **фаза 2 в работе: tokenfactory, nftfactory и namespace готовы**. Остался дашборд. Последнее обновление: 2026-12-05.
 
 ## Что строим
 
@@ -121,7 +121,11 @@ DoD — в фазе 4 (события уже эмитятся).
 - [x] SDK: `createNftCollection`, `mintNft`, `transferNft`, `burnNft`,
       `classIdFor`; пример `pnpm nft-demo`.
 - [x] Демо: `make nft-demo` (CLI).
-- [ ] Namespace приложения: владеет токенами, квотами, API-ключами и бюджетом спонсорства.
+- [x] Namespace приложения: `app/<owner>/<slug>`, привязка токенов и коллекций
+      через `app_id`, квоты, счётчики, операторская заморозка (ADR-007).
+- [x] SDK: `createApp`, `updateApp`, `setAppStatus`, `appIdFor`; `appId`
+      в `createToken` и `createNftCollection`; пример `pnpm app-demo`.
+- [ ] API-ключи и бюджет спонсорства приложения — после дашборда.
 
 **DoD:** разработчик за 5 минут создаёт токен и NFT-коллекцию из дашборда.
 

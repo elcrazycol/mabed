@@ -18,7 +18,7 @@ var _ types.MsgServer = (*msgServer)(nil)
 
 func (s msgServer) CreateClass(goCtx context.Context, msg *types.MsgCreateClass) (*types.MsgCreateClassResponse, error) {
 	ctx := sdk.UnwrapSDKContext(goCtx)
-	classID, err := s.Keeper.CreateClass(ctx, msg.Creator, msg.Subdenom, msg.Name, msg.Symbol, msg.Description, msg.Uri, msg.UriHash, msg.Admin)
+	classID, err := s.Keeper.CreateClass(ctx, msg.Creator, msg.Subdenom, msg.Name, msg.Symbol, msg.Description, msg.Uri, msg.UriHash, msg.Admin, msg.AppId)
 	if err != nil {
 		return nil, err
 	}

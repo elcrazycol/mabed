@@ -1,0 +1,120 @@
+syntax = "proto3";
+package mabed.apps.v1;
+
+import "gogoproto/gogo.proto";
+import "cosmos/msg/v1/msg.proto";
+
+option go_package = "github.com/mabed/mabed/x/apps/types";
+
+enum AppStatus {
+  option (gogoproto.goproto_enum_prefix) = false;
+
+  APP_STATUS_UNSPECIFIED = 0;
+  APP_STATUS_ACTIVE = 1;
+  APP_STATUS_FROZEN = 2;
+}
+
+// App is a developer project: an owner, a slug and the counters that quotas and
+// the dashboard use.
+message App {
+  string app_id = 1;
+  string slug = 2;
+  bytes owner = 3 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  string name = 4;
+  string description = 5;
+  string uri = 6;
+  int64 created_at = 7;
+  AppStatus status = 8;
+  uint32 denom_count = 9;
+  uint32 class_count = 10;
+}
+
+message Params {
+  uint32 max_apps_per_owner = 1;
+  uint32 max_denoms_per_app = 2;
+  uint32 max_classes_per_app = 3;
+  uint32 min_slug_length = 4;
+  uint32 max_slug_length = 5;
+  uint32 max_name_length = 6;
+  uint32 max_description_length = 7;
+  uint32 max_uri_length = 8;
+  // operator may freeze an app. Empty means the module authority (governance).
+  string operator = 9;
+}
+
+message GenesisState {
+  repeated App apps = 1 [(gogoproto.nullable) = false];
+  Params params = 2 [(gogoproto.nullable) = false];
+}
+
+message MsgCreateApp {
+  option (cosmos.msg.v1.signer) = "owner";
+
+  bytes owner = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  string slug = 2;
+  string name = 3;
+  string description = 4;
+  string uri = 5;
+}
+
+message MsgCreateAppResponse {
+  string app_id = 1;
+}
+
+message MsgUpdateApp {
+  option (cosmos.msg.v1.signer) = "owner";
+
+  bytes owner = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  string app_id = 2;
+  string name = 3;
+  string description = 4;
+  string uri = 5;
+}
+
+message MsgUpdateAppResponse {}
+
+message MsgSetAppStatus {
+  option (cosmos.msg.v1.signer) = "authority";
+
+  bytes authority = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  string app_id = 2;
+  AppStatus status = 3;
+}
+
+message MsgSetAppStatusResponse {}
+
+service Msg {
+  option (cosmos.msg.v1.service) = true;
+
+  rpc CreateApp(MsgCreateApp) returns (MsgCreateAppResponse);
+  rpc UpdateApp(MsgUpdateApp) returns (MsgUpdateAppResponse);
+  rpc SetAppStatus(MsgSetAppStatus) returns (MsgSetAppStatusResponse);
+}
+
+service Query {
+  rpc App(QueryAppRequest) returns (QueryAppResponse);
+  rpc AppsByOwner(QueryAppsByOwnerRequest) returns (QueryAppsByOwnerResponse);
+  rpc Params(QueryParamsRequest) returns (QueryParamsResponse);
+}
+
+message QueryAppRequest {
+  string app_id = 1;
+}
+
+message QueryAppResponse {
+  App app = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryAppsByOwnerRequest {
+  bytes owner = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+}
+
+message QueryAppsByOwnerResponse {
+  repeated App apps = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryParamsRequest {}
+
+message QueryParamsResponse {
+  Params params = 1 [(gogoproto.nullable) = false];
+}

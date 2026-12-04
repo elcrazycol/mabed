@@ -21,6 +21,8 @@ message DenomInfo {
   int64 created_at = 10;
   bool mintable = 11;
   bool burnable = 12;
+  // app_id links the token to an app namespace, when set.
+  string app_id = 13;
 }
 
 message FreezeEntry {
@@ -55,6 +57,8 @@ message MsgCreateDenom {
   string uri = 7;
   // admin is optional; when empty the creator becomes the admin.
   bytes admin = 8 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  // app_id is optional; when set, the creator must own the app.
+  string app_id = 9;
 }
 
 message MsgCreateDenomResponse {

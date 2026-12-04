@@ -44,6 +44,9 @@ token-demo: ## Create, mint, freeze and burn an app token
 nft-demo: ## Create a collection, mint, transfer and burn an NFT
 	./scripts/nft-demo.sh
 
+app-demo: ## Create an app, link assets, freeze and unfreeze
+	./scripts/app-demo.sh
+
 reset: ## Wipe devnet state
 	./scripts/devnet.sh reset
 

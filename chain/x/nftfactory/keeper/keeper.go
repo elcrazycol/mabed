@@ -16,11 +16,12 @@ import (
 type Keeper struct {
 	cdc          codec.BinaryCodec
 	storeService store.KVStoreService
+	appsKeeper   types.AppsKeeper
 	authority    string
 }
 
-func NewKeeper(cdc codec.BinaryCodec, storeService store.KVStoreService, authority string) Keeper {
-	return Keeper{cdc: cdc, storeService: storeService, authority: authority}
+func NewKeeper(cdc codec.BinaryCodec, storeService store.KVStoreService, appsKeeper types.AppsKeeper, authority string) Keeper {
+	return Keeper{cdc: cdc, storeService: storeService, appsKeeper: appsKeeper, authority: authority}
 }
 
 // ---------------------------------------------------------------------------
@@ -128,7 +129,15 @@ func (k Keeper) ClassesByCreator(ctx sdk.Context, creator sdk.AccAddress) ([]typ
 }
 
 // CreateClass registers a new collection.
-func (k Keeper) CreateClass(ctx sdk.Context, creator sdk.AccAddress, subdenom, name, symbol, description, uri, uriHash string, admin sdk.AccAddress) (string, error) {
+func (k Keeper) CreateClass(ctx sdk.Context, creator sdk.AccAddress, subdenom, name, symbol, description, uri, uriHash string, admin sdk.AccAddress, appID string) (string, error) {
+	if appID != "" {
+		if k.appsKeeper == nil {
+			return "", types.ErrInvalidClassID.Wrap("app namespaces are not enabled")
+		}
+		if err := k.appsKeeper.Authorize(ctx, creator, appID); err != nil {
+			return "", err
+		}
+	}
 	params := k.GetParams(ctx)
 	if err := types.ValidateSubdenom(subdenom, params); err != nil {
 		return "", err
@@ -159,8 +168,14 @@ func (k Keeper) CreateClass(ctx sdk.Context, creator sdk.AccAddress, subdenom, n
 		UriHash:     uriHash,
 		CreatedAt:   ctx.BlockTime().Unix(),
 		Mintable:    true,
+		AppId:       appID,
 	}
 	k.SetClassInfo(ctx, info)
+	if appID != "" {
+		if err := k.appsKeeper.OnClassCreated(ctx, appID); err != nil {
+			return "", err
+		}
+	}
 
 	ctx.EventManager().EmitEvent(sdk.NewEvent(
 		"mabed.nftfactory.v1.class_created",

@@ -25,6 +25,8 @@ export interface DenomInfo {
   createdAt: number;
   mintable: boolean;
   burnable: boolean;
+  /** app_id links the token to an app namespace, when set. */
+  appId: string;
 }
 
 export interface FreezeEntry {
@@ -57,6 +59,8 @@ export interface MsgCreateDenom {
   uri: string;
   /** admin is optional; when empty the creator becomes the admin. */
   admin: Uint8Array;
+  /** app_id is optional; when set, the creator must own the app. */
+  appId: string;
 }
 
 export interface MsgCreateDenomResponse {
@@ -147,6 +151,7 @@ function createBaseDenomInfo(): DenomInfo {
     createdAt: 0,
     mintable: false,
     burnable: false,
+    appId: "",
   };
 }
 
@@ -187,6 +192,9 @@ export const DenomInfo = {
     }
     if (message.burnable !== false) {
       writer.uint32(96).bool(message.burnable);
+    }
+    if (message.appId !== "") {
+      writer.uint32(106).string(message.appId);
     }
     return writer;
   },
@@ -282,6 +290,13 @@ export const DenomInfo = {
 
           message.burnable = reader.bool();
           continue;
+        case 13:
+          if (tag !== 106) {
+            break;
+          }
+
+          message.appId = reader.string();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -305,6 +320,7 @@ export const DenomInfo = {
       createdAt: isSet(object.createdAt) ? globalThis.Number(object.createdAt) : 0,
       mintable: isSet(object.mintable) ? globalThis.Boolean(object.mintable) : false,
       burnable: isSet(object.burnable) ? globalThis.Boolean(object.burnable) : false,
+      appId: isSet(object.appId) ? globalThis.String(object.appId) : "",
     };
   },
 
@@ -346,6 +362,9 @@ export const DenomInfo = {
     if (message.burnable !== false) {
       obj.burnable = message.burnable;
     }
+    if (message.appId !== "") {
+      obj.appId = message.appId;
+    }
     return obj;
   },
 
@@ -366,6 +385,7 @@ export const DenomInfo = {
     message.createdAt = object.createdAt ?? 0;
     message.mintable = object.mintable ?? false;
     message.burnable = object.burnable ?? false;
+    message.appId = object.appId ?? "";
     return message;
   },
 };
@@ -686,6 +706,7 @@ function createBaseMsgCreateDenom(): MsgCreateDenom {
     description: "",
     uri: "",
     admin: new Uint8Array(0),
+    appId: "",
   };
 }
 
@@ -714,6 +735,9 @@ export const MsgCreateDenom = {
     }
     if (message.admin.length !== 0) {
       writer.uint32(66).bytes(message.admin);
+    }
+    if (message.appId !== "") {
+      writer.uint32(74).string(message.appId);
     }
     return writer;
   },
@@ -781,6 +805,13 @@ export const MsgCreateDenom = {
 
           message.admin = reader.bytes();
           continue;
+        case 9:
+          if (tag !== 74) {
+            break;
+          }
+
+          message.appId = reader.string();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -800,6 +831,7 @@ export const MsgCreateDenom = {
       description: isSet(object.description) ? globalThis.String(object.description) : "",
       uri: isSet(object.uri) ? globalThis.String(object.uri) : "",
       admin: isSet(object.admin) ? bytesFromBase64(object.admin) : new Uint8Array(0),
+      appId: isSet(object.appId) ? globalThis.String(object.appId) : "",
     };
   },
 
@@ -829,6 +861,9 @@ export const MsgCreateDenom = {
     if (message.admin.length !== 0) {
       obj.admin = base64FromBytes(message.admin);
     }
+    if (message.appId !== "") {
+      obj.appId = message.appId;
+    }
     return obj;
   },
 
@@ -845,6 +880,7 @@ export const MsgCreateDenom = {
     message.description = object.description ?? "";
     message.uri = object.uri ?? "";
     message.admin = object.admin ?? new Uint8Array(0);
+    message.appId = object.appId ?? "";
     return message;
   },
 };

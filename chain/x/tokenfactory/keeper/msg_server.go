@@ -18,7 +18,7 @@ var _ types.MsgServer = (*msgServer)(nil)
 
 func (s msgServer) CreateDenom(goCtx context.Context, msg *types.MsgCreateDenom) (*types.MsgCreateDenomResponse, error) {
 	ctx := sdk.UnwrapSDKContext(goCtx)
-	denom, err := s.Keeper.CreateDenom(ctx, msg.Creator, msg.Subdenom, msg.Name, msg.Symbol, msg.Description, msg.Uri, msg.Decimals, msg.Admin)
+	denom, err := s.Keeper.CreateDenom(ctx, msg.Creator, msg.Subdenom, msg.Name, msg.Symbol, msg.Description, msg.Uri, msg.Decimals, msg.Admin, msg.AppId)
 	if err != nil {
 		return nil, err
 	}

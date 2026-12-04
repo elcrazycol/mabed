@@ -41,6 +41,12 @@ import {
   MsgMintNFT,
   MsgTransferNFT,
 } from "./gen/mabed/nftfactory/v1/nftfactory.ts";
+import {
+  AppStatus,
+  MsgCreateApp,
+  MsgSetAppStatus,
+  MsgUpdateApp,
+} from "./gen/mabed/apps/v1/apps.ts";
 
 export const DENOM = "umbd";
 export const DEFAULT_RPC = "http://127.0.0.1:26657";
@@ -56,6 +62,9 @@ export const TYPE_URL = {
   mintNft: "/mabed.nftfactory.v1.MsgMintNFT",
   burnNft: "/mabed.nftfactory.v1.MsgBurnNFT",
   transferNft: "/mabed.nftfactory.v1.MsgTransferNFT",
+  createApp: "/mabed.apps.v1.MsgCreateApp",
+  updateApp: "/mabed.apps.v1.MsgUpdateApp",
+  setAppStatus: "/mabed.apps.v1.MsgSetAppStatus",
 } as const;
 
 /** Registers Mabed messages on a CosmJS registry. */
@@ -74,6 +83,9 @@ export function mabedRegistry(): Registry {
   registry.register(TYPE_URL.mintNft, MsgMintNFT as unknown as GeneratedType);
   registry.register(TYPE_URL.burnNft, MsgBurnNFT as unknown as GeneratedType);
   registry.register(TYPE_URL.transferNft, MsgTransferNFT as unknown as GeneratedType);
+  registry.register(TYPE_URL.createApp, MsgCreateApp as unknown as GeneratedType);
+  registry.register(TYPE_URL.updateApp, MsgUpdateApp as unknown as GeneratedType);
+  registry.register(TYPE_URL.setAppStatus, MsgSetAppStatus as unknown as GeneratedType);
   return registry;
 }
 
@@ -230,6 +242,8 @@ export interface CreateTokenOptions {
   uri?: string;
   /** Defaults to the creator. */
   admin?: string;
+  /** Links the token to an app namespace. */
+  appId?: string;
   fee?: StdFee;
 }
 
@@ -250,6 +264,7 @@ export async function createToken(
     description: options.description ?? "",
     uri: options.uri ?? "",
     admin: fromBech32(options.admin ?? ctx.address).data,
+    appId: options.appId ?? "",
   };
   const response = await ctx.client.signAndBroadcast(
     ctx.address,
@@ -352,6 +367,8 @@ export interface CreateNftCollectionOptions {
   uriHash?: string;
   /** Defaults to the creator. */
   admin?: string;
+  /** Links the collection to an app namespace. */
+  appId?: string;
   fee?: StdFee;
 }
 
@@ -369,6 +386,7 @@ export async function createNftCollection(
     uri: options.uri ?? "",
     uriHash: options.uriHash ?? "",
     admin: fromBech32(options.admin ?? ctx.address).data,
+    appId: options.appId ?? "",
   };
   const response = await ctx.client.signAndBroadcast(
     ctx.address,
@@ -451,6 +469,95 @@ export async function burnNft(
   return ctx.client.signAndBroadcast(
     ctx.address,
     [{ typeUrl: TYPE_URL.burnNft, value: msg }],
+    options.fee ?? defaultFee(),
+  );
+}
+
+// ---------------------------------------------------------------------------
+// App namespaces
+// ---------------------------------------------------------------------------
+
+/** Canonical id of an app namespace. */
+export function appIdFor(address: string, slug: string): string {
+  return `app/${address}/${slug}`;
+}
+
+export interface CreateAppOptions {
+  slug: string;
+  name: string;
+  description?: string;
+  uri?: string;
+  fee?: StdFee;
+}
+
+/** Creates an app namespace. The transaction must carry a non-zero fee. */
+export async function createApp(
+  ctx: MabedContext,
+  options: CreateAppOptions,
+): Promise<{ appId: string; response: DeliverTxResponse }> {
+  const msg = {
+    owner: fromBech32(ctx.address).data,
+    slug: options.slug,
+    name: options.name,
+    description: options.description ?? "",
+    uri: options.uri ?? "",
+  };
+  const response = await ctx.client.signAndBroadcast(
+    ctx.address,
+    [{ typeUrl: TYPE_URL.createApp, value: msg }],
+    options.fee ?? defaultFee(),
+  );
+  return { appId: appIdFor(ctx.address, options.slug), response };
+}
+
+export interface UpdateAppOptions {
+  appId: string;
+  name: string;
+  description?: string;
+  uri?: string;
+  fee?: StdFee;
+}
+
+export async function updateApp(
+  ctx: MabedContext,
+  options: UpdateAppOptions,
+): Promise<DeliverTxResponse> {
+  const msg = {
+    owner: fromBech32(ctx.address).data,
+    appId: options.appId,
+    name: options.name,
+    description: options.description ?? "",
+    uri: options.uri ?? "",
+  };
+  return ctx.client.signAndBroadcast(
+    ctx.address,
+    [{ typeUrl: TYPE_URL.updateApp, value: msg }],
+    options.fee ?? defaultFee(),
+  );
+}
+
+export interface SetAppStatusOptions {
+  appId: string;
+  status: "active" | "frozen";
+  fee?: StdFee;
+}
+
+/** Freezes or unfreezes an app. The wallet must be the app operator. */
+export async function setAppStatus(
+  ctx: MabedContext,
+  options: SetAppStatusOptions,
+): Promise<DeliverTxResponse> {
+  const msg = {
+    authority: fromBech32(ctx.address).data,
+    appId: options.appId,
+    status:
+      options.status === "active"
+        ? AppStatus.APP_STATUS_ACTIVE
+        : AppStatus.APP_STATUS_FROZEN,
+  };
+  return ctx.client.signAndBroadcast(
+    ctx.address,
+    [{ typeUrl: TYPE_URL.setAppStatus, value: msg }],
     options.fee ?? defaultFee(),
   );
 }

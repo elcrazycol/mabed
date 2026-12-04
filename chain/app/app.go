@@ -103,6 +103,9 @@ import (
 	tokenfactorymodule "github.com/mabed/mabed/x/tokenfactory/module"
 	tokenfactorytypes "github.com/mabed/mabed/x/tokenfactory/types"
 
+	appskeeper "github.com/mabed/mabed/x/apps/keeper"
+	appsmodule "github.com/mabed/mabed/x/apps/module"
+	appstypes "github.com/mabed/mabed/x/apps/types"
 	nftfactorykeeper "github.com/mabed/mabed/x/nftfactory/keeper"
 	nftfactorymodule "github.com/mabed/mabed/x/nftfactory/module"
 	nftfactorytypes "github.com/mabed/mabed/x/nftfactory/types"
@@ -163,6 +166,7 @@ type SimApp struct {
 	EpochsKeeper   *epochskeeper.Keeper
 
 	// mabed keepers
+	AppsKeeper         appskeeper.Keeper
 	AccountsKeeper     accountskeeper.Keeper
 	PaymentsKeeper     paymentskeeper.Keeper
 	FeesKeeper         feeskeeper.Keeper
@@ -275,6 +279,7 @@ func NewSimApp(
 		feestypes.StoreKey,
 		tokenfactorytypes.StoreKey,
 		nftfactorytypes.StoreKey,
+		appstypes.StoreKey,
 	)
 
 	stores := make([]storetypes.StoreKey, 0, len(keys))
@@ -348,10 +353,16 @@ func NewSimApp(
 		app.BankKeeper,
 		authority,
 	)
+	app.AppsKeeper = appskeeper.NewKeeper(
+		appCodec,
+		runtime.NewKVStoreService(keys[appstypes.StoreKey]),
+		authority,
+	)
 	app.TokenFactoryKeeper = tokenfactorykeeper.NewKeeper(
 		appCodec,
 		runtime.NewKVStoreService(keys[tokenfactorytypes.StoreKey]),
 		app.BankKeeper,
+		app.AppsKeeper,
 		authority,
 	)
 	// Freezes are enforced by the bank keeper on every send.
@@ -360,6 +371,7 @@ func NewSimApp(
 	app.NFTFactoryKeeper = nftfactorykeeper.NewKeeper(
 		appCodec,
 		runtime.NewKVStoreService(keys[nftfactorytypes.StoreKey]),
+		app.AppsKeeper,
 		authority,
 	)
 
@@ -531,6 +543,7 @@ func NewSimApp(
 		accountsmodule.NewAppModule(appCodec, app.AccountsKeeper),
 		paymentsmodule.NewAppModule(appCodec, app.PaymentsKeeper),
 		feesmodule.NewAppModule(appCodec, app.FeesKeeper),
+		appsmodule.NewAppModule(appCodec, app.AppsKeeper),
 		tokenfactorymodule.NewAppModule(appCodec, app.TokenFactoryKeeper),
 		nftfactorymodule.NewAppModule(appCodec, app.NFTFactoryKeeper),
 	)
@@ -585,6 +598,7 @@ func NewSimApp(
 		banktypes.ModuleName,
 		accountstypes.ModuleName,
 		paymentstypes.ModuleName,
+		appstypes.ModuleName,
 		feestypes.ModuleName,
 		tokenfactorytypes.ModuleName,
 		nftfactorytypes.ModuleName,
@@ -609,6 +623,7 @@ func NewSimApp(
 		banktypes.ModuleName,
 		accountstypes.ModuleName,
 		paymentstypes.ModuleName,
+		appstypes.ModuleName,
 		feestypes.ModuleName,
 		tokenfactorytypes.ModuleName,
 		nftfactorytypes.ModuleName,

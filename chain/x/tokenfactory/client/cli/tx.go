@@ -67,6 +67,7 @@ func CmdCreateDenom() *cobra.Command {
 			if err != nil {
 				return err
 			}
+			appID, _ := cmd.Flags().GetString("app-id")
 			admin := clientCtx.GetFromAddress()
 			if adminRaw != "" {
 				admin, err = sdk.AccAddressFromBech32(adminRaw)
@@ -83,6 +84,7 @@ func CmdCreateDenom() *cobra.Command {
 				Description: description,
 				Uri:         uri,
 				Admin:       admin,
+				AppId:       appID,
 			}
 			return tx.GenerateOrBroadcastTxCLI(clientCtx, cmd.Flags(), msg)
 		},
@@ -93,6 +95,7 @@ func CmdCreateDenom() *cobra.Command {
 	cmd.Flags().String("description", "", "description")
 	cmd.Flags().String("uri", "", "metadata URI")
 	cmd.Flags().String("admin", "", "admin address (default: --from)")
+	cmd.Flags().String("app-id", "", "app namespace to link the token to (optional)")
 	flags.AddTxFlagsToCmd(cmd)
 	return cmd
 }

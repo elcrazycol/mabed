@@ -46,6 +46,7 @@ func CmdCreateClass() *cobra.Command {
 			uri, _ := cmd.Flags().GetString("uri")
 			uriHash, _ := cmd.Flags().GetString("uri-hash")
 			adminRaw, _ := cmd.Flags().GetString("admin")
+			appID, _ := cmd.Flags().GetString("app-id")
 			admin := clientCtx.GetFromAddress()
 			if adminRaw != "" {
 				admin, err = sdk.AccAddressFromBech32(adminRaw)
@@ -62,6 +63,7 @@ func CmdCreateClass() *cobra.Command {
 				Uri:         uri,
 				UriHash:     uriHash,
 				Admin:       admin,
+				AppId:       appID,
 			}
 			return tx.GenerateOrBroadcastTxCLI(clientCtx, cmd.Flags(), msg)
 		},
@@ -72,6 +74,7 @@ func CmdCreateClass() *cobra.Command {
 	cmd.Flags().String("uri", "", "collection metadata URI")
 	cmd.Flags().String("uri-hash", "", "metadata URI hash")
 	cmd.Flags().String("admin", "", "admin address (default: --from)")
+	cmd.Flags().String("app-id", "", "app namespace to link the collection to (optional)")
 	flags.AddTxFlagsToCmd(cmd)
 	return cmd
 }

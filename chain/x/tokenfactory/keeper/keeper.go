@@ -20,14 +20,15 @@ type Keeper struct {
 	cdc          codec.BinaryCodec
 	storeService store.KVStoreService
 	bankKeeper   types.BankKeeper
+	appsKeeper   types.AppsKeeper
 	authority    string
 }
 
-func NewKeeper(cdc codec.BinaryCodec, storeService store.KVStoreService, bankKeeper types.BankKeeper, authority string) Keeper {
+func NewKeeper(cdc codec.BinaryCodec, storeService store.KVStoreService, bankKeeper types.BankKeeper, appsKeeper types.AppsKeeper, authority string) Keeper {
 	if bankKeeper == nil {
 		panic("tokenfactory: bank keeper is required")
 	}
-	return Keeper{cdc: cdc, storeService: storeService, bankKeeper: bankKeeper, authority: authority}
+	return Keeper{cdc: cdc, storeService: storeService, bankKeeper: bankKeeper, appsKeeper: appsKeeper, authority: authority}
 }
 
 // ---------------------------------------------------------------------------
@@ -125,7 +126,15 @@ func (k Keeper) DenomsByCreator(ctx sdk.Context, creator sdk.AccAddress) ([]type
 
 // CreateDenom registers a new app token, sets bank metadata so wallets and the
 // fee policy can understand its decimals, and returns the full denom.
-func (k Keeper) CreateDenom(ctx sdk.Context, creator sdk.AccAddress, subdenom, name, symbol, description, uri string, decimals uint32, admin sdk.AccAddress) (string, error) {
+func (k Keeper) CreateDenom(ctx sdk.Context, creator sdk.AccAddress, subdenom, name, symbol, description, uri string, decimals uint32, admin sdk.AccAddress, appID string) (string, error) {
+	if appID != "" {
+		if k.appsKeeper == nil {
+			return "", types.ErrInvalidDenom.Wrap("app namespaces are not enabled")
+		}
+		if err := k.appsKeeper.Authorize(ctx, creator, appID); err != nil {
+			return "", err
+		}
+	}
 	params := k.GetParams(ctx)
 	if err := types.ValidateSubdenom(subdenom, params); err != nil {
 		return "", err
@@ -173,8 +182,14 @@ func (k Keeper) CreateDenom(ctx sdk.Context, creator sdk.AccAddress, subdenom, n
 		CreatedAt:   ctx.BlockTime().Unix(),
 		Mintable:    true,
 		Burnable:    true,
+		AppId:       appID,
 	}
 	k.SetDenom(ctx, info)
+	if appID != "" {
+		if err := k.appsKeeper.OnDenomCreated(ctx, appID); err != nil {
+			return "", err
+		}
+	}
 
 	ctx.EventManager().EmitEvent(sdk.NewEvent(
 		"mabed.tokenfactory.v1.denom_created",

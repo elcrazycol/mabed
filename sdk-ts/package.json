@@ -10,7 +10,8 @@
     "gen": "./scripts/gen-proto.sh",
     "typecheck": "tsc --noEmit",
     "token-demo": "tsx --env-file-if-exists=.env examples/token.ts",
-    "nft-demo": "tsx --env-file-if-exists=.env examples/nft.ts"
+    "nft-demo": "tsx --env-file-if-exists=.env examples/nft.ts",
+    "app-demo": "tsx --env-file-if-exists=.env examples/app.ts"
   },
   "dependencies": {
     "@cosmjs/crypto": "^0.39.0",

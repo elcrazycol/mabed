@@ -23,6 +23,8 @@ export interface ClassInfo {
   uriHash: string;
   createdAt: number;
   mintable: boolean;
+  /** app_id links the collection to an app namespace, when set. */
+  appId: string;
 }
 
 /** NFTRecord is a single token plus its current owner. */
@@ -60,6 +62,8 @@ export interface MsgCreateClass {
   uri: string;
   uriHash: string;
   admin: Uint8Array;
+  /** app_id is optional; when set, the creator must own the app. */
+  appId: string;
 }
 
 export interface MsgCreateClassResponse {
@@ -159,6 +163,7 @@ function createBaseClassInfo(): ClassInfo {
     uriHash: "",
     createdAt: 0,
     mintable: false,
+    appId: "",
   };
 }
 
@@ -196,6 +201,9 @@ export const ClassInfo = {
     }
     if (message.mintable !== false) {
       writer.uint32(88).bool(message.mintable);
+    }
+    if (message.appId !== "") {
+      writer.uint32(98).string(message.appId);
     }
     return writer;
   },
@@ -284,6 +292,13 @@ export const ClassInfo = {
 
           message.mintable = reader.bool();
           continue;
+        case 12:
+          if (tag !== 98) {
+            break;
+          }
+
+          message.appId = reader.string();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -306,6 +321,7 @@ export const ClassInfo = {
       uriHash: isSet(object.uriHash) ? globalThis.String(object.uriHash) : "",
       createdAt: isSet(object.createdAt) ? globalThis.Number(object.createdAt) : 0,
       mintable: isSet(object.mintable) ? globalThis.Boolean(object.mintable) : false,
+      appId: isSet(object.appId) ? globalThis.String(object.appId) : "",
     };
   },
 
@@ -344,6 +360,9 @@ export const ClassInfo = {
     if (message.mintable !== false) {
       obj.mintable = message.mintable;
     }
+    if (message.appId !== "") {
+      obj.appId = message.appId;
+    }
     return obj;
   },
 
@@ -363,6 +382,7 @@ export const ClassInfo = {
     message.uriHash = object.uriHash ?? "";
     message.createdAt = object.createdAt ?? 0;
     message.mintable = object.mintable ?? false;
+    message.appId = object.appId ?? "";
     return message;
   },
 };
@@ -759,6 +779,7 @@ function createBaseMsgCreateClass(): MsgCreateClass {
     uri: "",
     uriHash: "",
     admin: new Uint8Array(0),
+    appId: "",
   };
 }
 
@@ -787,6 +808,9 @@ export const MsgCreateClass = {
     }
     if (message.admin.length !== 0) {
       writer.uint32(66).bytes(message.admin);
+    }
+    if (message.appId !== "") {
+      writer.uint32(74).string(message.appId);
     }
     return writer;
   },
@@ -854,6 +878,13 @@ export const MsgCreateClass = {
 
           message.admin = reader.bytes();
           continue;
+        case 9:
+          if (tag !== 74) {
+            break;
+          }
+
+          message.appId = reader.string();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -873,6 +904,7 @@ export const MsgCreateClass = {
       uri: isSet(object.uri) ? globalThis.String(object.uri) : "",
       uriHash: isSet(object.uriHash) ? globalThis.String(object.uriHash) : "",
       admin: isSet(object.admin) ? bytesFromBase64(object.admin) : new Uint8Array(0),
+      appId: isSet(object.appId) ? globalThis.String(object.appId) : "",
     };
   },
 
@@ -902,6 +934,9 @@ export const MsgCreateClass = {
     if (message.admin.length !== 0) {
       obj.admin = base64FromBytes(message.admin);
     }
+    if (message.appId !== "") {
+      obj.appId = message.appId;
+    }
     return obj;
   },
 
@@ -918,6 +953,7 @@ export const MsgCreateClass = {
     message.uri = object.uri ?? "";
     message.uriHash = object.uriHash ?? "";
     message.admin = object.admin ?? new Uint8Array(0);
+    message.appId = object.appId ?? "";
     return message;
   },
 };

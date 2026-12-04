@@ -23,6 +23,9 @@ func (m *MsgCreateClass) ValidateBasic() error {
 	if len(ClassIDFor(m.Creator, m.Subdenom)) > MaxClassIDLength {
 		return ErrInvalidClassID.Wrap("resulting collection id is too long")
 	}
+	if len(m.AppId) > 128 {
+		return ErrInvalidClassID.Wrap("app id is too long")
+	}
 	return nil
 }
 

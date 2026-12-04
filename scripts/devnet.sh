@@ -75,6 +75,12 @@ cmd_init() {
   addr="$(ensure_key "$KEY")"
   sdk_addr="$(ensure_key sdk-dev "$SDK_DEV_MNEMONIC")"
 
+  # On the devnet alice is the app operator, so the freeze/unfreeze flow is
+  # demoable without governance.
+  local genesis="$MABED_HOME/config/genesis.json"
+  jq --arg op "$addr" '.app_state.apps.params.operator = $op' "$genesis" >"$genesis.tmp"
+  mv "$genesis.tmp" "$genesis"
+
   fund_account "$addr" "1000000000000$DENOM"
   fund_account "$sdk_addr" "500000000$DENOM"
 
