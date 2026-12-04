@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { HashRouter } from "react-router-dom";
 
 import App from "./App";
+import { ToastProvider } from "./lib/toast";
 import { WalletProvider } from "./lib/wallet";
 import "./styles.css";
 
@@ -10,7 +11,9 @@ createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <HashRouter>
       <WalletProvider>
-        <App />
+        <ToastProvider>
+          <App />
+        </ToastProvider>
       </WalletProvider>
     </HashRouter>
   </StrictMode>,

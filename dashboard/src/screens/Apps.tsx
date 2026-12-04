@@ -14,18 +14,21 @@ import {
   type AppParams,
 } from "@mabed/sdk";
 
-import { IconAlert, IconCoin, IconGrid, IconImage, IconPlus, IconSparkle } from "../components/icons";
+import {
+  IconAlert,
+  IconChevronRight,
+  IconCoin,
+  IconImage,
+  IconPlus,
+  IconRefresh,
+  IconSparkle,
+} from "../components/icons";
 import { Button, EmptyState, Field, Modal, StatusBadge } from "../components/ui";
 import { humanizeError } from "../lib/errors";
-import {
-  appGradient,
-  appInitial,
-  formatDate,
-  percent,
-  plural,
-  slugify,
-} from "../lib/format";
+import { appGradient, appInitial, plural, slugify } from "../lib/format";
 import { useWallet } from "../lib/wallet";
+
+type AssetMode = "token" | "collection";
 
 export function Apps() {
   const { session, refreshKey, refresh } = useWallet();
@@ -35,6 +38,7 @@ export function Apps() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | undefined>();
   const [createOpen, setCreateOpen] = useState(false);
+  const [pickerMode, setPickerMode] = useState<AssetMode | null>(null);
 
   const load = useCallback(async () => {
     if (!session) return;
@@ -60,51 +64,85 @@ export function Apps() {
     void load();
   }, [load, refreshKey]);
 
-  const totals = useMemo(() => {
-    return apps.reduce(
-      (acc, app) => ({
-        tokens: acc.tokens + app.denomCount,
-        collections: acc.collections + app.classCount,
-      }),
-      { tokens: 0, collections: 0 },
-    );
-  }, [apps]);
+  const totals = useMemo(
+    () =>
+      apps.reduce(
+        (acc, app) => ({
+          tokens: acc.tokens + app.denomCount,
+          collections: acc.collections + app.classCount,
+        }),
+        { tokens: 0, collections: 0 },
+      ),
+    [apps],
+  );
+
+  const openAssetFlow = (mode: AssetMode) => {
+    if (apps.length === 0) {
+      setCreateOpen(true);
+      return;
+    }
+    if (apps.length === 1) {
+      navigate(`/apps/${apps[0].appId}?new=${mode}`);
+      return;
+    }
+    setPickerMode(mode);
+  };
 
   const maxTokens = params?.maxDenomsPerApp ?? 20;
   const maxCollections = params?.maxClassesPerApp ?? 20;
 
   return (
     <div className="page">
-      <header className="page__header">
-        <div>
-          <h1 className="page__title">Мои приложения</h1>
-          <p className="page__subtitle">
-            Проекты, к которым привязаны ваши токены и NFT-коллекции.
-          </p>
+      <section className="hero">
+        <div className="hero__head">
+          <span className="hero__eyebrow">Mabed devnet</span>
+          <span className="hero__badge">
+            <span className="dot" style={{ background: "#4ade80" }} />
+            online
+          </span>
         </div>
-        <div className="page__actions">
-          <Button variant="primary" onClick={() => setCreateOpen(true)}>
-            <IconPlus size={17} />
+        <div className="hero__value">{apps.length}</div>
+        <div className="hero__label">
+          {plural(apps.length, "приложение", "приложения", "приложений")}
+        </div>
+        <div className="hero__pill">
+          {totals.tokens} {plural(totals.tokens, "токен", "токена", "токенов")}
+          <span style={{ opacity: 0.45 }}>·</span>
+          {totals.collections}{" "}
+          {plural(totals.collections, "коллекция", "коллекции", "коллекций")}
+        </div>
+        <div className="hero__bottom">
+          <span className="hero__stat">Ваш проект в сети</span>
+          <button
+            className="hero__cta"
+            onClick={() => setCreateOpen(true)}
+          >
+            <IconPlus size={16} />
             Новое приложение
-          </Button>
+          </button>
         </div>
-      </header>
+      </section>
 
-      <div className="stats">
-        <StatCard
-          icon={<IconGrid size={16} />}
-          label="Приложения"
-          value={apps.length}
+      <div className="quick">
+        <QuickAction
+          icon={<IconPlus size={21} />}
+          label="Приложение"
+          onClick={() => setCreateOpen(true)}
         />
-        <StatCard
-          icon={<IconCoin size={16} />}
-          label="Токены"
-          value={totals.tokens}
+        <QuickAction
+          icon={<IconCoin size={21} />}
+          label="Токен"
+          onClick={() => openAssetFlow("token")}
         />
-        <StatCard
-          icon={<IconImage size={16} />}
-          label="Коллекции"
-          value={totals.collections}
+        <QuickAction
+          icon={<IconImage size={21} />}
+          label="Коллекция"
+          onClick={() => openAssetFlow("collection")}
+        />
+        <QuickAction
+          icon={<IconRefresh size={21} />}
+          label="Обновить"
+          onClick={refresh}
         />
       </div>
 
@@ -117,40 +155,48 @@ export function Apps() {
         </div>
       ) : null}
 
-      {loading ? (
-        <div className="grid">
-          {[0, 1, 2].map((index) => (
-            <div className="skeleton" key={index}>
-              <div className="skeleton__line" style={{ width: "55%" }} />
-              <div className="skeleton__line" style={{ width: "35%" }} />
-              <div className="skeleton__line" style={{ width: "100%", height: 46 }} />
-            </div>
-          ))}
+      <section className="section">
+        <div className="section__head">
+          <h2 className="section__title">Ваши приложения</h2>
+          <span className="muted">
+            {apps.length} из {params?.maxAppsPerOwner ?? 10}
+          </span>
         </div>
-      ) : apps.length === 0 ? (
-        <EmptyState
-          icon={<IconSparkle size={28} />}
-          title="Пока нет приложений"
-          text="Создайте namespace, чтобы выпускать токены и NFT, управлять квотами и видеть все ассеты проекта в одном месте."
-          action={
-            <Button variant="primary" onClick={() => setCreateOpen(true)}>
-              <IconPlus size={17} />
-              Создать приложение
-            </Button>
-          }
-        />
-      ) : (
-        <div className="grid">
-          {apps.map((app) => (
-            <AppCard
-              key={app.appId}
-              app={app}
-              maxTokens={maxTokens}
-              maxCollections={maxCollections}
-            />
-          ))}
-        </div>
-      )}
+
+        {loading ? (
+          <div className="list">
+            {[0, 1, 2].map((index) => (
+              <div className="skeleton" key={index}>
+                <div className="skeleton__line" style={{ width: "42%" }} />
+                <div className="skeleton__line" style={{ width: "24%" }} />
+              </div>
+            ))}
+          </div>
+        ) : apps.length === 0 ? (
+          <EmptyState
+            icon={<IconSparkle size={26} />}
+            title="Пока нет приложений"
+            text="Создайте namespace, чтобы выпускать токены и NFT, управлять квотами и видеть все ассеты проекта в одном месте."
+            action={
+              <Button variant="primary" onClick={() => setCreateOpen(true)}>
+                <IconPlus size={16} />
+                Создать приложение
+              </Button>
+            }
+          />
+        ) : (
+          <div className="list">
+            {apps.map((app) => (
+              <AppRow
+                key={app.appId}
+                app={app}
+                maxTokens={maxTokens}
+                maxCollections={maxCollections}
+              />
+            ))}
+          </div>
+        )}
+      </section>
 
       <CreateAppModal
         open={createOpen}
@@ -161,31 +207,78 @@ export function Apps() {
           navigate(`/apps/${appId}`);
         }}
       />
+
+      <Modal
+        open={pickerMode !== null}
+        onClose={() => setPickerMode(null)}
+        title={
+          pickerMode === "collection"
+            ? "Куда добавить коллекцию"
+            : "Куда добавить токен"
+        }
+        subtitle="Выберите приложение — ассет привяжется к его квотам."
+      >
+        <div className="list">
+          {apps.map((app) => (
+            <button
+              key={app.appId}
+              className="row-card"
+              style={{
+                width: "100%",
+                textAlign: "left",
+                cursor: "pointer",
+                font: "inherit",
+              }}
+              onClick={() => {
+                const mode = pickerMode;
+                setPickerMode(null);
+                if (mode) navigate(`/apps/${app.appId}?new=${mode}`);
+              }}
+            >
+              <div
+                className="row-card__avatar"
+                style={{ background: appGradient(app.appId) }}
+              >
+                {appInitial(app.name)}
+              </div>
+              <div className="row-card__body">
+                <div className="row-card__name">{app.name}</div>
+                <div className="row-card__sub">{app.slug}</div>
+              </div>
+              <IconChevronRight size={18} className="row-card__chevron" />
+            </button>
+          ))}
+        </div>
+      </Modal>
     </div>
   );
 }
 
-function StatCard({
+function QuickAction({
   icon,
   label,
-  value,
+  onClick,
+  disabled,
 }: {
   icon: ReactNode;
   label: string;
-  value: number;
+  onClick?: () => void;
+  disabled?: boolean;
 }) {
   return (
-    <div className="stat">
-      <div className="stat__label">
-        {icon}
-        {label}
-      </div>
-      <div className="stat__value">{value}</div>
-    </div>
+    <button
+      className="quick__item"
+      onClick={onClick}
+      disabled={disabled}
+      type="button"
+    >
+      <span className="quick__icon">{icon}</span>
+      <span className="quick__label">{label}</span>
+    </button>
   );
 }
 
-function AppCard({
+function AppRow({
   app,
   maxTokens,
   maxCollections,
@@ -194,77 +287,28 @@ function AppCard({
   maxTokens: number;
   maxCollections: number;
 }) {
-  const tokenPct = percent(app.denomCount, maxTokens);
-  const collectionPct = percent(app.classCount, maxCollections);
-
   return (
-    <Link to={`/apps/${app.appId}`} className="card app-card">
-      <div className="app-card__top">
-        <div
-          className="app-avatar"
-          style={{ background: appGradient(app.appId) }}
-        >
-          {appInitial(app.name)}
-        </div>
-        <div className="app-card__title">
-          <h2 className="app-card__name">{app.name}</h2>
-          <div className="app-card__slug">{app.slug}</div>
-        </div>
-        <StatusBadge status={app.status} />
+    <Link to={`/apps/${app.appId}`} className="row-card">
+      <div
+        className="row-card__avatar"
+        style={{ background: appGradient(app.appId) }}
+      >
+        {appInitial(app.name)}
       </div>
-
-      <div className="app-card__counts">
-        <div className="count">
-          <div className="count__icon">
-            <IconCoin size={16} />
-          </div>
-          <div>
-            <div className="count__value">{app.denomCount}</div>
-            <div className="count__label">
-              {plural(app.denomCount, "токен", "токена", "токенов")}
-            </div>
-          </div>
-        </div>
-        <div className="count">
-          <div className="count__icon">
-            <IconImage size={16} />
-          </div>
-          <div>
-            <div className="count__value">{app.classCount}</div>
-            <div className="count__label">
-              {plural(app.classCount, "коллекция", "коллекции", "коллекций")}
-            </div>
-          </div>
-        </div>
+      <div className="row-card__body">
+        <div className="row-card__name">{app.name}</div>
+        <div className="row-card__sub">{app.slug}</div>
       </div>
-
-      <div className="quota">
-        <div className="quota__head">
-          <span>Токены</span>
-          <span>
-            {app.denomCount} / {maxTokens}
-          </span>
-        </div>
-        <div className="quota__track">
-          <div className="quota__fill" style={{ width: `${tokenPct}%` }} />
-        </div>
+      <div className="row-card__meta">
+        <span>
+          <b>{app.denomCount}</b> / {maxTokens} токенов
+        </span>
+        <span>
+          <b>{app.classCount}</b> / {maxCollections} коллекций
+        </span>
       </div>
-      <div className="quota">
-        <div className="quota__head">
-          <span>Коллекции</span>
-          <span>
-            {app.classCount} / {maxCollections}
-          </span>
-        </div>
-        <div className="quota__track">
-          <div className="quota__fill" style={{ width: `${collectionPct}%` }} />
-        </div>
-      </div>
-
-      <div className="app-card__footer">
-        <span>Создано {formatDate(app.createdAt)}</span>
-        <span className="app-card__open">Открыть →</span>
-      </div>
+      <StatusBadge status={app.status} />
+      <IconChevronRight size={18} className="row-card__chevron" />
     </Link>
   );
 }
@@ -359,7 +403,7 @@ function CreateAppModal({
         id="create-app-form"
         className="modal__body"
         onSubmit={submit}
-        style={{ display: "flex", flexDirection: "column", gap: 16 }}
+        style={{ display: "flex", flexDirection: "column", gap: 15 }}
       >
         <Field label="Название" hint="Как приложение будет называться в списке">
           <input
@@ -375,10 +419,7 @@ function CreateAppModal({
           />
         </Field>
 
-        <Field
-          label="Slug"
-          hint="Используется в app id: app/<кошелёк>/<slug>"
-        >
+        <Field label="Slug" hint="Используется в app id: app/<кошелёк>/<slug>">
           <input
             className="input mono"
             value={slug}

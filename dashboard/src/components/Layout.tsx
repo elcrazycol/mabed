@@ -1,80 +1,86 @@
+import { useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 
-import { shortenAddress } from "../lib/format";
 import { useWallet } from "../lib/wallet";
-import { IconCoin, IconGrid, IconImage, IconPower } from "./icons";
+import { IconPower } from "./icons";
 import { CopyButton } from "./ui";
 
 export function Layout() {
   const { session, disconnect } = useWallet();
+  const [menuOpen, setMenuOpen] = useState(false);
+
   if (!session) return null;
 
   return (
-    <div className="shell">
-      <aside className="sidebar">
-        <div className="brand">
-          <div className="brand__mark">m</div>
-          <div className="brand__text">
-            <span className="brand__name">mabed</span>
-            <span className="brand__tag">developer</span>
-          </div>
-        </div>
-
-        <nav className="nav">
-          <div className="nav__label">Проект</div>
-          <NavLink
-            to="/"
-            end
-            className={({ isActive }) =>
-              `nav__item ${isActive ? "nav__item--active" : ""}`
-            }
-          >
-            <IconGrid size={18} />
-            <span>Приложения</span>
-          </NavLink>
-          <span className="nav__item nav__item--disabled">
-            <IconCoin size={18} />
-            <span>Токены</span>
-            <span className="nav__soon">скоро</span>
-          </span>
-          <span className="nav__item nav__item--disabled">
-            <IconImage size={18} />
-            <span>Коллекции</span>
-            <span className="nav__soon">скоро</span>
-          </span>
-        </nav>
-
-        <div className="sidebar__footer">
-          <div className="network" title={session.rpc}>
-            <span className="dot" />
-            <span>devnet</span>
-            <span className="spacer" />
-            <span className="mono" style={{ fontSize: 11 }}>
-              mabed
-            </span>
-          </div>
-          <div className="account">
-            <div className="account__body">
-              <span className="account__label">Кошелёк</span>
-              <span className="account__value">
-                {shortenAddress(session.address)}
-              </span>
+    <>
+      <header className="topbar">
+        <div className="topbar__inner">
+          <div className="brand">
+            <div className="brand__mark">m</div>
+            <div className="brand__text">
+              <span className="brand__name">mabed</span>
+              <span className="brand__tag">developer</span>
             </div>
-            <CopyButton value={session.address} />
-            <button
-              className="icon-btn"
-              title="Отключиться"
-              onClick={disconnect}
+          </div>
+
+          <nav className="tabs" aria-label="Разделы">
+            <NavLink
+              to="/"
+              end
+              className={({ isActive }) =>
+                `tab ${isActive ? "tab--active" : ""}`
+              }
             >
-              <IconPower size={16} />
-            </button>
+              Приложения
+            </NavLink>
+            <span className="tab tab--disabled">Токены</span>
+            <span className="tab tab--disabled">Коллекции</span>
+          </nav>
+
+          <div className="topbar__right">
+            <span className="network-pill">
+              <span className="dot" />
+              devnet
+            </span>
+
+            {menuOpen ? (
+              <div
+                style={{ position: "fixed", inset: 0, zIndex: 35 }}
+                onClick={() => setMenuOpen(false)}
+              />
+            ) : null}
+
+            <div style={{ position: "relative", zIndex: 40 }}>
+              <button
+                className="avatar-btn"
+                onClick={() => setMenuOpen((value) => !value)}
+                aria-label="Кошелёк"
+              >
+                M
+              </button>
+              {menuOpen ? (
+                <div className="menu">
+                  <div className="menu__label">Кошелёк</div>
+                  <div className="row" style={{ margin: "4px 0 10px" }}>
+                    <div className="menu__address" style={{ margin: 0, flex: 1 }}>
+                      {session.address}
+                    </div>
+                    <CopyButton value={session.address} />
+                  </div>
+                  <button className="menu__item" onClick={disconnect}>
+                    <IconPower size={15} />
+                    Отключиться
+                  </button>
+                </div>
+              ) : null}
+            </div>
           </div>
         </div>
-      </aside>
+      </header>
 
-      <main className="main">
+      <main>
         <Outlet />
       </main>
-    </div>
+    </>
   );
 }

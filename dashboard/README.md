@@ -23,11 +23,14 @@ The key is the public `sdk-dev` key created by the devnet script.
 - List app namespaces owned by the connected key.
 - Create an app (name, slug, description) with a fee paid from the wallet.
 - App detail: status, quotas, linked tokens and NFT collections.
+- Create a token from the app screen (name, symbol, decimals, denom).
+- Create an NFT collection and mint NFTs into it.
 
 ## Next
 
-- Create a token from the app screen.
-- Create a collection and mint NFTs.
+- Freeze/unfreeze an app (operator key).
+- Token detail screen with mint/burn/freeze.
+- Raw transaction playground.
 - Freeze/unfreeze an app (operator key).
 - Raw transaction playground.
 
