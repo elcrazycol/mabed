@@ -1,0 +1,64 @@
+syntax = "proto3";
+package mabed.payments.v1;
+
+import "gogoproto/gogo.proto";
+import "cosmos/base/v1beta1/coin.proto";
+import "cosmos/msg/v1/msg.proto";
+
+option go_package = "github.com/mabed/mabed/x/payments/types";
+
+message Params {
+  uint32 max_memo_bytes = 1;
+}
+
+// MsgTransfer is a payment with a human-readable memo and an idempotency key.
+// Unlike a bare bank send, an order_id can only be used once per sender.
+message MsgTransfer {
+  option (cosmos.msg.v1.signer) = "sender";
+
+  bytes sender = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  bytes recipient = 2 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  repeated cosmos.base.v1beta1.Coin amount = 3 [(gogoproto.nullable) = false];
+  string memo = 4;
+  string order_id = 5;
+}
+
+message MsgTransferResponse {
+  uint64 height = 1;
+}
+
+message TransferIndex {
+  bytes sender = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  string order_id = 2;
+  uint64 height = 3;
+}
+
+message GenesisState {
+  Params params = 1 [(gogoproto.nullable) = false];
+}
+
+service Msg {
+  option (cosmos.msg.v1.service) = true;
+
+  rpc Transfer(MsgTransfer) returns (MsgTransferResponse);
+}
+
+service Query {
+  rpc Transfer(QueryTransferRequest) returns (QueryTransferResponse);
+  rpc Params(QueryParamsRequest) returns (QueryParamsResponse);
+}
+
+message QueryTransferRequest {
+  bytes sender = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  string order_id = 2;
+}
+
+message QueryTransferResponse {
+  TransferIndex transfer = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryParamsRequest {}
+
+message QueryParamsResponse {
+  Params params = 1 [(gogoproto.nullable) = false];
+}

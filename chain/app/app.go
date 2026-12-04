@@ -89,9 +89,19 @@ import (
 	"github.com/cosmos/cosmos-sdk/x/upgrade"
 	upgradekeeper "github.com/cosmos/cosmos-sdk/x/upgrade/keeper"
 	upgradetypes "github.com/cosmos/cosmos-sdk/x/upgrade/types"
+
+	accountskeeper "github.com/mabed/mabed/x/accounts/keeper"
+	accountsmodule "github.com/mabed/mabed/x/accounts/module"
+	accountstypes "github.com/mabed/mabed/x/accounts/types"
+	feeskeeper "github.com/mabed/mabed/x/fees/keeper"
+	feesmodule "github.com/mabed/mabed/x/fees/module"
+	feestypes "github.com/mabed/mabed/x/fees/types"
+	paymentskeeper "github.com/mabed/mabed/x/payments/keeper"
+	paymentsmodule "github.com/mabed/mabed/x/payments/module"
+	paymentstypes "github.com/mabed/mabed/x/payments/types"
 )
 
-const appName = "SimApp"
+const appName = "mabed"
 
 var (
 	// DefaultNodeHome default home directories for the application daemon
@@ -143,6 +153,11 @@ type SimApp struct {
 	FeeGrantKeeper feegrantkeeper.Keeper
 	AuthzKeeper    authzkeeper.Keeper
 	EpochsKeeper   *epochskeeper.Keeper
+
+	// mabed keepers
+	AccountsKeeper accountskeeper.Keeper
+	PaymentsKeeper paymentskeeper.Keeper
+	FeesKeeper     feeskeeper.Keeper
 
 	// the module manager
 	ModuleManager      *module.Manager
@@ -245,6 +260,9 @@ func NewSimApp(
 		evidencetypes.StoreKey,
 		authzkeeper.StoreKey,
 		epochstypes.StoreKey,
+		accountstypes.StoreKey,
+		paymentstypes.StoreKey,
+		feestypes.StoreKey,
 	)
 
 	stores := make([]storetypes.StoreKey, 0, len(keys))
@@ -297,6 +315,26 @@ func NewSimApp(
 		BlockedAddresses(),
 		authtypes.NewModuleAddress(govtypes.ModuleName).String(),
 		logger,
+	)
+
+	authority := authtypes.NewModuleAddress(govtypes.ModuleName).String()
+	app.AccountsKeeper = accountskeeper.NewKeeper(
+		appCodec,
+		runtime.NewKVStoreService(keys[accountstypes.StoreKey]),
+		app.AccountKeeper,
+		authority,
+	)
+	app.PaymentsKeeper = paymentskeeper.NewKeeper(
+		appCodec,
+		runtime.NewKVStoreService(keys[paymentstypes.StoreKey]),
+		app.BankKeeper,
+		authority,
+	)
+	app.FeesKeeper = feeskeeper.NewKeeper(
+		appCodec,
+		runtime.NewKVStoreService(keys[feestypes.StoreKey]),
+		app.BankKeeper,
+		authority,
 	)
 
 	txConfig, err := authtx.NewTxConfigWithOptions(
@@ -464,6 +502,9 @@ func NewSimApp(
 		authzmodule.NewAppModule(appCodec, app.AuthzKeeper, app.AccountKeeper, app.BankKeeper, app.interfaceRegistry),
 		consensus.NewAppModule(appCodec, app.ConsensusParamsKeeper),
 		epochs.NewAppModule(app.EpochsKeeper),
+		accountsmodule.NewAppModule(appCodec, app.AccountsKeeper),
+		paymentsmodule.NewAppModule(appCodec, app.PaymentsKeeper),
+		feesmodule.NewAppModule(appCodec, app.FeesKeeper),
 	)
 
 	// BasicModuleManager defines the module BasicManager is in charge of setting up basic,
@@ -514,6 +555,9 @@ func NewSimApp(
 	genesisModuleOrder := []string{
 		authtypes.ModuleName,
 		banktypes.ModuleName,
+		accountstypes.ModuleName,
+		paymentstypes.ModuleName,
+		feestypes.ModuleName,
 		distrtypes.ModuleName,
 		stakingtypes.ModuleName,
 		slashingtypes.ModuleName,
@@ -533,6 +577,9 @@ func NewSimApp(
 		consensusparamtypes.ModuleName,
 		authtypes.ModuleName,
 		banktypes.ModuleName,
+		accountstypes.ModuleName,
+		paymentstypes.ModuleName,
+		feestypes.ModuleName,
 		distrtypes.ModuleName,
 		stakingtypes.ModuleName,
 		slashingtypes.ModuleName,
@@ -620,18 +667,23 @@ func NewSimApp(
 }
 
 func (app *SimApp) setAnteHandler(txConfig client.TxConfig) {
-	anteHandler, err := ante.NewAnteHandler(
-		ante.HandlerOptions{
-			AccountKeeper:   app.AccountKeeper,
-			BankKeeper:      app.BankKeeper,
-			SignModeHandler: txConfig.SignModeHandler(),
-			FeegrantKeeper:  app.FeeGrantKeeper,
-			SigGasConsumer:  ante.DefaultSigVerificationGasConsumer,
-			SigVerifyOptions: []ante.SigVerificationDecoratorOption{
-				// change below as needed.
-				ante.WithUnorderedTxGasCost(ante.DefaultUnorderedTxGasCost),
-				ante.WithMaxUnorderedTxTimeoutDuration(ante.DefaultMaxTimeoutDuration),
+	anteHandler, err := NewAnteHandler(
+		HandlerOptions{
+			HandlerOptions: ante.HandlerOptions{
+				AccountKeeper:   app.AccountKeeper,
+				BankKeeper:      app.BankKeeper,
+				SignModeHandler: txConfig.SignModeHandler(),
+				FeegrantKeeper:  app.FeeGrantKeeper,
+				SigGasConsumer:  ante.DefaultSigVerificationGasConsumer,
+				SigVerifyOptions: []ante.SigVerificationDecoratorOption{
+					// change below as needed.
+					ante.WithUnorderedTxGasCost(ante.DefaultUnorderedTxGasCost),
+					ante.WithMaxUnorderedTxTimeoutDuration(ante.DefaultMaxTimeoutDuration),
+				},
 			},
+			AuthAccounts: app.AccountKeeper,
+			Accounts:     app.AccountsKeeper,
+			FeesKeeper:   app.FeesKeeper,
 		},
 	)
 	if err != nil {

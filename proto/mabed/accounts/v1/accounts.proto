@@ -1,0 +1,219 @@
+syntax = "proto3";
+package mabed.accounts.v1;
+
+import "gogoproto/gogo.proto";
+import "cosmos/msg/v1/msg.proto";
+
+option go_package = "github.com/mabed/mabed/x/accounts/types";
+
+// KeyRole describes what a key is allowed to do.
+enum KeyRole {
+  option (gogoproto.goproto_enum_prefix) = false;
+
+  KEY_ROLE_UNSPECIFIED = 0;
+  // SIGNS: can authorise transactions and account changes.
+  KEY_ROLE_ACTIVE = 1;
+  // RECOVERY: may co-sign a recovery request, cannot move funds.
+  KEY_ROLE_GUARDIAN = 2;
+  // READONLY: reserved for future session keys.
+  KEY_ROLE_READONLY = 3;
+}
+
+enum AccountStatus {
+  option (gogoproto.goproto_enum_prefix) = false;
+
+  ACCOUNT_STATUS_UNSPECIFIED = 0;
+  ACCOUNT_STATUS_ACTIVE = 1;
+  ACCOUNT_STATUS_RECOVERING = 2;
+  ACCOUNT_STATUS_FROZEN = 3;
+}
+
+// Key is a public key attached to an account. The private key never touches
+// the chain; only its public part is stored.
+message Key {
+  bytes pubkey = 1;
+  KeyRole role = 2;
+  int64 added_at = 3;
+}
+
+// Guardians is the recovery policy of an account. A recovery needs `threshold`
+// guardian approvals and becomes executable after `timelock_seconds`.
+message Guardians {
+  repeated bytes keys = 1;
+  uint32 threshold = 2;
+  uint64 timelock_seconds = 3;
+}
+
+// Account is the protocol-level account object. Its address never changes when
+// keys rotate.
+message Account {
+  bytes address = 1;
+  repeated Key keys = 2 [(gogoproto.nullable) = false];
+  Guardians guardians = 3 [(gogoproto.nullable) = false];
+  uint64 sequence = 4;
+  uint32 logic_version = 5;
+  int64 created_at = 6;
+  AccountStatus status = 7;
+}
+
+// GuardianApproval is one guardian's signature over a recovery request.
+message GuardianApproval {
+  bytes guardian_pubkey = 1;
+  bytes signature = 2;
+}
+
+// RecoveryRequest is a pending key rotation, waiting for its timelock.
+message RecoveryRequest {
+  bytes account = 1;
+  bytes new_pubkey = 2;
+  repeated bytes approvals = 3;
+  bytes recovery_id = 4;
+  int64 execute_after = 5;
+  int64 created_at = 6;
+}
+
+message Params {
+  uint32 max_keys = 1;
+  uint32 max_guardians = 2;
+  uint64 min_timelock_seconds = 3;
+  uint64 max_timelock_seconds = 4;
+}
+
+message GenesisState {
+  repeated Account accounts = 1 [(gogoproto.nullable) = false];
+  Params params = 2 [(gogoproto.nullable) = false];
+}
+
+// ---------------------------------------------------------------------------
+// Messages
+// ---------------------------------------------------------------------------
+
+message MsgCreateAccount {
+  option (cosmos.msg.v1.signer) = "creator";
+
+  // creator is also the new account address, derived from initial_pubkey.
+  bytes creator = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  bytes initial_pubkey = 2;
+  Guardians guardians = 3 [(gogoproto.nullable) = false];
+}
+
+message MsgCreateAccountResponse {
+  bytes address = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+}
+
+message MsgAddKey {
+  option (cosmos.msg.v1.signer) = "authority";
+
+  bytes authority = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  bytes account = 2 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  bytes new_pubkey = 3;
+  KeyRole role = 4;
+}
+
+message MsgAddKeyResponse {}
+
+message MsgRemoveKey {
+  option (cosmos.msg.v1.signer) = "authority";
+
+  bytes authority = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  bytes account = 2 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  bytes pubkey = 3;
+}
+
+message MsgRemoveKeyResponse {}
+
+message MsgSetGuardians {
+  option (cosmos.msg.v1.signer) = "authority";
+
+  bytes authority = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  bytes account = 2 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  Guardians guardians = 3 [(gogoproto.nullable) = false];
+}
+
+message MsgSetGuardiansResponse {}
+
+message MsgInitiateRecovery {
+  option (cosmos.msg.v1.signer) = "sender";
+
+  // sender pays for the transaction and may be any account (e.g. the operator).
+  bytes sender = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  bytes account = 2 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  bytes new_pubkey = 3;
+  bytes recovery_id = 4;
+  repeated GuardianApproval approvals = 5 [(gogoproto.nullable) = false];
+}
+
+message MsgInitiateRecoveryResponse {
+  int64 execute_after = 1;
+}
+
+message MsgExecuteRecovery {
+  option (cosmos.msg.v1.signer) = "sender";
+
+  bytes sender = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  bytes account = 2 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+}
+
+message MsgExecuteRecoveryResponse {}
+
+message MsgCancelRecovery {
+  option (cosmos.msg.v1.signer) = "authority";
+
+  bytes authority = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  bytes account = 2 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+}
+
+message MsgCancelRecoveryResponse {}
+
+// ---------------------------------------------------------------------------
+// Services
+// ---------------------------------------------------------------------------
+
+service Msg {
+  option (cosmos.msg.v1.service) = true;
+
+  rpc CreateAccount(MsgCreateAccount) returns (MsgCreateAccountResponse);
+  rpc AddKey(MsgAddKey) returns (MsgAddKeyResponse);
+  rpc RemoveKey(MsgRemoveKey) returns (MsgRemoveKeyResponse);
+  rpc SetGuardians(MsgSetGuardians) returns (MsgSetGuardiansResponse);
+  rpc InitiateRecovery(MsgInitiateRecovery) returns (MsgInitiateRecoveryResponse);
+  rpc ExecuteRecovery(MsgExecuteRecovery) returns (MsgExecuteRecoveryResponse);
+  rpc CancelRecovery(MsgCancelRecovery) returns (MsgCancelRecoveryResponse);
+}
+
+service Query {
+  rpc Account(QueryAccountRequest) returns (QueryAccountResponse);
+  rpc AccountByKey(QueryAccountByKeyRequest) returns (QueryAccountByKeyResponse);
+  rpc PendingRecovery(QueryPendingRecoveryRequest) returns (QueryPendingRecoveryResponse);
+  rpc Params(QueryParamsRequest) returns (QueryParamsResponse);
+}
+
+message QueryAccountRequest {
+  bytes address = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+}
+
+message QueryAccountResponse {
+  Account account = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryAccountByKeyRequest {
+  bytes pubkey = 1;
+}
+
+message QueryAccountByKeyResponse {
+  Account account = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryPendingRecoveryRequest {
+  bytes address = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+}
+
+message QueryPendingRecoveryResponse {
+  RecoveryRequest request = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryParamsRequest {}
+
+message QueryParamsResponse {
+  Params params = 1 [(gogoproto.nullable) = false];
+}

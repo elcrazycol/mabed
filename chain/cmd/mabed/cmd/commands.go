@@ -9,8 +9,8 @@ import (
 	"github.com/spf13/viper"
 
 	"cosmossdk.io/log/v2"
-	"github.com/mabed/mabed/app"
 	confixcmd "cosmossdk.io/tools/confix/cmd"
+	"github.com/mabed/mabed/app"
 
 	"github.com/cosmos/cosmos-sdk/client"
 	"github.com/cosmos/cosmos-sdk/client/debug"

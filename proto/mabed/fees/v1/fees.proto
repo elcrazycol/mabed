@@ -1,0 +1,35 @@
+syntax = "proto3";
+package mabed.fees.v1;
+
+import "gogoproto/gogo.proto";
+
+option go_package = "github.com/mabed/mabed/x/fees/types";
+
+// FeeToken is an asset that is allowed to pay transaction fees. The price is
+// expressed in the internal unit (umbd) per whole token unit. The table is
+// maintained by the operator multisig, not by an oracle.
+message FeeToken {
+  string denom = 1;
+  // price_umbd is a decimal string, e.g. "0.001" for a token worth 0.001 umbd.
+  string price_umbd = 2;
+}
+
+message Params {
+  repeated FeeToken fee_tokens = 1 [(gogoproto.nullable) = false];
+  // max_fee_umbd caps any single transaction fee in the internal unit.
+  string max_fee_umbd = 2;
+}
+
+message GenesisState {
+  Params params = 1 [(gogoproto.nullable) = false];
+}
+
+service Query {
+  rpc Params(QueryParamsRequest) returns (QueryParamsResponse);
+}
+
+message QueryParamsRequest {}
+
+message QueryParamsResponse {
+  Params params = 1 [(gogoproto.nullable) = false];
+}

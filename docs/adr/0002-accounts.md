@@ -32,9 +32,14 @@ phrase, recover a lost phone, and never see `0x...`.
 5. **Account creation is explicit** (`MsgCreateAccount`), paid by an app quota
    or a credit. There is **no auto-creation on receive** in v1: it is a spam
    vector and hides the cost of state. A wallet creates the account at signup,
-   sponsored by the app.
+   sponsored by the app. In v1 a non-zero fee (paid by the user or a sponsor) is
+   required, so account creation cannot be used as free state bloat.
 6. Account logic is **versioned** (`logic_version`), so a future change to key
    policy does not require migrating every account at once.
+7. **v1 executes with exactly one ACTIVE key.** Additional READONLY keys are
+   stored and shown in the UI, but only the active key signs. Guardians are the
+   recovery mechanism. Multi-key / M-of-N execution is a later upgrade; see
+   ADR-005 for how the address stays stable while the signing key rotates.
 
 ## Consequences
 

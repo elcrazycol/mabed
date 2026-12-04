@@ -26,6 +26,7 @@ patch_genesis() {
     walk(if type == "object" and .denom? == "stake" then .denom = $d else . end)
     | .app_state.staking.params.bond_denom = $d
     | .app_state.mint.params.mint_denom = $d
+    | .app_state.accounts.params.min_timelock_seconds = "0"
   ' "$genesis" >"$tmp"
   mv "$tmp" "$genesis"
 }

@@ -29,12 +29,21 @@ demo-transfer: ## Send a transfer from the SDK dev key to alice
 	@TO=$$(cd $(CHAIN_DIR) && ./build/mabed keys show alice -a --keyring-backend test --home ../.devnet/node0) && \
 	cd sdk-ts && pnpm install --silent && MABED_TO=$$TO pnpm transfer
 
+payments-demo: ## Run the payment idempotency and fee cap demo
+	./scripts/payments-demo.sh
+
+recovery-demo: ## Run the account recovery and key rotation demo
+	./scripts/recovery-demo.sh
+
 reset: ## Wipe devnet state
 	./scripts/devnet.sh reset
 
 test: ## Run Go tests (chain + passkey spike)
 	cd $(CHAIN_DIR) && go test ./...
 	cd spikes/passkey && go test ./...
+
+proto: ## Regenerate Go code from proto definitions
+	./scripts/proto.sh
 
 vet: ## Static checks
 	cd $(CHAIN_DIR) && go vet ./...

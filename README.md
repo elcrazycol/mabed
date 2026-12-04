@@ -9,7 +9,9 @@ permissioned chain with a first-class account and asset model, built so that a d
 with a side project can accept payments in an afternoon and a first-time user never has to
 learn what "gas" means.
 
-- **Status:** pre-alpha, phase 0 complete (devnet + SDK slice), phase 1 next.
+- **Status:** pre-alpha. Phase 0 complete (devnet + SDK slice). Phase 1 core
+  complete: protocol accounts, key rotation and recovery, payments with order-id
+  idempotency, fee allowlist and cap, sponsored gas.
 - **Stack:** Cosmos SDK + CometBFT, no general VM in v1.
 - **License:** Apache-2.0 (`LICENSE` file to be added before the first public release).
 
@@ -17,6 +19,7 @@ learn what "gas" means.
 
 ```
 chain/           Cosmos SDK application (binary: mabed)
+proto/           Protobuf definitions for mabed modules
 spikes/passkey/  De-risking spike: on-chain WebAuthn/P-256 verification
 sdk-ts/          TypeScript SDK, generated from proto
 wallet/          PWA wallet (no seed phrase)
@@ -36,6 +39,8 @@ In a second terminal:
 
 ```bash
 make demo-transfer   # send a transfer to alice through the TypeScript SDK
+make payments-demo   # memo, order-id idempotency, fee cap
+make recovery-demo   # create account, guardians, recovery, key rotation
 ```
 
 `make dev` creates two funded dev keys: `alice` (validator) and `sdk-dev`
