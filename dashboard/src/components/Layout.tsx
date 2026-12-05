@@ -16,7 +16,6 @@ export function Layout() {
       <header className="topbar">
         <div className="topbar__inner">
           <div className="brand">
-            <div className="brand__mark">m</div>
             <div className="brand__text">
               <span className="brand__name">mabed</span>
               <span className="brand__tag">developer</span>
