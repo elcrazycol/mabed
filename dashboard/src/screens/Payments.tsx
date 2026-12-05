@@ -77,6 +77,65 @@ const MANDATE_LABEL: Record<number, string> = {
   [MandateStatus.MANDATE_STATUS_EXPIRED]: "истекла",
 };
 
+const HINT_STORAGE_KEY = "mabed.payments.hints.v1";
+
+interface PaymentHint {
+  title: string;
+  text: string;
+  steps: string[];
+  example: string;
+  note?: string;
+}
+
+const HINTS: Record<PaymentTab, PaymentHint> = {
+  intents: {
+    title: "Интент — это счёт с номером",
+    text:
+      "Продавец выставляет счёт, покупатель оплачивает его по коду. Деньги попадают " +
+      "в протокольный холд и уходят продавцу только после подтверждения — до этого " +
+      "их можно вернуть.",
+    steps: [
+      "Создайте счёт",
+      "Покупатель платит по коду",
+      "Получите деньги или верните",
+    ],
+    example: "Пример: 0.0025 MBD за кофе, order id order-42, срок 1 час.",
+    note:
+      "Повторная оплата с тем же order id отклоняется — двойного списания не будет.",
+  },
+  escrows: {
+    title: "Эскроу — это безопасная сделка",
+    text:
+      "Плательщик сразу кладёт деньги в протокольный холд. Получатель видит, что " +
+      "деньги есть, но забирает их только после подтверждения. Если сделка " +
+      "сорвалась — деньги возвращаются.",
+    steps: [
+      "Плательщик создаёт холд",
+      "Получатель выполняет работу",
+      "Отправьте деньги или верните их",
+    ],
+    example: "Пример: диван за 3 MBD. Магазин получает деньги после доставки.",
+    note:
+      "Если плательщик пропал, деньги вернутся автоматически по истечении срока. " +
+      "Арбитра в v0.1 нет — спорные случаи решают сами стороны.",
+  },
+  mandates: {
+    title: "Подписка — это разрешение на автоплатёж",
+    text:
+      "Владелец один раз разрешает списывать деньги в пределах лимита за период. " +
+      "Получатель списывает сам, но не больше лимита и не дольше срока.",
+    steps: [
+      "Подпишитесь один раз",
+      "Получатель списывает в пределах лимита",
+      "Отозвать можно в любой момент",
+    ],
+    example: "Пример: 2 MBD в месяц, максимум 12 списаний.",
+    note:
+      "Деньги списываются только в момент платежа. Если на балансе пусто, " +
+      "списание не пройдёт.",
+  },
+};
+
 function coinLabel(denom: string, amount: string): string {
   // Token factory defaults to 6 decimals; the base denom uses 6 as well.
   const decimals = 6;
@@ -106,6 +165,7 @@ export function Payments() {
   const toast = useToast();
 
   const [tab, setTab] = useState<PaymentTab>("intents");
+  const [hintDismissed, setHintDismissed] = useState<PaymentTab[]>([]);
   const [intents, setIntents] = useState<IntentInfo[]>([]);
   const [escrows, setEscrows] = useState<EscrowInfo[]>([]);
   const [mandates, setMandates] = useState<MandateInfo[]>([]);
@@ -188,6 +248,31 @@ export function Payments() {
   useEffect(() => {
     void load();
   }, [load, refreshKey]);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(HINT_STORAGE_KEY);
+      if (!raw) return;
+      const parsed: unknown = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return;
+      const valid = parsed.filter(
+        (value): value is PaymentTab =>
+          value === "intents" || value === "escrows" || value === "mandates",
+      );
+      setHintDismissed(valid);
+    } catch {
+      // A broken storage entry should never block the screen.
+    }
+  }, []);
+
+  const saveHints = (next: PaymentTab[]) => {
+    setHintDismissed(next);
+    try {
+      window.localStorage.setItem(HINT_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore storage quota or private-mode failures.
+    }
+  };
 
   const me = session ? addressToBytes(session.address) : new Uint8Array();
   const stats = useMemo(() => {
@@ -303,6 +388,22 @@ export function Payments() {
           </button>
         ))}
       </div>
+
+      {hintDismissed.includes(tab) ? (
+        <button
+          type="button"
+          className="hint-reopen"
+          onClick={() => saveHints(hintDismissed.filter((value) => value !== tab))}
+        >
+          <IconSparkle size={14} />
+          Как это работает
+        </button>
+      ) : (
+        <HintCard
+          tab={tab}
+          onDismiss={() => saveHints([...hintDismissed, tab])}
+        />
+      )}
 
       {error ? (
         <div className="error-banner">
@@ -645,6 +746,48 @@ export function Payments() {
         }}
       />
     </div>
+  );
+}
+
+function HintCard({
+  tab,
+  onDismiss,
+}: {
+  tab: PaymentTab;
+  onDismiss: () => void;
+}) {
+  const hint = HINTS[tab];
+  return (
+    <section className={`hint-card hint-card--${tab}`}>
+      <div className="hint-card__icon">
+        {tab === "intents" ? (
+          <IconCoin size={22} />
+        ) : tab === "escrows" ? (
+          <IconLock size={22} />
+        ) : (
+          <IconRefresh size={22} />
+        )}
+      </div>
+      <div className="hint-card__body">
+        <div className="hint-card__head">
+          <h2 className="hint-card__title">{hint.title}</h2>
+          <button type="button" className="hint-card__close" onClick={onDismiss}>
+            Понятно
+          </button>
+        </div>
+        <p className="hint-card__text">{hint.text}</p>
+        <ol className="hint-steps">
+          {hint.steps.map((step, index) => (
+            <li className="hint-steps__item" key={step}>
+              <span className="hint-steps__num">{index + 1}</span>
+              {step}
+            </li>
+          ))}
+        </ol>
+        <p className="hint-card__example">{hint.example}</p>
+        {hint.note ? <p className="hint-card__note">{hint.note}</p> : null}
+      </div>
+    </section>
   );
 }
 
