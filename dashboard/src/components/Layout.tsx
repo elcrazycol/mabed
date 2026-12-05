@@ -50,6 +50,14 @@ export function Layout() {
               Коллекции
             </NavLink>
             <NavLink
+              to="/payments"
+              className={({ isActive }) =>
+                `tab ${isActive ? "tab--active" : ""}`
+              }
+            >
+              Платежи
+            </NavLink>
+            <NavLink
               to="/operator"
               className={({ isActive }) =>
                 `tab ${isActive ? "tab--active" : ""}`

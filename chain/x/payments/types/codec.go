@@ -10,6 +10,19 @@ import (
 func RegisterLegacyAminoCodec(_ *codec.LegacyAmino) {}
 
 func RegisterInterfaces(registry codectypes.InterfaceRegistry) {
-	registry.RegisterImplementations((*sdk.Msg)(nil), &MsgTransfer{})
+	registry.RegisterImplementations((*sdk.Msg)(nil),
+		&MsgTransfer{},
+		&MsgCreateIntent{},
+		&MsgPayIntent{},
+		&MsgSettleIntent{},
+		&MsgRefundIntent{},
+		&MsgCancelIntent{},
+		&MsgCreateEscrow{},
+		&MsgReleaseEscrow{},
+		&MsgRefundEscrow{},
+		&MsgCreateMandate{},
+		&MsgChargeMandate{},
+		&MsgRevokeMandate{},
+	)
 	msgservice.RegisterMsgServiceDesc(registry, &_Msg_serviceDesc)
 }

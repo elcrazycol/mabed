@@ -8,6 +8,7 @@ import { Collections } from "./screens/Collections";
 import { Apps } from "./screens/Apps";
 import { Connect } from "./screens/Connect";
 import { Operator } from "./screens/Operator";
+import { Payments } from "./screens/Payments";
 import { Tokens } from "./screens/Tokens";
 import { TokenDetail } from "./screens/TokenDetail";
 
@@ -30,6 +31,7 @@ export default function App() {
         <Route path="tokens/*" element={<TokenDetail />} />
         <Route path="collections" element={<Collections />} />
         <Route path="collections/*" element={<CollectionDetail />} />
+        <Route path="payments" element={<Payments />} />
         <Route path="operator" element={<Operator />} />
         <Route path="*" element={<Apps />} />
       </Route>

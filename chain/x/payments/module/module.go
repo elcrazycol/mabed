@@ -1,6 +1,7 @@
 package module
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 
@@ -71,7 +72,12 @@ func NewAppModule(cdc codec.Codec, k keeper.Keeper) AppModule {
 func (AppModule) IsOnePerModuleType() {}
 func (AppModule) IsAppModule()        {}
 
-func (AppModule) ConsensusVersion() uint64 { return 1 }
+func (AppModule) ConsensusVersion() uint64 { return 2 }
+
+// BeginBlock expires open intents, escrows and mandates whose deadline passed.
+func (am AppModule) BeginBlock(ctx context.Context) error {
+	return am.keeper.ExpireDue(sdk.UnwrapSDKContext(ctx))
+}
 
 func (am AppModule) RegisterServices(cfg module.Configurator) {
 	types.RegisterMsgServer(cfg.MsgServer(), keeper.NewMsgServerImpl(am.keeper))

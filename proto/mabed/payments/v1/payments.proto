@@ -9,6 +9,15 @@ option go_package = "github.com/mabed/mabed/x/payments/types";
 
 message Params {
   uint32 max_memo_bytes = 1;
+  uint32 max_metadata_bytes = 2;
+  // Bounds for intent and escrow time to live.
+  uint64 min_ttl_seconds = 3;
+  uint64 max_ttl_seconds = 4;
+  // Bounds for the billing period of a mandate.
+  uint64 min_mandate_period_seconds = 5;
+  uint64 max_mandate_period_seconds = 6;
+  uint32 max_mandate_charges = 7;
+  uint32 max_mandates_per_owner = 8;
 }
 
 // MsgTransfer is a payment with a human-readable memo and an idempotency key.
@@ -33,19 +42,299 @@ message TransferIndex {
   uint64 height = 3;
 }
 
+// ---------------------------------------------------------------------------
+// Payment intents
+// ---------------------------------------------------------------------------
+
+enum IntentStatus {
+  option (gogoproto.goproto_enum_prefix) = false;
+
+  INTENT_STATUS_UNSPECIFIED = 0;
+  INTENT_STATUS_OPEN = 1;
+  INTENT_STATUS_PAID = 2;
+  INTENT_STATUS_SETTLED = 3;
+  INTENT_STATUS_REFUNDED = 4;
+  INTENT_STATUS_EXPIRED = 5;
+  INTENT_STATUS_CANCELLED = 6;
+}
+
+// PaymentIntent is a bill a merchant asks a payer to settle. Funds move into
+// the module account on payment and are released only on settlement, so a
+// merchant can refund before the money leaves the intent.
+message PaymentIntent {
+  string intent_id = 1;
+  bytes payee = 2 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  // payer is optional at creation. When set, only that address may pay.
+  bytes payer = 3 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  repeated cosmos.base.v1beta1.Coin amount = 4 [
+    (gogoproto.nullable) = false,
+    (gogoproto.castrepeated) = "github.com/cosmos/cosmos-sdk/types.Coins"
+  ];
+  string memo = 5;
+  string metadata = 6;
+  string order_id = 7;
+  string app_id = 8;
+  IntentStatus status = 9;
+  int64 created_at = 10;
+  int64 expires_at = 11;
+  int64 paid_at = 12;
+  int64 settled_at = 13;
+  int64 refunded_at = 14;
+}
+
+message MsgCreateIntent {
+  option (cosmos.msg.v1.signer) = "payee";
+
+  bytes payee = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  // payer is optional. Empty means any payer may settle the intent.
+  bytes payer = 2 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  repeated cosmos.base.v1beta1.Coin amount = 3 [(gogoproto.nullable) = false];
+  string memo = 4;
+  string metadata = 5;
+  string order_id = 6;
+  string app_id = 7;
+  uint64 ttl_seconds = 8;
+}
+
+message MsgCreateIntentResponse {
+  string intent_id = 1;
+}
+
+message MsgPayIntent {
+  option (cosmos.msg.v1.signer) = "payer";
+
+  bytes payer = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  string intent_id = 2;
+  repeated cosmos.base.v1beta1.Coin amount = 3 [(gogoproto.nullable) = false];
+}
+
+message MsgPayIntentResponse {
+  uint64 height = 1;
+}
+
+message MsgSettleIntent {
+  option (cosmos.msg.v1.signer) = "payee";
+
+  bytes payee = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  string intent_id = 2;
+}
+
+message MsgSettleIntentResponse {}
+
+message MsgRefundIntent {
+  option (cosmos.msg.v1.signer) = "payee";
+
+  bytes payee = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  string intent_id = 2;
+  string reason = 3;
+}
+
+message MsgRefundIntentResponse {}
+
+message MsgCancelIntent {
+  option (cosmos.msg.v1.signer) = "payee";
+
+  bytes payee = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  string intent_id = 2;
+}
+
+message MsgCancelIntentResponse {}
+
+// ---------------------------------------------------------------------------
+// Escrow
+// ---------------------------------------------------------------------------
+
+enum EscrowStatus {
+  option (gogoproto.goproto_enum_prefix) = false;
+
+  ESCROW_STATUS_UNSPECIFIED = 0;
+  ESCROW_STATUS_FUNDED = 1;
+  ESCROW_STATUS_RELEASED = 2;
+  ESCROW_STATUS_REFUNDED = 3;
+  ESCROW_STATUS_EXPIRED = 4;
+}
+
+// Escrow holds funds until the payer releases them. If the payer never
+// releases, the funds return automatically at expires_at.
+message Escrow {
+  string escrow_id = 1;
+  bytes payer = 2 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  bytes payee = 3 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  repeated cosmos.base.v1beta1.Coin amount = 4 [
+    (gogoproto.nullable) = false,
+    (gogoproto.castrepeated) = "github.com/cosmos/cosmos-sdk/types.Coins"
+  ];
+  string memo = 5;
+  string order_id = 6;
+  string app_id = 7;
+  EscrowStatus status = 8;
+  int64 created_at = 9;
+  int64 expires_at = 10;
+  int64 closed_at = 11;
+}
+
+message MsgCreateEscrow {
+  option (cosmos.msg.v1.signer) = "payer";
+
+  bytes payer = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  bytes payee = 2 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  repeated cosmos.base.v1beta1.Coin amount = 3 [(gogoproto.nullable) = false];
+  string memo = 4;
+  string order_id = 5;
+  string app_id = 6;
+  uint64 ttl_seconds = 7;
+}
+
+message MsgCreateEscrowResponse {
+  string escrow_id = 1;
+}
+
+message MsgReleaseEscrow {
+  option (cosmos.msg.v1.signer) = "payer";
+
+  bytes payer = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  string escrow_id = 2;
+}
+
+message MsgReleaseEscrowResponse {}
+
+message MsgRefundEscrow {
+  option (cosmos.msg.v1.signer) = "sender";
+
+  // sender may be the payee at any time, or the payer after expiry.
+  bytes sender = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  string escrow_id = 2;
+  string reason = 3;
+}
+
+message MsgRefundEscrowResponse {}
+
+// ---------------------------------------------------------------------------
+// Mandates (subscriptions)
+// ---------------------------------------------------------------------------
+
+enum MandateStatus {
+  option (gogoproto.goproto_enum_prefix) = false;
+
+  MANDATE_STATUS_UNSPECIFIED = 0;
+  MANDATE_STATUS_ACTIVE = 1;
+  MANDATE_STATUS_REVOKED = 2;
+  MANDATE_STATUS_EXPIRED = 3;
+}
+
+// Mandate is a pre-authorization: the owner lets the payee pull up to
+// limit_per_period per billing period, until the mandate is revoked or expires.
+message Mandate {
+  string mandate_id = 1;
+  bytes owner = 2 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  bytes payee = 3 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  string denom = 4;
+  string limit_per_period = 5;
+  uint64 period_seconds = 6;
+  uint32 max_charges = 7;
+  string memo = 8;
+  string app_id = 9;
+  string order_id = 10;
+  MandateStatus status = 11;
+  int64 created_at = 12;
+  int64 expires_at = 13;
+  int64 period_start = 14;
+  string spent_in_period = 15;
+  string total_spent = 16;
+  uint32 charge_count = 17;
+  int64 revoked_at = 18;
+}
+
+message MandateCharge {
+  string mandate_id = 1;
+  string order_id = 2;
+  bytes payee = 3 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  cosmos.base.v1beta1.Coin amount = 4 [(gogoproto.nullable) = false];
+  int64 charged_at = 5;
+  uint64 height = 6;
+}
+
+message MsgCreateMandate {
+  option (cosmos.msg.v1.signer) = "owner";
+
+  bytes owner = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  bytes payee = 2 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  string denom = 3;
+  string limit_per_period = 4;
+  uint64 period_seconds = 5;
+  uint32 max_charges = 6;
+  string memo = 7;
+  string app_id = 8;
+  string order_id = 9;
+  // expires_at is a unix timestamp in seconds. Zero means no expiry.
+  int64 expires_at = 10;
+}
+
+message MsgCreateMandateResponse {
+  string mandate_id = 1;
+}
+
+message MsgChargeMandate {
+  option (cosmos.msg.v1.signer) = "payee";
+
+  bytes payee = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  string mandate_id = 2;
+  string amount = 3;
+  string order_id = 4;
+}
+
+message MsgChargeMandateResponse {
+  uint64 height = 1;
+}
+
+message MsgRevokeMandate {
+  option (cosmos.msg.v1.signer) = "owner";
+
+  bytes owner = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  string mandate_id = 2;
+}
+
+message MsgRevokeMandateResponse {}
+
 message GenesisState {
   Params params = 1 [(gogoproto.nullable) = false];
+  repeated PaymentIntent intents = 2 [(gogoproto.nullable) = false];
+  repeated Escrow escrows = 3 [(gogoproto.nullable) = false];
+  repeated Mandate mandates = 4 [(gogoproto.nullable) = false];
+  repeated MandateCharge mandate_charges = 5 [(gogoproto.nullable) = false];
 }
 
 service Msg {
   option (cosmos.msg.v1.service) = true;
 
   rpc Transfer(MsgTransfer) returns (MsgTransferResponse);
+  rpc CreateIntent(MsgCreateIntent) returns (MsgCreateIntentResponse);
+  rpc PayIntent(MsgPayIntent) returns (MsgPayIntentResponse);
+  rpc SettleIntent(MsgSettleIntent) returns (MsgSettleIntentResponse);
+  rpc RefundIntent(MsgRefundIntent) returns (MsgRefundIntentResponse);
+  rpc CancelIntent(MsgCancelIntent) returns (MsgCancelIntentResponse);
+  rpc CreateEscrow(MsgCreateEscrow) returns (MsgCreateEscrowResponse);
+  rpc ReleaseEscrow(MsgReleaseEscrow) returns (MsgReleaseEscrowResponse);
+  rpc RefundEscrow(MsgRefundEscrow) returns (MsgRefundEscrowResponse);
+  rpc CreateMandate(MsgCreateMandate) returns (MsgCreateMandateResponse);
+  rpc ChargeMandate(MsgChargeMandate) returns (MsgChargeMandateResponse);
+  rpc RevokeMandate(MsgRevokeMandate) returns (MsgRevokeMandateResponse);
 }
 
 service Query {
   rpc Transfer(QueryTransferRequest) returns (QueryTransferResponse);
   rpc Params(QueryParamsRequest) returns (QueryParamsResponse);
+  rpc Intent(QueryIntentRequest) returns (QueryIntentResponse);
+  rpc IntentByOrder(QueryIntentByOrderRequest) returns (QueryIntentResponse);
+  rpc IntentsByPayee(QueryIntentsByPayeeRequest) returns (QueryIntentsByPayeeResponse);
+  rpc IntentsByPayer(QueryIntentsByPayerRequest) returns (QueryIntentsByPayerResponse);
+  rpc Escrow(QueryEscrowRequest) returns (QueryEscrowResponse);
+  rpc EscrowsByPayer(QueryEscrowsByPayerRequest) returns (QueryEscrowsByPayerResponse);
+  rpc EscrowsByPayee(QueryEscrowsByPayeeRequest) returns (QueryEscrowsByPayeeResponse);
+  rpc Mandate(QueryMandateRequest) returns (QueryMandateResponse);
+  rpc MandatesByOwner(QueryMandatesByOwnerRequest) returns (QueryMandatesByOwnerResponse);
+  rpc MandatesByPayee(QueryMandatesByPayeeRequest) returns (QueryMandatesByPayeeResponse);
+  rpc MandateCharges(QueryMandateChargesRequest) returns (QueryMandateChargesResponse);
 }
 
 message QueryTransferRequest {
@@ -61,4 +350,95 @@ message QueryParamsRequest {}
 
 message QueryParamsResponse {
   Params params = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryIntentRequest {
+  string intent_id = 1;
+}
+
+message QueryIntentByOrderRequest {
+  bytes payee = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  string order_id = 2;
+}
+
+message QueryIntentResponse {
+  PaymentIntent intent = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryIntentsByPayeeRequest {
+  bytes payee = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  IntentStatus status = 2;
+}
+
+message QueryIntentsByPayeeResponse {
+  repeated PaymentIntent intents = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryIntentsByPayerRequest {
+  bytes payer = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  IntentStatus status = 2;
+}
+
+message QueryIntentsByPayerResponse {
+  repeated PaymentIntent intents = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryEscrowRequest {
+  string escrow_id = 1;
+}
+
+message QueryEscrowResponse {
+  Escrow escrow = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryEscrowsByPayerRequest {
+  bytes payer = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  EscrowStatus status = 2;
+}
+
+message QueryEscrowsByPayerResponse {
+  repeated Escrow escrows = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryEscrowsByPayeeRequest {
+  bytes payee = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  EscrowStatus status = 2;
+}
+
+message QueryEscrowsByPayeeResponse {
+  repeated Escrow escrows = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryMandateRequest {
+  string mandate_id = 1;
+}
+
+message QueryMandateResponse {
+  Mandate mandate = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryMandatesByOwnerRequest {
+  bytes owner = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  MandateStatus status = 2;
+}
+
+message QueryMandatesByOwnerResponse {
+  repeated Mandate mandates = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryMandatesByPayeeRequest {
+  bytes payee = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  MandateStatus status = 2;
+}
+
+message QueryMandatesByPayeeResponse {
+  repeated Mandate mandates = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryMandateChargesRequest {
+  string mandate_id = 1;
+}
+
+message QueryMandateChargesResponse {
+  repeated MandateCharge charges = 1 [(gogoproto.nullable) = false];
 }

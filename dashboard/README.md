@@ -32,6 +32,8 @@ The key is the public `sdk-dev` key created by the devnet script.
 - Global tabs: all tokens and collections created by the connected key, with
   supply and a "gas" badge when a token is accepted for fees.
 - Collection detail: NFT list with owners, mint, transfer and burn.
+- Payments tab: intents, escrow holds and subscription mandates; create, pay
+  by code, settle, refund, release, charge and revoke.
 - `make dashboard` binds to <http://127.0.0.1:5173>.
 
 ## Next
@@ -39,8 +41,6 @@ The key is the public `sdk-dev` key created by the devnet script.
 - Raw transaction playground.
 - App metadata editing and API keys.
 - Token detail: change admin, update metadata.
-- Freeze/unfreeze an app (operator key).
-- Raw transaction playground.
 
 ## Notes
 

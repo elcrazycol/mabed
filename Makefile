@@ -3,7 +3,7 @@ CHAIN_DIR := chain
 BIN := $(CHAIN_DIR)/build/mabed
 DENOM := umbd
 
-.PHONY: help build dev init start stop status reset test vet fmt tidy clean proto dashboard demo-transfer payments-demo recovery-demo checkout-demo token-demo nft-demo app-demo
+.PHONY: help build dev init start stop status reset test vet fmt tidy clean proto dashboard demo-transfer payments-demo payment-flow recovery-demo checkout-demo token-demo nft-demo app-demo
 
 help: ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-10s\033[0m %s\n", $$1, $$2}'

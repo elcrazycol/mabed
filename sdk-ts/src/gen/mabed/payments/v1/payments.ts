@@ -11,8 +11,210 @@ import { Coin } from "../../../cosmos/base/v1beta1/coin";
 
 export const protobufPackage = "mabed.payments.v1";
 
+export const IntentStatus = {
+  INTENT_STATUS_UNSPECIFIED: 0,
+  INTENT_STATUS_OPEN: 1,
+  INTENT_STATUS_PAID: 2,
+  INTENT_STATUS_SETTLED: 3,
+  INTENT_STATUS_REFUNDED: 4,
+  INTENT_STATUS_EXPIRED: 5,
+  INTENT_STATUS_CANCELLED: 6,
+  UNRECOGNIZED: -1,
+} as const;
+
+export type IntentStatus = typeof IntentStatus[keyof typeof IntentStatus];
+
+export namespace IntentStatus {
+  export type INTENT_STATUS_UNSPECIFIED = typeof IntentStatus.INTENT_STATUS_UNSPECIFIED;
+  export type INTENT_STATUS_OPEN = typeof IntentStatus.INTENT_STATUS_OPEN;
+  export type INTENT_STATUS_PAID = typeof IntentStatus.INTENT_STATUS_PAID;
+  export type INTENT_STATUS_SETTLED = typeof IntentStatus.INTENT_STATUS_SETTLED;
+  export type INTENT_STATUS_REFUNDED = typeof IntentStatus.INTENT_STATUS_REFUNDED;
+  export type INTENT_STATUS_EXPIRED = typeof IntentStatus.INTENT_STATUS_EXPIRED;
+  export type INTENT_STATUS_CANCELLED = typeof IntentStatus.INTENT_STATUS_CANCELLED;
+  export type UNRECOGNIZED = typeof IntentStatus.UNRECOGNIZED;
+}
+
+export function intentStatusFromJSON(object: any): IntentStatus {
+  switch (object) {
+    case 0:
+    case "INTENT_STATUS_UNSPECIFIED":
+      return IntentStatus.INTENT_STATUS_UNSPECIFIED;
+    case 1:
+    case "INTENT_STATUS_OPEN":
+      return IntentStatus.INTENT_STATUS_OPEN;
+    case 2:
+    case "INTENT_STATUS_PAID":
+      return IntentStatus.INTENT_STATUS_PAID;
+    case 3:
+    case "INTENT_STATUS_SETTLED":
+      return IntentStatus.INTENT_STATUS_SETTLED;
+    case 4:
+    case "INTENT_STATUS_REFUNDED":
+      return IntentStatus.INTENT_STATUS_REFUNDED;
+    case 5:
+    case "INTENT_STATUS_EXPIRED":
+      return IntentStatus.INTENT_STATUS_EXPIRED;
+    case 6:
+    case "INTENT_STATUS_CANCELLED":
+      return IntentStatus.INTENT_STATUS_CANCELLED;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return IntentStatus.UNRECOGNIZED;
+  }
+}
+
+export function intentStatusToJSON(object: IntentStatus): string {
+  switch (object) {
+    case IntentStatus.INTENT_STATUS_UNSPECIFIED:
+      return "INTENT_STATUS_UNSPECIFIED";
+    case IntentStatus.INTENT_STATUS_OPEN:
+      return "INTENT_STATUS_OPEN";
+    case IntentStatus.INTENT_STATUS_PAID:
+      return "INTENT_STATUS_PAID";
+    case IntentStatus.INTENT_STATUS_SETTLED:
+      return "INTENT_STATUS_SETTLED";
+    case IntentStatus.INTENT_STATUS_REFUNDED:
+      return "INTENT_STATUS_REFUNDED";
+    case IntentStatus.INTENT_STATUS_EXPIRED:
+      return "INTENT_STATUS_EXPIRED";
+    case IntentStatus.INTENT_STATUS_CANCELLED:
+      return "INTENT_STATUS_CANCELLED";
+    case IntentStatus.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
+export const EscrowStatus = {
+  ESCROW_STATUS_UNSPECIFIED: 0,
+  ESCROW_STATUS_FUNDED: 1,
+  ESCROW_STATUS_RELEASED: 2,
+  ESCROW_STATUS_REFUNDED: 3,
+  ESCROW_STATUS_EXPIRED: 4,
+  UNRECOGNIZED: -1,
+} as const;
+
+export type EscrowStatus = typeof EscrowStatus[keyof typeof EscrowStatus];
+
+export namespace EscrowStatus {
+  export type ESCROW_STATUS_UNSPECIFIED = typeof EscrowStatus.ESCROW_STATUS_UNSPECIFIED;
+  export type ESCROW_STATUS_FUNDED = typeof EscrowStatus.ESCROW_STATUS_FUNDED;
+  export type ESCROW_STATUS_RELEASED = typeof EscrowStatus.ESCROW_STATUS_RELEASED;
+  export type ESCROW_STATUS_REFUNDED = typeof EscrowStatus.ESCROW_STATUS_REFUNDED;
+  export type ESCROW_STATUS_EXPIRED = typeof EscrowStatus.ESCROW_STATUS_EXPIRED;
+  export type UNRECOGNIZED = typeof EscrowStatus.UNRECOGNIZED;
+}
+
+export function escrowStatusFromJSON(object: any): EscrowStatus {
+  switch (object) {
+    case 0:
+    case "ESCROW_STATUS_UNSPECIFIED":
+      return EscrowStatus.ESCROW_STATUS_UNSPECIFIED;
+    case 1:
+    case "ESCROW_STATUS_FUNDED":
+      return EscrowStatus.ESCROW_STATUS_FUNDED;
+    case 2:
+    case "ESCROW_STATUS_RELEASED":
+      return EscrowStatus.ESCROW_STATUS_RELEASED;
+    case 3:
+    case "ESCROW_STATUS_REFUNDED":
+      return EscrowStatus.ESCROW_STATUS_REFUNDED;
+    case 4:
+    case "ESCROW_STATUS_EXPIRED":
+      return EscrowStatus.ESCROW_STATUS_EXPIRED;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return EscrowStatus.UNRECOGNIZED;
+  }
+}
+
+export function escrowStatusToJSON(object: EscrowStatus): string {
+  switch (object) {
+    case EscrowStatus.ESCROW_STATUS_UNSPECIFIED:
+      return "ESCROW_STATUS_UNSPECIFIED";
+    case EscrowStatus.ESCROW_STATUS_FUNDED:
+      return "ESCROW_STATUS_FUNDED";
+    case EscrowStatus.ESCROW_STATUS_RELEASED:
+      return "ESCROW_STATUS_RELEASED";
+    case EscrowStatus.ESCROW_STATUS_REFUNDED:
+      return "ESCROW_STATUS_REFUNDED";
+    case EscrowStatus.ESCROW_STATUS_EXPIRED:
+      return "ESCROW_STATUS_EXPIRED";
+    case EscrowStatus.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
+export const MandateStatus = {
+  MANDATE_STATUS_UNSPECIFIED: 0,
+  MANDATE_STATUS_ACTIVE: 1,
+  MANDATE_STATUS_REVOKED: 2,
+  MANDATE_STATUS_EXPIRED: 3,
+  UNRECOGNIZED: -1,
+} as const;
+
+export type MandateStatus = typeof MandateStatus[keyof typeof MandateStatus];
+
+export namespace MandateStatus {
+  export type MANDATE_STATUS_UNSPECIFIED = typeof MandateStatus.MANDATE_STATUS_UNSPECIFIED;
+  export type MANDATE_STATUS_ACTIVE = typeof MandateStatus.MANDATE_STATUS_ACTIVE;
+  export type MANDATE_STATUS_REVOKED = typeof MandateStatus.MANDATE_STATUS_REVOKED;
+  export type MANDATE_STATUS_EXPIRED = typeof MandateStatus.MANDATE_STATUS_EXPIRED;
+  export type UNRECOGNIZED = typeof MandateStatus.UNRECOGNIZED;
+}
+
+export function mandateStatusFromJSON(object: any): MandateStatus {
+  switch (object) {
+    case 0:
+    case "MANDATE_STATUS_UNSPECIFIED":
+      return MandateStatus.MANDATE_STATUS_UNSPECIFIED;
+    case 1:
+    case "MANDATE_STATUS_ACTIVE":
+      return MandateStatus.MANDATE_STATUS_ACTIVE;
+    case 2:
+    case "MANDATE_STATUS_REVOKED":
+      return MandateStatus.MANDATE_STATUS_REVOKED;
+    case 3:
+    case "MANDATE_STATUS_EXPIRED":
+      return MandateStatus.MANDATE_STATUS_EXPIRED;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return MandateStatus.UNRECOGNIZED;
+  }
+}
+
+export function mandateStatusToJSON(object: MandateStatus): string {
+  switch (object) {
+    case MandateStatus.MANDATE_STATUS_UNSPECIFIED:
+      return "MANDATE_STATUS_UNSPECIFIED";
+    case MandateStatus.MANDATE_STATUS_ACTIVE:
+      return "MANDATE_STATUS_ACTIVE";
+    case MandateStatus.MANDATE_STATUS_REVOKED:
+      return "MANDATE_STATUS_REVOKED";
+    case MandateStatus.MANDATE_STATUS_EXPIRED:
+      return "MANDATE_STATUS_EXPIRED";
+    case MandateStatus.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
 export interface Params {
   maxMemoBytes: number;
+  maxMetadataBytes: number;
+  /** Bounds for intent and escrow time to live. */
+  minTtlSeconds: number;
+  maxTtlSeconds: number;
+  /** Bounds for the billing period of a mandate. */
+  minMandatePeriodSeconds: number;
+  maxMandatePeriodSeconds: number;
+  maxMandateCharges: number;
+  maxMandatesPerOwner: number;
 }
 
 /**
@@ -37,8 +239,207 @@ export interface TransferIndex {
   height: number;
 }
 
+/**
+ * PaymentIntent is a bill a merchant asks a payer to settle. Funds move into
+ * the module account on payment and are released only on settlement, so a
+ * merchant can refund before the money leaves the intent.
+ */
+export interface PaymentIntent {
+  intentId: string;
+  payee: Uint8Array;
+  /** payer is optional at creation. When set, only that address may pay. */
+  payer: Uint8Array;
+  amount: Coin[];
+  memo: string;
+  metadata: string;
+  orderId: string;
+  appId: string;
+  status: IntentStatus;
+  createdAt: number;
+  expiresAt: number;
+  paidAt: number;
+  settledAt: number;
+  refundedAt: number;
+}
+
+export interface MsgCreateIntent {
+  payee: Uint8Array;
+  /** payer is optional. Empty means any payer may settle the intent. */
+  payer: Uint8Array;
+  amount: Coin[];
+  memo: string;
+  metadata: string;
+  orderId: string;
+  appId: string;
+  ttlSeconds: number;
+}
+
+export interface MsgCreateIntentResponse {
+  intentId: string;
+}
+
+export interface MsgPayIntent {
+  payer: Uint8Array;
+  intentId: string;
+  amount: Coin[];
+}
+
+export interface MsgPayIntentResponse {
+  height: number;
+}
+
+export interface MsgSettleIntent {
+  payee: Uint8Array;
+  intentId: string;
+}
+
+export interface MsgSettleIntentResponse {
+}
+
+export interface MsgRefundIntent {
+  payee: Uint8Array;
+  intentId: string;
+  reason: string;
+}
+
+export interface MsgRefundIntentResponse {
+}
+
+export interface MsgCancelIntent {
+  payee: Uint8Array;
+  intentId: string;
+}
+
+export interface MsgCancelIntentResponse {
+}
+
+/**
+ * Escrow holds funds until the payer releases them. If the payer never
+ * releases, the funds return automatically at expires_at.
+ */
+export interface Escrow {
+  escrowId: string;
+  payer: Uint8Array;
+  payee: Uint8Array;
+  amount: Coin[];
+  memo: string;
+  orderId: string;
+  appId: string;
+  status: EscrowStatus;
+  createdAt: number;
+  expiresAt: number;
+  closedAt: number;
+}
+
+export interface MsgCreateEscrow {
+  payer: Uint8Array;
+  payee: Uint8Array;
+  amount: Coin[];
+  memo: string;
+  orderId: string;
+  appId: string;
+  ttlSeconds: number;
+}
+
+export interface MsgCreateEscrowResponse {
+  escrowId: string;
+}
+
+export interface MsgReleaseEscrow {
+  payer: Uint8Array;
+  escrowId: string;
+}
+
+export interface MsgReleaseEscrowResponse {
+}
+
+export interface MsgRefundEscrow {
+  /** sender may be the payee at any time, or the payer after expiry. */
+  sender: Uint8Array;
+  escrowId: string;
+  reason: string;
+}
+
+export interface MsgRefundEscrowResponse {
+}
+
+/**
+ * Mandate is a pre-authorization: the owner lets the payee pull up to
+ * limit_per_period per billing period, until the mandate is revoked or expires.
+ */
+export interface Mandate {
+  mandateId: string;
+  owner: Uint8Array;
+  payee: Uint8Array;
+  denom: string;
+  limitPerPeriod: string;
+  periodSeconds: number;
+  maxCharges: number;
+  memo: string;
+  appId: string;
+  orderId: string;
+  status: MandateStatus;
+  createdAt: number;
+  expiresAt: number;
+  periodStart: number;
+  spentInPeriod: string;
+  totalSpent: string;
+  chargeCount: number;
+  revokedAt: number;
+}
+
+export interface MandateCharge {
+  mandateId: string;
+  orderId: string;
+  payee: Uint8Array;
+  amount?: Coin | undefined;
+  chargedAt: number;
+  height: number;
+}
+
+export interface MsgCreateMandate {
+  owner: Uint8Array;
+  payee: Uint8Array;
+  denom: string;
+  limitPerPeriod: string;
+  periodSeconds: number;
+  maxCharges: number;
+  memo: string;
+  appId: string;
+  orderId: string;
+  /** expires_at is a unix timestamp in seconds. Zero means no expiry. */
+  expiresAt: number;
+}
+
+export interface MsgCreateMandateResponse {
+  mandateId: string;
+}
+
+export interface MsgChargeMandate {
+  payee: Uint8Array;
+  mandateId: string;
+  amount: string;
+  orderId: string;
+}
+
+export interface MsgChargeMandateResponse {
+  height: number;
+}
+
+export interface MsgRevokeMandate {
+  owner: Uint8Array;
+  mandateId: string;
+}
+
+export interface MsgRevokeMandateResponse {
+}
+
 export interface GenesisState {
   params?: Params | undefined;
+  intents: PaymentIntent[];
+  escrows: Escrow[];
+  mandates: Mandate[];
+  mandateCharges: MandateCharge[];
 }
 
 export interface QueryTransferRequest {
@@ -57,14 +458,135 @@ export interface QueryParamsResponse {
   params?: Params | undefined;
 }
 
+export interface QueryIntentRequest {
+  intentId: string;
+}
+
+export interface QueryIntentByOrderRequest {
+  payee: Uint8Array;
+  orderId: string;
+}
+
+export interface QueryIntentResponse {
+  intent?: PaymentIntent | undefined;
+}
+
+export interface QueryIntentsByPayeeRequest {
+  payee: Uint8Array;
+  status: IntentStatus;
+}
+
+export interface QueryIntentsByPayeeResponse {
+  intents: PaymentIntent[];
+}
+
+export interface QueryIntentsByPayerRequest {
+  payer: Uint8Array;
+  status: IntentStatus;
+}
+
+export interface QueryIntentsByPayerResponse {
+  intents: PaymentIntent[];
+}
+
+export interface QueryEscrowRequest {
+  escrowId: string;
+}
+
+export interface QueryEscrowResponse {
+  escrow?: Escrow | undefined;
+}
+
+export interface QueryEscrowsByPayerRequest {
+  payer: Uint8Array;
+  status: EscrowStatus;
+}
+
+export interface QueryEscrowsByPayerResponse {
+  escrows: Escrow[];
+}
+
+export interface QueryEscrowsByPayeeRequest {
+  payee: Uint8Array;
+  status: EscrowStatus;
+}
+
+export interface QueryEscrowsByPayeeResponse {
+  escrows: Escrow[];
+}
+
+export interface QueryMandateRequest {
+  mandateId: string;
+}
+
+export interface QueryMandateResponse {
+  mandate?: Mandate | undefined;
+}
+
+export interface QueryMandatesByOwnerRequest {
+  owner: Uint8Array;
+  status: MandateStatus;
+}
+
+export interface QueryMandatesByOwnerResponse {
+  mandates: Mandate[];
+}
+
+export interface QueryMandatesByPayeeRequest {
+  payee: Uint8Array;
+  status: MandateStatus;
+}
+
+export interface QueryMandatesByPayeeResponse {
+  mandates: Mandate[];
+}
+
+export interface QueryMandateChargesRequest {
+  mandateId: string;
+}
+
+export interface QueryMandateChargesResponse {
+  charges: MandateCharge[];
+}
+
 function createBaseParams(): Params {
-  return { maxMemoBytes: 0 };
+  return {
+    maxMemoBytes: 0,
+    maxMetadataBytes: 0,
+    minTtlSeconds: 0,
+    maxTtlSeconds: 0,
+    minMandatePeriodSeconds: 0,
+    maxMandatePeriodSeconds: 0,
+    maxMandateCharges: 0,
+    maxMandatesPerOwner: 0,
+  };
 }
 
 export const Params = {
   encode(message: Params, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
     if (message.maxMemoBytes !== 0) {
       writer.uint32(8).uint32(message.maxMemoBytes);
+    }
+    if (message.maxMetadataBytes !== 0) {
+      writer.uint32(16).uint32(message.maxMetadataBytes);
+    }
+    if (message.minTtlSeconds !== 0) {
+      writer.uint32(24).uint64(message.minTtlSeconds);
+    }
+    if (message.maxTtlSeconds !== 0) {
+      writer.uint32(32).uint64(message.maxTtlSeconds);
+    }
+    if (message.minMandatePeriodSeconds !== 0) {
+      writer.uint32(40).uint64(message.minMandatePeriodSeconds);
+    }
+    if (message.maxMandatePeriodSeconds !== 0) {
+      writer.uint32(48).uint64(message.maxMandatePeriodSeconds);
+    }
+    if (message.maxMandateCharges !== 0) {
+      writer.uint32(56).uint32(message.maxMandateCharges);
+    }
+    if (message.maxMandatesPerOwner !== 0) {
+      writer.uint32(64).uint32(message.maxMandatesPerOwner);
     }
     return writer;
   },
@@ -83,6 +605,55 @@ export const Params = {
 
           message.maxMemoBytes = reader.uint32();
           continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.maxMetadataBytes = reader.uint32();
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.minTtlSeconds = longToNumber(reader.uint64() as Long);
+          continue;
+        case 4:
+          if (tag !== 32) {
+            break;
+          }
+
+          message.maxTtlSeconds = longToNumber(reader.uint64() as Long);
+          continue;
+        case 5:
+          if (tag !== 40) {
+            break;
+          }
+
+          message.minMandatePeriodSeconds = longToNumber(reader.uint64() as Long);
+          continue;
+        case 6:
+          if (tag !== 48) {
+            break;
+          }
+
+          message.maxMandatePeriodSeconds = longToNumber(reader.uint64() as Long);
+          continue;
+        case 7:
+          if (tag !== 56) {
+            break;
+          }
+
+          message.maxMandateCharges = reader.uint32();
+          continue;
+        case 8:
+          if (tag !== 64) {
+            break;
+          }
+
+          message.maxMandatesPerOwner = reader.uint32();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -93,13 +664,47 @@ export const Params = {
   },
 
   fromJSON(object: any): Params {
-    return { maxMemoBytes: isSet(object.maxMemoBytes) ? globalThis.Number(object.maxMemoBytes) : 0 };
+    return {
+      maxMemoBytes: isSet(object.maxMemoBytes) ? globalThis.Number(object.maxMemoBytes) : 0,
+      maxMetadataBytes: isSet(object.maxMetadataBytes) ? globalThis.Number(object.maxMetadataBytes) : 0,
+      minTtlSeconds: isSet(object.minTtlSeconds) ? globalThis.Number(object.minTtlSeconds) : 0,
+      maxTtlSeconds: isSet(object.maxTtlSeconds) ? globalThis.Number(object.maxTtlSeconds) : 0,
+      minMandatePeriodSeconds: isSet(object.minMandatePeriodSeconds)
+        ? globalThis.Number(object.minMandatePeriodSeconds)
+        : 0,
+      maxMandatePeriodSeconds: isSet(object.maxMandatePeriodSeconds)
+        ? globalThis.Number(object.maxMandatePeriodSeconds)
+        : 0,
+      maxMandateCharges: isSet(object.maxMandateCharges) ? globalThis.Number(object.maxMandateCharges) : 0,
+      maxMandatesPerOwner: isSet(object.maxMandatesPerOwner) ? globalThis.Number(object.maxMandatesPerOwner) : 0,
+    };
   },
 
   toJSON(message: Params): unknown {
     const obj: any = {};
     if (message.maxMemoBytes !== 0) {
       obj.maxMemoBytes = Math.round(message.maxMemoBytes);
+    }
+    if (message.maxMetadataBytes !== 0) {
+      obj.maxMetadataBytes = Math.round(message.maxMetadataBytes);
+    }
+    if (message.minTtlSeconds !== 0) {
+      obj.minTtlSeconds = Math.round(message.minTtlSeconds);
+    }
+    if (message.maxTtlSeconds !== 0) {
+      obj.maxTtlSeconds = Math.round(message.maxTtlSeconds);
+    }
+    if (message.minMandatePeriodSeconds !== 0) {
+      obj.minMandatePeriodSeconds = Math.round(message.minMandatePeriodSeconds);
+    }
+    if (message.maxMandatePeriodSeconds !== 0) {
+      obj.maxMandatePeriodSeconds = Math.round(message.maxMandatePeriodSeconds);
+    }
+    if (message.maxMandateCharges !== 0) {
+      obj.maxMandateCharges = Math.round(message.maxMandateCharges);
+    }
+    if (message.maxMandatesPerOwner !== 0) {
+      obj.maxMandatesPerOwner = Math.round(message.maxMandatesPerOwner);
     }
     return obj;
   },
@@ -110,6 +715,13 @@ export const Params = {
   fromPartial<I extends Exact<DeepPartial<Params>, I>>(object: I): Params {
     const message = createBaseParams();
     message.maxMemoBytes = object.maxMemoBytes ?? 0;
+    message.maxMetadataBytes = object.maxMetadataBytes ?? 0;
+    message.minTtlSeconds = object.minTtlSeconds ?? 0;
+    message.maxTtlSeconds = object.maxTtlSeconds ?? 0;
+    message.minMandatePeriodSeconds = object.minMandatePeriodSeconds ?? 0;
+    message.maxMandatePeriodSeconds = object.maxMandatePeriodSeconds ?? 0;
+    message.maxMandateCharges = object.maxMandateCharges ?? 0;
+    message.maxMandatesPerOwner = object.maxMandatesPerOwner ?? 0;
     return message;
   },
 };
@@ -379,14 +991,2730 @@ export const TransferIndex = {
   },
 };
 
+function createBasePaymentIntent(): PaymentIntent {
+  return {
+    intentId: "",
+    payee: new Uint8Array(0),
+    payer: new Uint8Array(0),
+    amount: [],
+    memo: "",
+    metadata: "",
+    orderId: "",
+    appId: "",
+    status: 0,
+    createdAt: 0,
+    expiresAt: 0,
+    paidAt: 0,
+    settledAt: 0,
+    refundedAt: 0,
+  };
+}
+
+export const PaymentIntent = {
+  encode(message: PaymentIntent, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.intentId !== "") {
+      writer.uint32(10).string(message.intentId);
+    }
+    if (message.payee.length !== 0) {
+      writer.uint32(18).bytes(message.payee);
+    }
+    if (message.payer.length !== 0) {
+      writer.uint32(26).bytes(message.payer);
+    }
+    for (const v of message.amount) {
+      Coin.encode(v!, writer.uint32(34).fork()).ldelim();
+    }
+    if (message.memo !== "") {
+      writer.uint32(42).string(message.memo);
+    }
+    if (message.metadata !== "") {
+      writer.uint32(50).string(message.metadata);
+    }
+    if (message.orderId !== "") {
+      writer.uint32(58).string(message.orderId);
+    }
+    if (message.appId !== "") {
+      writer.uint32(66).string(message.appId);
+    }
+    if (message.status !== 0) {
+      writer.uint32(72).int32(message.status);
+    }
+    if (message.createdAt !== 0) {
+      writer.uint32(80).int64(message.createdAt);
+    }
+    if (message.expiresAt !== 0) {
+      writer.uint32(88).int64(message.expiresAt);
+    }
+    if (message.paidAt !== 0) {
+      writer.uint32(96).int64(message.paidAt);
+    }
+    if (message.settledAt !== 0) {
+      writer.uint32(104).int64(message.settledAt);
+    }
+    if (message.refundedAt !== 0) {
+      writer.uint32(112).int64(message.refundedAt);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): PaymentIntent {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBasePaymentIntent();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.intentId = reader.string();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.payee = reader.bytes();
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.payer = reader.bytes();
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.amount.push(Coin.decode(reader, reader.uint32()));
+          continue;
+        case 5:
+          if (tag !== 42) {
+            break;
+          }
+
+          message.memo = reader.string();
+          continue;
+        case 6:
+          if (tag !== 50) {
+            break;
+          }
+
+          message.metadata = reader.string();
+          continue;
+        case 7:
+          if (tag !== 58) {
+            break;
+          }
+
+          message.orderId = reader.string();
+          continue;
+        case 8:
+          if (tag !== 66) {
+            break;
+          }
+
+          message.appId = reader.string();
+          continue;
+        case 9:
+          if (tag !== 72) {
+            break;
+          }
+
+          message.status = reader.int32() as any;
+          continue;
+        case 10:
+          if (tag !== 80) {
+            break;
+          }
+
+          message.createdAt = longToNumber(reader.int64() as Long);
+          continue;
+        case 11:
+          if (tag !== 88) {
+            break;
+          }
+
+          message.expiresAt = longToNumber(reader.int64() as Long);
+          continue;
+        case 12:
+          if (tag !== 96) {
+            break;
+          }
+
+          message.paidAt = longToNumber(reader.int64() as Long);
+          continue;
+        case 13:
+          if (tag !== 104) {
+            break;
+          }
+
+          message.settledAt = longToNumber(reader.int64() as Long);
+          continue;
+        case 14:
+          if (tag !== 112) {
+            break;
+          }
+
+          message.refundedAt = longToNumber(reader.int64() as Long);
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): PaymentIntent {
+    return {
+      intentId: isSet(object.intentId) ? globalThis.String(object.intentId) : "",
+      payee: isSet(object.payee) ? bytesFromBase64(object.payee) : new Uint8Array(0),
+      payer: isSet(object.payer) ? bytesFromBase64(object.payer) : new Uint8Array(0),
+      amount: globalThis.Array.isArray(object?.amount) ? object.amount.map((e: any) => Coin.fromJSON(e)) : [],
+      memo: isSet(object.memo) ? globalThis.String(object.memo) : "",
+      metadata: isSet(object.metadata) ? globalThis.String(object.metadata) : "",
+      orderId: isSet(object.orderId) ? globalThis.String(object.orderId) : "",
+      appId: isSet(object.appId) ? globalThis.String(object.appId) : "",
+      status: isSet(object.status) ? intentStatusFromJSON(object.status) : 0,
+      createdAt: isSet(object.createdAt) ? globalThis.Number(object.createdAt) : 0,
+      expiresAt: isSet(object.expiresAt) ? globalThis.Number(object.expiresAt) : 0,
+      paidAt: isSet(object.paidAt) ? globalThis.Number(object.paidAt) : 0,
+      settledAt: isSet(object.settledAt) ? globalThis.Number(object.settledAt) : 0,
+      refundedAt: isSet(object.refundedAt) ? globalThis.Number(object.refundedAt) : 0,
+    };
+  },
+
+  toJSON(message: PaymentIntent): unknown {
+    const obj: any = {};
+    if (message.intentId !== "") {
+      obj.intentId = message.intentId;
+    }
+    if (message.payee.length !== 0) {
+      obj.payee = base64FromBytes(message.payee);
+    }
+    if (message.payer.length !== 0) {
+      obj.payer = base64FromBytes(message.payer);
+    }
+    if (message.amount?.length) {
+      obj.amount = message.amount.map((e) => Coin.toJSON(e));
+    }
+    if (message.memo !== "") {
+      obj.memo = message.memo;
+    }
+    if (message.metadata !== "") {
+      obj.metadata = message.metadata;
+    }
+    if (message.orderId !== "") {
+      obj.orderId = message.orderId;
+    }
+    if (message.appId !== "") {
+      obj.appId = message.appId;
+    }
+    if (message.status !== 0) {
+      obj.status = intentStatusToJSON(message.status);
+    }
+    if (message.createdAt !== 0) {
+      obj.createdAt = Math.round(message.createdAt);
+    }
+    if (message.expiresAt !== 0) {
+      obj.expiresAt = Math.round(message.expiresAt);
+    }
+    if (message.paidAt !== 0) {
+      obj.paidAt = Math.round(message.paidAt);
+    }
+    if (message.settledAt !== 0) {
+      obj.settledAt = Math.round(message.settledAt);
+    }
+    if (message.refundedAt !== 0) {
+      obj.refundedAt = Math.round(message.refundedAt);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<PaymentIntent>, I>>(base?: I): PaymentIntent {
+    return PaymentIntent.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<PaymentIntent>, I>>(object: I): PaymentIntent {
+    const message = createBasePaymentIntent();
+    message.intentId = object.intentId ?? "";
+    message.payee = object.payee ?? new Uint8Array(0);
+    message.payer = object.payer ?? new Uint8Array(0);
+    message.amount = object.amount?.map((e) => Coin.fromPartial(e)) || [];
+    message.memo = object.memo ?? "";
+    message.metadata = object.metadata ?? "";
+    message.orderId = object.orderId ?? "";
+    message.appId = object.appId ?? "";
+    message.status = object.status ?? 0;
+    message.createdAt = object.createdAt ?? 0;
+    message.expiresAt = object.expiresAt ?? 0;
+    message.paidAt = object.paidAt ?? 0;
+    message.settledAt = object.settledAt ?? 0;
+    message.refundedAt = object.refundedAt ?? 0;
+    return message;
+  },
+};
+
+function createBaseMsgCreateIntent(): MsgCreateIntent {
+  return {
+    payee: new Uint8Array(0),
+    payer: new Uint8Array(0),
+    amount: [],
+    memo: "",
+    metadata: "",
+    orderId: "",
+    appId: "",
+    ttlSeconds: 0,
+  };
+}
+
+export const MsgCreateIntent = {
+  encode(message: MsgCreateIntent, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.payee.length !== 0) {
+      writer.uint32(10).bytes(message.payee);
+    }
+    if (message.payer.length !== 0) {
+      writer.uint32(18).bytes(message.payer);
+    }
+    for (const v of message.amount) {
+      Coin.encode(v!, writer.uint32(26).fork()).ldelim();
+    }
+    if (message.memo !== "") {
+      writer.uint32(34).string(message.memo);
+    }
+    if (message.metadata !== "") {
+      writer.uint32(42).string(message.metadata);
+    }
+    if (message.orderId !== "") {
+      writer.uint32(50).string(message.orderId);
+    }
+    if (message.appId !== "") {
+      writer.uint32(58).string(message.appId);
+    }
+    if (message.ttlSeconds !== 0) {
+      writer.uint32(64).uint64(message.ttlSeconds);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): MsgCreateIntent {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseMsgCreateIntent();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.payee = reader.bytes();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.payer = reader.bytes();
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.amount.push(Coin.decode(reader, reader.uint32()));
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.memo = reader.string();
+          continue;
+        case 5:
+          if (tag !== 42) {
+            break;
+          }
+
+          message.metadata = reader.string();
+          continue;
+        case 6:
+          if (tag !== 50) {
+            break;
+          }
+
+          message.orderId = reader.string();
+          continue;
+        case 7:
+          if (tag !== 58) {
+            break;
+          }
+
+          message.appId = reader.string();
+          continue;
+        case 8:
+          if (tag !== 64) {
+            break;
+          }
+
+          message.ttlSeconds = longToNumber(reader.uint64() as Long);
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): MsgCreateIntent {
+    return {
+      payee: isSet(object.payee) ? bytesFromBase64(object.payee) : new Uint8Array(0),
+      payer: isSet(object.payer) ? bytesFromBase64(object.payer) : new Uint8Array(0),
+      amount: globalThis.Array.isArray(object?.amount) ? object.amount.map((e: any) => Coin.fromJSON(e)) : [],
+      memo: isSet(object.memo) ? globalThis.String(object.memo) : "",
+      metadata: isSet(object.metadata) ? globalThis.String(object.metadata) : "",
+      orderId: isSet(object.orderId) ? globalThis.String(object.orderId) : "",
+      appId: isSet(object.appId) ? globalThis.String(object.appId) : "",
+      ttlSeconds: isSet(object.ttlSeconds) ? globalThis.Number(object.ttlSeconds) : 0,
+    };
+  },
+
+  toJSON(message: MsgCreateIntent): unknown {
+    const obj: any = {};
+    if (message.payee.length !== 0) {
+      obj.payee = base64FromBytes(message.payee);
+    }
+    if (message.payer.length !== 0) {
+      obj.payer = base64FromBytes(message.payer);
+    }
+    if (message.amount?.length) {
+      obj.amount = message.amount.map((e) => Coin.toJSON(e));
+    }
+    if (message.memo !== "") {
+      obj.memo = message.memo;
+    }
+    if (message.metadata !== "") {
+      obj.metadata = message.metadata;
+    }
+    if (message.orderId !== "") {
+      obj.orderId = message.orderId;
+    }
+    if (message.appId !== "") {
+      obj.appId = message.appId;
+    }
+    if (message.ttlSeconds !== 0) {
+      obj.ttlSeconds = Math.round(message.ttlSeconds);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<MsgCreateIntent>, I>>(base?: I): MsgCreateIntent {
+    return MsgCreateIntent.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<MsgCreateIntent>, I>>(object: I): MsgCreateIntent {
+    const message = createBaseMsgCreateIntent();
+    message.payee = object.payee ?? new Uint8Array(0);
+    message.payer = object.payer ?? new Uint8Array(0);
+    message.amount = object.amount?.map((e) => Coin.fromPartial(e)) || [];
+    message.memo = object.memo ?? "";
+    message.metadata = object.metadata ?? "";
+    message.orderId = object.orderId ?? "";
+    message.appId = object.appId ?? "";
+    message.ttlSeconds = object.ttlSeconds ?? 0;
+    return message;
+  },
+};
+
+function createBaseMsgCreateIntentResponse(): MsgCreateIntentResponse {
+  return { intentId: "" };
+}
+
+export const MsgCreateIntentResponse = {
+  encode(message: MsgCreateIntentResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.intentId !== "") {
+      writer.uint32(10).string(message.intentId);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): MsgCreateIntentResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseMsgCreateIntentResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.intentId = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): MsgCreateIntentResponse {
+    return { intentId: isSet(object.intentId) ? globalThis.String(object.intentId) : "" };
+  },
+
+  toJSON(message: MsgCreateIntentResponse): unknown {
+    const obj: any = {};
+    if (message.intentId !== "") {
+      obj.intentId = message.intentId;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<MsgCreateIntentResponse>, I>>(base?: I): MsgCreateIntentResponse {
+    return MsgCreateIntentResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<MsgCreateIntentResponse>, I>>(object: I): MsgCreateIntentResponse {
+    const message = createBaseMsgCreateIntentResponse();
+    message.intentId = object.intentId ?? "";
+    return message;
+  },
+};
+
+function createBaseMsgPayIntent(): MsgPayIntent {
+  return { payer: new Uint8Array(0), intentId: "", amount: [] };
+}
+
+export const MsgPayIntent = {
+  encode(message: MsgPayIntent, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.payer.length !== 0) {
+      writer.uint32(10).bytes(message.payer);
+    }
+    if (message.intentId !== "") {
+      writer.uint32(18).string(message.intentId);
+    }
+    for (const v of message.amount) {
+      Coin.encode(v!, writer.uint32(26).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): MsgPayIntent {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseMsgPayIntent();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.payer = reader.bytes();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.intentId = reader.string();
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.amount.push(Coin.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): MsgPayIntent {
+    return {
+      payer: isSet(object.payer) ? bytesFromBase64(object.payer) : new Uint8Array(0),
+      intentId: isSet(object.intentId) ? globalThis.String(object.intentId) : "",
+      amount: globalThis.Array.isArray(object?.amount) ? object.amount.map((e: any) => Coin.fromJSON(e)) : [],
+    };
+  },
+
+  toJSON(message: MsgPayIntent): unknown {
+    const obj: any = {};
+    if (message.payer.length !== 0) {
+      obj.payer = base64FromBytes(message.payer);
+    }
+    if (message.intentId !== "") {
+      obj.intentId = message.intentId;
+    }
+    if (message.amount?.length) {
+      obj.amount = message.amount.map((e) => Coin.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<MsgPayIntent>, I>>(base?: I): MsgPayIntent {
+    return MsgPayIntent.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<MsgPayIntent>, I>>(object: I): MsgPayIntent {
+    const message = createBaseMsgPayIntent();
+    message.payer = object.payer ?? new Uint8Array(0);
+    message.intentId = object.intentId ?? "";
+    message.amount = object.amount?.map((e) => Coin.fromPartial(e)) || [];
+    return message;
+  },
+};
+
+function createBaseMsgPayIntentResponse(): MsgPayIntentResponse {
+  return { height: 0 };
+}
+
+export const MsgPayIntentResponse = {
+  encode(message: MsgPayIntentResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.height !== 0) {
+      writer.uint32(8).uint64(message.height);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): MsgPayIntentResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseMsgPayIntentResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.height = longToNumber(reader.uint64() as Long);
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): MsgPayIntentResponse {
+    return { height: isSet(object.height) ? globalThis.Number(object.height) : 0 };
+  },
+
+  toJSON(message: MsgPayIntentResponse): unknown {
+    const obj: any = {};
+    if (message.height !== 0) {
+      obj.height = Math.round(message.height);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<MsgPayIntentResponse>, I>>(base?: I): MsgPayIntentResponse {
+    return MsgPayIntentResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<MsgPayIntentResponse>, I>>(object: I): MsgPayIntentResponse {
+    const message = createBaseMsgPayIntentResponse();
+    message.height = object.height ?? 0;
+    return message;
+  },
+};
+
+function createBaseMsgSettleIntent(): MsgSettleIntent {
+  return { payee: new Uint8Array(0), intentId: "" };
+}
+
+export const MsgSettleIntent = {
+  encode(message: MsgSettleIntent, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.payee.length !== 0) {
+      writer.uint32(10).bytes(message.payee);
+    }
+    if (message.intentId !== "") {
+      writer.uint32(18).string(message.intentId);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): MsgSettleIntent {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseMsgSettleIntent();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.payee = reader.bytes();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.intentId = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): MsgSettleIntent {
+    return {
+      payee: isSet(object.payee) ? bytesFromBase64(object.payee) : new Uint8Array(0),
+      intentId: isSet(object.intentId) ? globalThis.String(object.intentId) : "",
+    };
+  },
+
+  toJSON(message: MsgSettleIntent): unknown {
+    const obj: any = {};
+    if (message.payee.length !== 0) {
+      obj.payee = base64FromBytes(message.payee);
+    }
+    if (message.intentId !== "") {
+      obj.intentId = message.intentId;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<MsgSettleIntent>, I>>(base?: I): MsgSettleIntent {
+    return MsgSettleIntent.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<MsgSettleIntent>, I>>(object: I): MsgSettleIntent {
+    const message = createBaseMsgSettleIntent();
+    message.payee = object.payee ?? new Uint8Array(0);
+    message.intentId = object.intentId ?? "";
+    return message;
+  },
+};
+
+function createBaseMsgSettleIntentResponse(): MsgSettleIntentResponse {
+  return {};
+}
+
+export const MsgSettleIntentResponse = {
+  encode(_: MsgSettleIntentResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): MsgSettleIntentResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseMsgSettleIntentResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(_: any): MsgSettleIntentResponse {
+    return {};
+  },
+
+  toJSON(_: MsgSettleIntentResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<MsgSettleIntentResponse>, I>>(base?: I): MsgSettleIntentResponse {
+    return MsgSettleIntentResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<MsgSettleIntentResponse>, I>>(_: I): MsgSettleIntentResponse {
+    const message = createBaseMsgSettleIntentResponse();
+    return message;
+  },
+};
+
+function createBaseMsgRefundIntent(): MsgRefundIntent {
+  return { payee: new Uint8Array(0), intentId: "", reason: "" };
+}
+
+export const MsgRefundIntent = {
+  encode(message: MsgRefundIntent, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.payee.length !== 0) {
+      writer.uint32(10).bytes(message.payee);
+    }
+    if (message.intentId !== "") {
+      writer.uint32(18).string(message.intentId);
+    }
+    if (message.reason !== "") {
+      writer.uint32(26).string(message.reason);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): MsgRefundIntent {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseMsgRefundIntent();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.payee = reader.bytes();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.intentId = reader.string();
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.reason = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): MsgRefundIntent {
+    return {
+      payee: isSet(object.payee) ? bytesFromBase64(object.payee) : new Uint8Array(0),
+      intentId: isSet(object.intentId) ? globalThis.String(object.intentId) : "",
+      reason: isSet(object.reason) ? globalThis.String(object.reason) : "",
+    };
+  },
+
+  toJSON(message: MsgRefundIntent): unknown {
+    const obj: any = {};
+    if (message.payee.length !== 0) {
+      obj.payee = base64FromBytes(message.payee);
+    }
+    if (message.intentId !== "") {
+      obj.intentId = message.intentId;
+    }
+    if (message.reason !== "") {
+      obj.reason = message.reason;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<MsgRefundIntent>, I>>(base?: I): MsgRefundIntent {
+    return MsgRefundIntent.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<MsgRefundIntent>, I>>(object: I): MsgRefundIntent {
+    const message = createBaseMsgRefundIntent();
+    message.payee = object.payee ?? new Uint8Array(0);
+    message.intentId = object.intentId ?? "";
+    message.reason = object.reason ?? "";
+    return message;
+  },
+};
+
+function createBaseMsgRefundIntentResponse(): MsgRefundIntentResponse {
+  return {};
+}
+
+export const MsgRefundIntentResponse = {
+  encode(_: MsgRefundIntentResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): MsgRefundIntentResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseMsgRefundIntentResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(_: any): MsgRefundIntentResponse {
+    return {};
+  },
+
+  toJSON(_: MsgRefundIntentResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<MsgRefundIntentResponse>, I>>(base?: I): MsgRefundIntentResponse {
+    return MsgRefundIntentResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<MsgRefundIntentResponse>, I>>(_: I): MsgRefundIntentResponse {
+    const message = createBaseMsgRefundIntentResponse();
+    return message;
+  },
+};
+
+function createBaseMsgCancelIntent(): MsgCancelIntent {
+  return { payee: new Uint8Array(0), intentId: "" };
+}
+
+export const MsgCancelIntent = {
+  encode(message: MsgCancelIntent, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.payee.length !== 0) {
+      writer.uint32(10).bytes(message.payee);
+    }
+    if (message.intentId !== "") {
+      writer.uint32(18).string(message.intentId);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): MsgCancelIntent {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseMsgCancelIntent();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.payee = reader.bytes();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.intentId = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): MsgCancelIntent {
+    return {
+      payee: isSet(object.payee) ? bytesFromBase64(object.payee) : new Uint8Array(0),
+      intentId: isSet(object.intentId) ? globalThis.String(object.intentId) : "",
+    };
+  },
+
+  toJSON(message: MsgCancelIntent): unknown {
+    const obj: any = {};
+    if (message.payee.length !== 0) {
+      obj.payee = base64FromBytes(message.payee);
+    }
+    if (message.intentId !== "") {
+      obj.intentId = message.intentId;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<MsgCancelIntent>, I>>(base?: I): MsgCancelIntent {
+    return MsgCancelIntent.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<MsgCancelIntent>, I>>(object: I): MsgCancelIntent {
+    const message = createBaseMsgCancelIntent();
+    message.payee = object.payee ?? new Uint8Array(0);
+    message.intentId = object.intentId ?? "";
+    return message;
+  },
+};
+
+function createBaseMsgCancelIntentResponse(): MsgCancelIntentResponse {
+  return {};
+}
+
+export const MsgCancelIntentResponse = {
+  encode(_: MsgCancelIntentResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): MsgCancelIntentResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseMsgCancelIntentResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(_: any): MsgCancelIntentResponse {
+    return {};
+  },
+
+  toJSON(_: MsgCancelIntentResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<MsgCancelIntentResponse>, I>>(base?: I): MsgCancelIntentResponse {
+    return MsgCancelIntentResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<MsgCancelIntentResponse>, I>>(_: I): MsgCancelIntentResponse {
+    const message = createBaseMsgCancelIntentResponse();
+    return message;
+  },
+};
+
+function createBaseEscrow(): Escrow {
+  return {
+    escrowId: "",
+    payer: new Uint8Array(0),
+    payee: new Uint8Array(0),
+    amount: [],
+    memo: "",
+    orderId: "",
+    appId: "",
+    status: 0,
+    createdAt: 0,
+    expiresAt: 0,
+    closedAt: 0,
+  };
+}
+
+export const Escrow = {
+  encode(message: Escrow, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.escrowId !== "") {
+      writer.uint32(10).string(message.escrowId);
+    }
+    if (message.payer.length !== 0) {
+      writer.uint32(18).bytes(message.payer);
+    }
+    if (message.payee.length !== 0) {
+      writer.uint32(26).bytes(message.payee);
+    }
+    for (const v of message.amount) {
+      Coin.encode(v!, writer.uint32(34).fork()).ldelim();
+    }
+    if (message.memo !== "") {
+      writer.uint32(42).string(message.memo);
+    }
+    if (message.orderId !== "") {
+      writer.uint32(50).string(message.orderId);
+    }
+    if (message.appId !== "") {
+      writer.uint32(58).string(message.appId);
+    }
+    if (message.status !== 0) {
+      writer.uint32(64).int32(message.status);
+    }
+    if (message.createdAt !== 0) {
+      writer.uint32(72).int64(message.createdAt);
+    }
+    if (message.expiresAt !== 0) {
+      writer.uint32(80).int64(message.expiresAt);
+    }
+    if (message.closedAt !== 0) {
+      writer.uint32(88).int64(message.closedAt);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): Escrow {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseEscrow();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.escrowId = reader.string();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.payer = reader.bytes();
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.payee = reader.bytes();
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.amount.push(Coin.decode(reader, reader.uint32()));
+          continue;
+        case 5:
+          if (tag !== 42) {
+            break;
+          }
+
+          message.memo = reader.string();
+          continue;
+        case 6:
+          if (tag !== 50) {
+            break;
+          }
+
+          message.orderId = reader.string();
+          continue;
+        case 7:
+          if (tag !== 58) {
+            break;
+          }
+
+          message.appId = reader.string();
+          continue;
+        case 8:
+          if (tag !== 64) {
+            break;
+          }
+
+          message.status = reader.int32() as any;
+          continue;
+        case 9:
+          if (tag !== 72) {
+            break;
+          }
+
+          message.createdAt = longToNumber(reader.int64() as Long);
+          continue;
+        case 10:
+          if (tag !== 80) {
+            break;
+          }
+
+          message.expiresAt = longToNumber(reader.int64() as Long);
+          continue;
+        case 11:
+          if (tag !== 88) {
+            break;
+          }
+
+          message.closedAt = longToNumber(reader.int64() as Long);
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): Escrow {
+    return {
+      escrowId: isSet(object.escrowId) ? globalThis.String(object.escrowId) : "",
+      payer: isSet(object.payer) ? bytesFromBase64(object.payer) : new Uint8Array(0),
+      payee: isSet(object.payee) ? bytesFromBase64(object.payee) : new Uint8Array(0),
+      amount: globalThis.Array.isArray(object?.amount) ? object.amount.map((e: any) => Coin.fromJSON(e)) : [],
+      memo: isSet(object.memo) ? globalThis.String(object.memo) : "",
+      orderId: isSet(object.orderId) ? globalThis.String(object.orderId) : "",
+      appId: isSet(object.appId) ? globalThis.String(object.appId) : "",
+      status: isSet(object.status) ? escrowStatusFromJSON(object.status) : 0,
+      createdAt: isSet(object.createdAt) ? globalThis.Number(object.createdAt) : 0,
+      expiresAt: isSet(object.expiresAt) ? globalThis.Number(object.expiresAt) : 0,
+      closedAt: isSet(object.closedAt) ? globalThis.Number(object.closedAt) : 0,
+    };
+  },
+
+  toJSON(message: Escrow): unknown {
+    const obj: any = {};
+    if (message.escrowId !== "") {
+      obj.escrowId = message.escrowId;
+    }
+    if (message.payer.length !== 0) {
+      obj.payer = base64FromBytes(message.payer);
+    }
+    if (message.payee.length !== 0) {
+      obj.payee = base64FromBytes(message.payee);
+    }
+    if (message.amount?.length) {
+      obj.amount = message.amount.map((e) => Coin.toJSON(e));
+    }
+    if (message.memo !== "") {
+      obj.memo = message.memo;
+    }
+    if (message.orderId !== "") {
+      obj.orderId = message.orderId;
+    }
+    if (message.appId !== "") {
+      obj.appId = message.appId;
+    }
+    if (message.status !== 0) {
+      obj.status = escrowStatusToJSON(message.status);
+    }
+    if (message.createdAt !== 0) {
+      obj.createdAt = Math.round(message.createdAt);
+    }
+    if (message.expiresAt !== 0) {
+      obj.expiresAt = Math.round(message.expiresAt);
+    }
+    if (message.closedAt !== 0) {
+      obj.closedAt = Math.round(message.closedAt);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<Escrow>, I>>(base?: I): Escrow {
+    return Escrow.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<Escrow>, I>>(object: I): Escrow {
+    const message = createBaseEscrow();
+    message.escrowId = object.escrowId ?? "";
+    message.payer = object.payer ?? new Uint8Array(0);
+    message.payee = object.payee ?? new Uint8Array(0);
+    message.amount = object.amount?.map((e) => Coin.fromPartial(e)) || [];
+    message.memo = object.memo ?? "";
+    message.orderId = object.orderId ?? "";
+    message.appId = object.appId ?? "";
+    message.status = object.status ?? 0;
+    message.createdAt = object.createdAt ?? 0;
+    message.expiresAt = object.expiresAt ?? 0;
+    message.closedAt = object.closedAt ?? 0;
+    return message;
+  },
+};
+
+function createBaseMsgCreateEscrow(): MsgCreateEscrow {
+  return {
+    payer: new Uint8Array(0),
+    payee: new Uint8Array(0),
+    amount: [],
+    memo: "",
+    orderId: "",
+    appId: "",
+    ttlSeconds: 0,
+  };
+}
+
+export const MsgCreateEscrow = {
+  encode(message: MsgCreateEscrow, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.payer.length !== 0) {
+      writer.uint32(10).bytes(message.payer);
+    }
+    if (message.payee.length !== 0) {
+      writer.uint32(18).bytes(message.payee);
+    }
+    for (const v of message.amount) {
+      Coin.encode(v!, writer.uint32(26).fork()).ldelim();
+    }
+    if (message.memo !== "") {
+      writer.uint32(34).string(message.memo);
+    }
+    if (message.orderId !== "") {
+      writer.uint32(42).string(message.orderId);
+    }
+    if (message.appId !== "") {
+      writer.uint32(50).string(message.appId);
+    }
+    if (message.ttlSeconds !== 0) {
+      writer.uint32(56).uint64(message.ttlSeconds);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): MsgCreateEscrow {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseMsgCreateEscrow();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.payer = reader.bytes();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.payee = reader.bytes();
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.amount.push(Coin.decode(reader, reader.uint32()));
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.memo = reader.string();
+          continue;
+        case 5:
+          if (tag !== 42) {
+            break;
+          }
+
+          message.orderId = reader.string();
+          continue;
+        case 6:
+          if (tag !== 50) {
+            break;
+          }
+
+          message.appId = reader.string();
+          continue;
+        case 7:
+          if (tag !== 56) {
+            break;
+          }
+
+          message.ttlSeconds = longToNumber(reader.uint64() as Long);
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): MsgCreateEscrow {
+    return {
+      payer: isSet(object.payer) ? bytesFromBase64(object.payer) : new Uint8Array(0),
+      payee: isSet(object.payee) ? bytesFromBase64(object.payee) : new Uint8Array(0),
+      amount: globalThis.Array.isArray(object?.amount) ? object.amount.map((e: any) => Coin.fromJSON(e)) : [],
+      memo: isSet(object.memo) ? globalThis.String(object.memo) : "",
+      orderId: isSet(object.orderId) ? globalThis.String(object.orderId) : "",
+      appId: isSet(object.appId) ? globalThis.String(object.appId) : "",
+      ttlSeconds: isSet(object.ttlSeconds) ? globalThis.Number(object.ttlSeconds) : 0,
+    };
+  },
+
+  toJSON(message: MsgCreateEscrow): unknown {
+    const obj: any = {};
+    if (message.payer.length !== 0) {
+      obj.payer = base64FromBytes(message.payer);
+    }
+    if (message.payee.length !== 0) {
+      obj.payee = base64FromBytes(message.payee);
+    }
+    if (message.amount?.length) {
+      obj.amount = message.amount.map((e) => Coin.toJSON(e));
+    }
+    if (message.memo !== "") {
+      obj.memo = message.memo;
+    }
+    if (message.orderId !== "") {
+      obj.orderId = message.orderId;
+    }
+    if (message.appId !== "") {
+      obj.appId = message.appId;
+    }
+    if (message.ttlSeconds !== 0) {
+      obj.ttlSeconds = Math.round(message.ttlSeconds);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<MsgCreateEscrow>, I>>(base?: I): MsgCreateEscrow {
+    return MsgCreateEscrow.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<MsgCreateEscrow>, I>>(object: I): MsgCreateEscrow {
+    const message = createBaseMsgCreateEscrow();
+    message.payer = object.payer ?? new Uint8Array(0);
+    message.payee = object.payee ?? new Uint8Array(0);
+    message.amount = object.amount?.map((e) => Coin.fromPartial(e)) || [];
+    message.memo = object.memo ?? "";
+    message.orderId = object.orderId ?? "";
+    message.appId = object.appId ?? "";
+    message.ttlSeconds = object.ttlSeconds ?? 0;
+    return message;
+  },
+};
+
+function createBaseMsgCreateEscrowResponse(): MsgCreateEscrowResponse {
+  return { escrowId: "" };
+}
+
+export const MsgCreateEscrowResponse = {
+  encode(message: MsgCreateEscrowResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.escrowId !== "") {
+      writer.uint32(10).string(message.escrowId);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): MsgCreateEscrowResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseMsgCreateEscrowResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.escrowId = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): MsgCreateEscrowResponse {
+    return { escrowId: isSet(object.escrowId) ? globalThis.String(object.escrowId) : "" };
+  },
+
+  toJSON(message: MsgCreateEscrowResponse): unknown {
+    const obj: any = {};
+    if (message.escrowId !== "") {
+      obj.escrowId = message.escrowId;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<MsgCreateEscrowResponse>, I>>(base?: I): MsgCreateEscrowResponse {
+    return MsgCreateEscrowResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<MsgCreateEscrowResponse>, I>>(object: I): MsgCreateEscrowResponse {
+    const message = createBaseMsgCreateEscrowResponse();
+    message.escrowId = object.escrowId ?? "";
+    return message;
+  },
+};
+
+function createBaseMsgReleaseEscrow(): MsgReleaseEscrow {
+  return { payer: new Uint8Array(0), escrowId: "" };
+}
+
+export const MsgReleaseEscrow = {
+  encode(message: MsgReleaseEscrow, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.payer.length !== 0) {
+      writer.uint32(10).bytes(message.payer);
+    }
+    if (message.escrowId !== "") {
+      writer.uint32(18).string(message.escrowId);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): MsgReleaseEscrow {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseMsgReleaseEscrow();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.payer = reader.bytes();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.escrowId = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): MsgReleaseEscrow {
+    return {
+      payer: isSet(object.payer) ? bytesFromBase64(object.payer) : new Uint8Array(0),
+      escrowId: isSet(object.escrowId) ? globalThis.String(object.escrowId) : "",
+    };
+  },
+
+  toJSON(message: MsgReleaseEscrow): unknown {
+    const obj: any = {};
+    if (message.payer.length !== 0) {
+      obj.payer = base64FromBytes(message.payer);
+    }
+    if (message.escrowId !== "") {
+      obj.escrowId = message.escrowId;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<MsgReleaseEscrow>, I>>(base?: I): MsgReleaseEscrow {
+    return MsgReleaseEscrow.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<MsgReleaseEscrow>, I>>(object: I): MsgReleaseEscrow {
+    const message = createBaseMsgReleaseEscrow();
+    message.payer = object.payer ?? new Uint8Array(0);
+    message.escrowId = object.escrowId ?? "";
+    return message;
+  },
+};
+
+function createBaseMsgReleaseEscrowResponse(): MsgReleaseEscrowResponse {
+  return {};
+}
+
+export const MsgReleaseEscrowResponse = {
+  encode(_: MsgReleaseEscrowResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): MsgReleaseEscrowResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseMsgReleaseEscrowResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(_: any): MsgReleaseEscrowResponse {
+    return {};
+  },
+
+  toJSON(_: MsgReleaseEscrowResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<MsgReleaseEscrowResponse>, I>>(base?: I): MsgReleaseEscrowResponse {
+    return MsgReleaseEscrowResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<MsgReleaseEscrowResponse>, I>>(_: I): MsgReleaseEscrowResponse {
+    const message = createBaseMsgReleaseEscrowResponse();
+    return message;
+  },
+};
+
+function createBaseMsgRefundEscrow(): MsgRefundEscrow {
+  return { sender: new Uint8Array(0), escrowId: "", reason: "" };
+}
+
+export const MsgRefundEscrow = {
+  encode(message: MsgRefundEscrow, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.sender.length !== 0) {
+      writer.uint32(10).bytes(message.sender);
+    }
+    if (message.escrowId !== "") {
+      writer.uint32(18).string(message.escrowId);
+    }
+    if (message.reason !== "") {
+      writer.uint32(26).string(message.reason);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): MsgRefundEscrow {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseMsgRefundEscrow();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.sender = reader.bytes();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.escrowId = reader.string();
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.reason = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): MsgRefundEscrow {
+    return {
+      sender: isSet(object.sender) ? bytesFromBase64(object.sender) : new Uint8Array(0),
+      escrowId: isSet(object.escrowId) ? globalThis.String(object.escrowId) : "",
+      reason: isSet(object.reason) ? globalThis.String(object.reason) : "",
+    };
+  },
+
+  toJSON(message: MsgRefundEscrow): unknown {
+    const obj: any = {};
+    if (message.sender.length !== 0) {
+      obj.sender = base64FromBytes(message.sender);
+    }
+    if (message.escrowId !== "") {
+      obj.escrowId = message.escrowId;
+    }
+    if (message.reason !== "") {
+      obj.reason = message.reason;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<MsgRefundEscrow>, I>>(base?: I): MsgRefundEscrow {
+    return MsgRefundEscrow.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<MsgRefundEscrow>, I>>(object: I): MsgRefundEscrow {
+    const message = createBaseMsgRefundEscrow();
+    message.sender = object.sender ?? new Uint8Array(0);
+    message.escrowId = object.escrowId ?? "";
+    message.reason = object.reason ?? "";
+    return message;
+  },
+};
+
+function createBaseMsgRefundEscrowResponse(): MsgRefundEscrowResponse {
+  return {};
+}
+
+export const MsgRefundEscrowResponse = {
+  encode(_: MsgRefundEscrowResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): MsgRefundEscrowResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseMsgRefundEscrowResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(_: any): MsgRefundEscrowResponse {
+    return {};
+  },
+
+  toJSON(_: MsgRefundEscrowResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<MsgRefundEscrowResponse>, I>>(base?: I): MsgRefundEscrowResponse {
+    return MsgRefundEscrowResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<MsgRefundEscrowResponse>, I>>(_: I): MsgRefundEscrowResponse {
+    const message = createBaseMsgRefundEscrowResponse();
+    return message;
+  },
+};
+
+function createBaseMandate(): Mandate {
+  return {
+    mandateId: "",
+    owner: new Uint8Array(0),
+    payee: new Uint8Array(0),
+    denom: "",
+    limitPerPeriod: "",
+    periodSeconds: 0,
+    maxCharges: 0,
+    memo: "",
+    appId: "",
+    orderId: "",
+    status: 0,
+    createdAt: 0,
+    expiresAt: 0,
+    periodStart: 0,
+    spentInPeriod: "",
+    totalSpent: "",
+    chargeCount: 0,
+    revokedAt: 0,
+  };
+}
+
+export const Mandate = {
+  encode(message: Mandate, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.mandateId !== "") {
+      writer.uint32(10).string(message.mandateId);
+    }
+    if (message.owner.length !== 0) {
+      writer.uint32(18).bytes(message.owner);
+    }
+    if (message.payee.length !== 0) {
+      writer.uint32(26).bytes(message.payee);
+    }
+    if (message.denom !== "") {
+      writer.uint32(34).string(message.denom);
+    }
+    if (message.limitPerPeriod !== "") {
+      writer.uint32(42).string(message.limitPerPeriod);
+    }
+    if (message.periodSeconds !== 0) {
+      writer.uint32(48).uint64(message.periodSeconds);
+    }
+    if (message.maxCharges !== 0) {
+      writer.uint32(56).uint32(message.maxCharges);
+    }
+    if (message.memo !== "") {
+      writer.uint32(66).string(message.memo);
+    }
+    if (message.appId !== "") {
+      writer.uint32(74).string(message.appId);
+    }
+    if (message.orderId !== "") {
+      writer.uint32(82).string(message.orderId);
+    }
+    if (message.status !== 0) {
+      writer.uint32(88).int32(message.status);
+    }
+    if (message.createdAt !== 0) {
+      writer.uint32(96).int64(message.createdAt);
+    }
+    if (message.expiresAt !== 0) {
+      writer.uint32(104).int64(message.expiresAt);
+    }
+    if (message.periodStart !== 0) {
+      writer.uint32(112).int64(message.periodStart);
+    }
+    if (message.spentInPeriod !== "") {
+      writer.uint32(122).string(message.spentInPeriod);
+    }
+    if (message.totalSpent !== "") {
+      writer.uint32(130).string(message.totalSpent);
+    }
+    if (message.chargeCount !== 0) {
+      writer.uint32(136).uint32(message.chargeCount);
+    }
+    if (message.revokedAt !== 0) {
+      writer.uint32(144).int64(message.revokedAt);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): Mandate {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseMandate();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.mandateId = reader.string();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.owner = reader.bytes();
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.payee = reader.bytes();
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.denom = reader.string();
+          continue;
+        case 5:
+          if (tag !== 42) {
+            break;
+          }
+
+          message.limitPerPeriod = reader.string();
+          continue;
+        case 6:
+          if (tag !== 48) {
+            break;
+          }
+
+          message.periodSeconds = longToNumber(reader.uint64() as Long);
+          continue;
+        case 7:
+          if (tag !== 56) {
+            break;
+          }
+
+          message.maxCharges = reader.uint32();
+          continue;
+        case 8:
+          if (tag !== 66) {
+            break;
+          }
+
+          message.memo = reader.string();
+          continue;
+        case 9:
+          if (tag !== 74) {
+            break;
+          }
+
+          message.appId = reader.string();
+          continue;
+        case 10:
+          if (tag !== 82) {
+            break;
+          }
+
+          message.orderId = reader.string();
+          continue;
+        case 11:
+          if (tag !== 88) {
+            break;
+          }
+
+          message.status = reader.int32() as any;
+          continue;
+        case 12:
+          if (tag !== 96) {
+            break;
+          }
+
+          message.createdAt = longToNumber(reader.int64() as Long);
+          continue;
+        case 13:
+          if (tag !== 104) {
+            break;
+          }
+
+          message.expiresAt = longToNumber(reader.int64() as Long);
+          continue;
+        case 14:
+          if (tag !== 112) {
+            break;
+          }
+
+          message.periodStart = longToNumber(reader.int64() as Long);
+          continue;
+        case 15:
+          if (tag !== 122) {
+            break;
+          }
+
+          message.spentInPeriod = reader.string();
+          continue;
+        case 16:
+          if (tag !== 130) {
+            break;
+          }
+
+          message.totalSpent = reader.string();
+          continue;
+        case 17:
+          if (tag !== 136) {
+            break;
+          }
+
+          message.chargeCount = reader.uint32();
+          continue;
+        case 18:
+          if (tag !== 144) {
+            break;
+          }
+
+          message.revokedAt = longToNumber(reader.int64() as Long);
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): Mandate {
+    return {
+      mandateId: isSet(object.mandateId) ? globalThis.String(object.mandateId) : "",
+      owner: isSet(object.owner) ? bytesFromBase64(object.owner) : new Uint8Array(0),
+      payee: isSet(object.payee) ? bytesFromBase64(object.payee) : new Uint8Array(0),
+      denom: isSet(object.denom) ? globalThis.String(object.denom) : "",
+      limitPerPeriod: isSet(object.limitPerPeriod) ? globalThis.String(object.limitPerPeriod) : "",
+      periodSeconds: isSet(object.periodSeconds) ? globalThis.Number(object.periodSeconds) : 0,
+      maxCharges: isSet(object.maxCharges) ? globalThis.Number(object.maxCharges) : 0,
+      memo: isSet(object.memo) ? globalThis.String(object.memo) : "",
+      appId: isSet(object.appId) ? globalThis.String(object.appId) : "",
+      orderId: isSet(object.orderId) ? globalThis.String(object.orderId) : "",
+      status: isSet(object.status) ? mandateStatusFromJSON(object.status) : 0,
+      createdAt: isSet(object.createdAt) ? globalThis.Number(object.createdAt) : 0,
+      expiresAt: isSet(object.expiresAt) ? globalThis.Number(object.expiresAt) : 0,
+      periodStart: isSet(object.periodStart) ? globalThis.Number(object.periodStart) : 0,
+      spentInPeriod: isSet(object.spentInPeriod) ? globalThis.String(object.spentInPeriod) : "",
+      totalSpent: isSet(object.totalSpent) ? globalThis.String(object.totalSpent) : "",
+      chargeCount: isSet(object.chargeCount) ? globalThis.Number(object.chargeCount) : 0,
+      revokedAt: isSet(object.revokedAt) ? globalThis.Number(object.revokedAt) : 0,
+    };
+  },
+
+  toJSON(message: Mandate): unknown {
+    const obj: any = {};
+    if (message.mandateId !== "") {
+      obj.mandateId = message.mandateId;
+    }
+    if (message.owner.length !== 0) {
+      obj.owner = base64FromBytes(message.owner);
+    }
+    if (message.payee.length !== 0) {
+      obj.payee = base64FromBytes(message.payee);
+    }
+    if (message.denom !== "") {
+      obj.denom = message.denom;
+    }
+    if (message.limitPerPeriod !== "") {
+      obj.limitPerPeriod = message.limitPerPeriod;
+    }
+    if (message.periodSeconds !== 0) {
+      obj.periodSeconds = Math.round(message.periodSeconds);
+    }
+    if (message.maxCharges !== 0) {
+      obj.maxCharges = Math.round(message.maxCharges);
+    }
+    if (message.memo !== "") {
+      obj.memo = message.memo;
+    }
+    if (message.appId !== "") {
+      obj.appId = message.appId;
+    }
+    if (message.orderId !== "") {
+      obj.orderId = message.orderId;
+    }
+    if (message.status !== 0) {
+      obj.status = mandateStatusToJSON(message.status);
+    }
+    if (message.createdAt !== 0) {
+      obj.createdAt = Math.round(message.createdAt);
+    }
+    if (message.expiresAt !== 0) {
+      obj.expiresAt = Math.round(message.expiresAt);
+    }
+    if (message.periodStart !== 0) {
+      obj.periodStart = Math.round(message.periodStart);
+    }
+    if (message.spentInPeriod !== "") {
+      obj.spentInPeriod = message.spentInPeriod;
+    }
+    if (message.totalSpent !== "") {
+      obj.totalSpent = message.totalSpent;
+    }
+    if (message.chargeCount !== 0) {
+      obj.chargeCount = Math.round(message.chargeCount);
+    }
+    if (message.revokedAt !== 0) {
+      obj.revokedAt = Math.round(message.revokedAt);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<Mandate>, I>>(base?: I): Mandate {
+    return Mandate.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<Mandate>, I>>(object: I): Mandate {
+    const message = createBaseMandate();
+    message.mandateId = object.mandateId ?? "";
+    message.owner = object.owner ?? new Uint8Array(0);
+    message.payee = object.payee ?? new Uint8Array(0);
+    message.denom = object.denom ?? "";
+    message.limitPerPeriod = object.limitPerPeriod ?? "";
+    message.periodSeconds = object.periodSeconds ?? 0;
+    message.maxCharges = object.maxCharges ?? 0;
+    message.memo = object.memo ?? "";
+    message.appId = object.appId ?? "";
+    message.orderId = object.orderId ?? "";
+    message.status = object.status ?? 0;
+    message.createdAt = object.createdAt ?? 0;
+    message.expiresAt = object.expiresAt ?? 0;
+    message.periodStart = object.periodStart ?? 0;
+    message.spentInPeriod = object.spentInPeriod ?? "";
+    message.totalSpent = object.totalSpent ?? "";
+    message.chargeCount = object.chargeCount ?? 0;
+    message.revokedAt = object.revokedAt ?? 0;
+    return message;
+  },
+};
+
+function createBaseMandateCharge(): MandateCharge {
+  return { mandateId: "", orderId: "", payee: new Uint8Array(0), amount: undefined, chargedAt: 0, height: 0 };
+}
+
+export const MandateCharge = {
+  encode(message: MandateCharge, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.mandateId !== "") {
+      writer.uint32(10).string(message.mandateId);
+    }
+    if (message.orderId !== "") {
+      writer.uint32(18).string(message.orderId);
+    }
+    if (message.payee.length !== 0) {
+      writer.uint32(26).bytes(message.payee);
+    }
+    if (message.amount !== undefined) {
+      Coin.encode(message.amount, writer.uint32(34).fork()).ldelim();
+    }
+    if (message.chargedAt !== 0) {
+      writer.uint32(40).int64(message.chargedAt);
+    }
+    if (message.height !== 0) {
+      writer.uint32(48).uint64(message.height);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): MandateCharge {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseMandateCharge();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.mandateId = reader.string();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.orderId = reader.string();
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.payee = reader.bytes();
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.amount = Coin.decode(reader, reader.uint32());
+          continue;
+        case 5:
+          if (tag !== 40) {
+            break;
+          }
+
+          message.chargedAt = longToNumber(reader.int64() as Long);
+          continue;
+        case 6:
+          if (tag !== 48) {
+            break;
+          }
+
+          message.height = longToNumber(reader.uint64() as Long);
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): MandateCharge {
+    return {
+      mandateId: isSet(object.mandateId) ? globalThis.String(object.mandateId) : "",
+      orderId: isSet(object.orderId) ? globalThis.String(object.orderId) : "",
+      payee: isSet(object.payee) ? bytesFromBase64(object.payee) : new Uint8Array(0),
+      amount: isSet(object.amount) ? Coin.fromJSON(object.amount) : undefined,
+      chargedAt: isSet(object.chargedAt) ? globalThis.Number(object.chargedAt) : 0,
+      height: isSet(object.height) ? globalThis.Number(object.height) : 0,
+    };
+  },
+
+  toJSON(message: MandateCharge): unknown {
+    const obj: any = {};
+    if (message.mandateId !== "") {
+      obj.mandateId = message.mandateId;
+    }
+    if (message.orderId !== "") {
+      obj.orderId = message.orderId;
+    }
+    if (message.payee.length !== 0) {
+      obj.payee = base64FromBytes(message.payee);
+    }
+    if (message.amount !== undefined) {
+      obj.amount = Coin.toJSON(message.amount);
+    }
+    if (message.chargedAt !== 0) {
+      obj.chargedAt = Math.round(message.chargedAt);
+    }
+    if (message.height !== 0) {
+      obj.height = Math.round(message.height);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<MandateCharge>, I>>(base?: I): MandateCharge {
+    return MandateCharge.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<MandateCharge>, I>>(object: I): MandateCharge {
+    const message = createBaseMandateCharge();
+    message.mandateId = object.mandateId ?? "";
+    message.orderId = object.orderId ?? "";
+    message.payee = object.payee ?? new Uint8Array(0);
+    message.amount = (object.amount !== undefined && object.amount !== null)
+      ? Coin.fromPartial(object.amount)
+      : undefined;
+    message.chargedAt = object.chargedAt ?? 0;
+    message.height = object.height ?? 0;
+    return message;
+  },
+};
+
+function createBaseMsgCreateMandate(): MsgCreateMandate {
+  return {
+    owner: new Uint8Array(0),
+    payee: new Uint8Array(0),
+    denom: "",
+    limitPerPeriod: "",
+    periodSeconds: 0,
+    maxCharges: 0,
+    memo: "",
+    appId: "",
+    orderId: "",
+    expiresAt: 0,
+  };
+}
+
+export const MsgCreateMandate = {
+  encode(message: MsgCreateMandate, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.owner.length !== 0) {
+      writer.uint32(10).bytes(message.owner);
+    }
+    if (message.payee.length !== 0) {
+      writer.uint32(18).bytes(message.payee);
+    }
+    if (message.denom !== "") {
+      writer.uint32(26).string(message.denom);
+    }
+    if (message.limitPerPeriod !== "") {
+      writer.uint32(34).string(message.limitPerPeriod);
+    }
+    if (message.periodSeconds !== 0) {
+      writer.uint32(40).uint64(message.periodSeconds);
+    }
+    if (message.maxCharges !== 0) {
+      writer.uint32(48).uint32(message.maxCharges);
+    }
+    if (message.memo !== "") {
+      writer.uint32(58).string(message.memo);
+    }
+    if (message.appId !== "") {
+      writer.uint32(66).string(message.appId);
+    }
+    if (message.orderId !== "") {
+      writer.uint32(74).string(message.orderId);
+    }
+    if (message.expiresAt !== 0) {
+      writer.uint32(80).int64(message.expiresAt);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): MsgCreateMandate {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseMsgCreateMandate();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.owner = reader.bytes();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.payee = reader.bytes();
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.denom = reader.string();
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.limitPerPeriod = reader.string();
+          continue;
+        case 5:
+          if (tag !== 40) {
+            break;
+          }
+
+          message.periodSeconds = longToNumber(reader.uint64() as Long);
+          continue;
+        case 6:
+          if (tag !== 48) {
+            break;
+          }
+
+          message.maxCharges = reader.uint32();
+          continue;
+        case 7:
+          if (tag !== 58) {
+            break;
+          }
+
+          message.memo = reader.string();
+          continue;
+        case 8:
+          if (tag !== 66) {
+            break;
+          }
+
+          message.appId = reader.string();
+          continue;
+        case 9:
+          if (tag !== 74) {
+            break;
+          }
+
+          message.orderId = reader.string();
+          continue;
+        case 10:
+          if (tag !== 80) {
+            break;
+          }
+
+          message.expiresAt = longToNumber(reader.int64() as Long);
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): MsgCreateMandate {
+    return {
+      owner: isSet(object.owner) ? bytesFromBase64(object.owner) : new Uint8Array(0),
+      payee: isSet(object.payee) ? bytesFromBase64(object.payee) : new Uint8Array(0),
+      denom: isSet(object.denom) ? globalThis.String(object.denom) : "",
+      limitPerPeriod: isSet(object.limitPerPeriod) ? globalThis.String(object.limitPerPeriod) : "",
+      periodSeconds: isSet(object.periodSeconds) ? globalThis.Number(object.periodSeconds) : 0,
+      maxCharges: isSet(object.maxCharges) ? globalThis.Number(object.maxCharges) : 0,
+      memo: isSet(object.memo) ? globalThis.String(object.memo) : "",
+      appId: isSet(object.appId) ? globalThis.String(object.appId) : "",
+      orderId: isSet(object.orderId) ? globalThis.String(object.orderId) : "",
+      expiresAt: isSet(object.expiresAt) ? globalThis.Number(object.expiresAt) : 0,
+    };
+  },
+
+  toJSON(message: MsgCreateMandate): unknown {
+    const obj: any = {};
+    if (message.owner.length !== 0) {
+      obj.owner = base64FromBytes(message.owner);
+    }
+    if (message.payee.length !== 0) {
+      obj.payee = base64FromBytes(message.payee);
+    }
+    if (message.denom !== "") {
+      obj.denom = message.denom;
+    }
+    if (message.limitPerPeriod !== "") {
+      obj.limitPerPeriod = message.limitPerPeriod;
+    }
+    if (message.periodSeconds !== 0) {
+      obj.periodSeconds = Math.round(message.periodSeconds);
+    }
+    if (message.maxCharges !== 0) {
+      obj.maxCharges = Math.round(message.maxCharges);
+    }
+    if (message.memo !== "") {
+      obj.memo = message.memo;
+    }
+    if (message.appId !== "") {
+      obj.appId = message.appId;
+    }
+    if (message.orderId !== "") {
+      obj.orderId = message.orderId;
+    }
+    if (message.expiresAt !== 0) {
+      obj.expiresAt = Math.round(message.expiresAt);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<MsgCreateMandate>, I>>(base?: I): MsgCreateMandate {
+    return MsgCreateMandate.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<MsgCreateMandate>, I>>(object: I): MsgCreateMandate {
+    const message = createBaseMsgCreateMandate();
+    message.owner = object.owner ?? new Uint8Array(0);
+    message.payee = object.payee ?? new Uint8Array(0);
+    message.denom = object.denom ?? "";
+    message.limitPerPeriod = object.limitPerPeriod ?? "";
+    message.periodSeconds = object.periodSeconds ?? 0;
+    message.maxCharges = object.maxCharges ?? 0;
+    message.memo = object.memo ?? "";
+    message.appId = object.appId ?? "";
+    message.orderId = object.orderId ?? "";
+    message.expiresAt = object.expiresAt ?? 0;
+    return message;
+  },
+};
+
+function createBaseMsgCreateMandateResponse(): MsgCreateMandateResponse {
+  return { mandateId: "" };
+}
+
+export const MsgCreateMandateResponse = {
+  encode(message: MsgCreateMandateResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.mandateId !== "") {
+      writer.uint32(10).string(message.mandateId);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): MsgCreateMandateResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseMsgCreateMandateResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.mandateId = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): MsgCreateMandateResponse {
+    return { mandateId: isSet(object.mandateId) ? globalThis.String(object.mandateId) : "" };
+  },
+
+  toJSON(message: MsgCreateMandateResponse): unknown {
+    const obj: any = {};
+    if (message.mandateId !== "") {
+      obj.mandateId = message.mandateId;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<MsgCreateMandateResponse>, I>>(base?: I): MsgCreateMandateResponse {
+    return MsgCreateMandateResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<MsgCreateMandateResponse>, I>>(object: I): MsgCreateMandateResponse {
+    const message = createBaseMsgCreateMandateResponse();
+    message.mandateId = object.mandateId ?? "";
+    return message;
+  },
+};
+
+function createBaseMsgChargeMandate(): MsgChargeMandate {
+  return { payee: new Uint8Array(0), mandateId: "", amount: "", orderId: "" };
+}
+
+export const MsgChargeMandate = {
+  encode(message: MsgChargeMandate, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.payee.length !== 0) {
+      writer.uint32(10).bytes(message.payee);
+    }
+    if (message.mandateId !== "") {
+      writer.uint32(18).string(message.mandateId);
+    }
+    if (message.amount !== "") {
+      writer.uint32(26).string(message.amount);
+    }
+    if (message.orderId !== "") {
+      writer.uint32(34).string(message.orderId);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): MsgChargeMandate {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseMsgChargeMandate();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.payee = reader.bytes();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.mandateId = reader.string();
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.amount = reader.string();
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.orderId = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): MsgChargeMandate {
+    return {
+      payee: isSet(object.payee) ? bytesFromBase64(object.payee) : new Uint8Array(0),
+      mandateId: isSet(object.mandateId) ? globalThis.String(object.mandateId) : "",
+      amount: isSet(object.amount) ? globalThis.String(object.amount) : "",
+      orderId: isSet(object.orderId) ? globalThis.String(object.orderId) : "",
+    };
+  },
+
+  toJSON(message: MsgChargeMandate): unknown {
+    const obj: any = {};
+    if (message.payee.length !== 0) {
+      obj.payee = base64FromBytes(message.payee);
+    }
+    if (message.mandateId !== "") {
+      obj.mandateId = message.mandateId;
+    }
+    if (message.amount !== "") {
+      obj.amount = message.amount;
+    }
+    if (message.orderId !== "") {
+      obj.orderId = message.orderId;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<MsgChargeMandate>, I>>(base?: I): MsgChargeMandate {
+    return MsgChargeMandate.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<MsgChargeMandate>, I>>(object: I): MsgChargeMandate {
+    const message = createBaseMsgChargeMandate();
+    message.payee = object.payee ?? new Uint8Array(0);
+    message.mandateId = object.mandateId ?? "";
+    message.amount = object.amount ?? "";
+    message.orderId = object.orderId ?? "";
+    return message;
+  },
+};
+
+function createBaseMsgChargeMandateResponse(): MsgChargeMandateResponse {
+  return { height: 0 };
+}
+
+export const MsgChargeMandateResponse = {
+  encode(message: MsgChargeMandateResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.height !== 0) {
+      writer.uint32(8).uint64(message.height);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): MsgChargeMandateResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseMsgChargeMandateResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.height = longToNumber(reader.uint64() as Long);
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): MsgChargeMandateResponse {
+    return { height: isSet(object.height) ? globalThis.Number(object.height) : 0 };
+  },
+
+  toJSON(message: MsgChargeMandateResponse): unknown {
+    const obj: any = {};
+    if (message.height !== 0) {
+      obj.height = Math.round(message.height);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<MsgChargeMandateResponse>, I>>(base?: I): MsgChargeMandateResponse {
+    return MsgChargeMandateResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<MsgChargeMandateResponse>, I>>(object: I): MsgChargeMandateResponse {
+    const message = createBaseMsgChargeMandateResponse();
+    message.height = object.height ?? 0;
+    return message;
+  },
+};
+
+function createBaseMsgRevokeMandate(): MsgRevokeMandate {
+  return { owner: new Uint8Array(0), mandateId: "" };
+}
+
+export const MsgRevokeMandate = {
+  encode(message: MsgRevokeMandate, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.owner.length !== 0) {
+      writer.uint32(10).bytes(message.owner);
+    }
+    if (message.mandateId !== "") {
+      writer.uint32(18).string(message.mandateId);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): MsgRevokeMandate {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseMsgRevokeMandate();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.owner = reader.bytes();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.mandateId = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): MsgRevokeMandate {
+    return {
+      owner: isSet(object.owner) ? bytesFromBase64(object.owner) : new Uint8Array(0),
+      mandateId: isSet(object.mandateId) ? globalThis.String(object.mandateId) : "",
+    };
+  },
+
+  toJSON(message: MsgRevokeMandate): unknown {
+    const obj: any = {};
+    if (message.owner.length !== 0) {
+      obj.owner = base64FromBytes(message.owner);
+    }
+    if (message.mandateId !== "") {
+      obj.mandateId = message.mandateId;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<MsgRevokeMandate>, I>>(base?: I): MsgRevokeMandate {
+    return MsgRevokeMandate.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<MsgRevokeMandate>, I>>(object: I): MsgRevokeMandate {
+    const message = createBaseMsgRevokeMandate();
+    message.owner = object.owner ?? new Uint8Array(0);
+    message.mandateId = object.mandateId ?? "";
+    return message;
+  },
+};
+
+function createBaseMsgRevokeMandateResponse(): MsgRevokeMandateResponse {
+  return {};
+}
+
+export const MsgRevokeMandateResponse = {
+  encode(_: MsgRevokeMandateResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): MsgRevokeMandateResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseMsgRevokeMandateResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(_: any): MsgRevokeMandateResponse {
+    return {};
+  },
+
+  toJSON(_: MsgRevokeMandateResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<MsgRevokeMandateResponse>, I>>(base?: I): MsgRevokeMandateResponse {
+    return MsgRevokeMandateResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<MsgRevokeMandateResponse>, I>>(_: I): MsgRevokeMandateResponse {
+    const message = createBaseMsgRevokeMandateResponse();
+    return message;
+  },
+};
+
 function createBaseGenesisState(): GenesisState {
-  return { params: undefined };
+  return { params: undefined, intents: [], escrows: [], mandates: [], mandateCharges: [] };
 }
 
 export const GenesisState = {
   encode(message: GenesisState, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
     if (message.params !== undefined) {
       Params.encode(message.params, writer.uint32(10).fork()).ldelim();
+    }
+    for (const v of message.intents) {
+      PaymentIntent.encode(v!, writer.uint32(18).fork()).ldelim();
+    }
+    for (const v of message.escrows) {
+      Escrow.encode(v!, writer.uint32(26).fork()).ldelim();
+    }
+    for (const v of message.mandates) {
+      Mandate.encode(v!, writer.uint32(34).fork()).ldelim();
+    }
+    for (const v of message.mandateCharges) {
+      MandateCharge.encode(v!, writer.uint32(42).fork()).ldelim();
     }
     return writer;
   },
@@ -405,6 +3733,34 @@ export const GenesisState = {
 
           message.params = Params.decode(reader, reader.uint32());
           continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.intents.push(PaymentIntent.decode(reader, reader.uint32()));
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.escrows.push(Escrow.decode(reader, reader.uint32()));
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.mandates.push(Mandate.decode(reader, reader.uint32()));
+          continue;
+        case 5:
+          if (tag !== 42) {
+            break;
+          }
+
+          message.mandateCharges.push(MandateCharge.decode(reader, reader.uint32()));
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -415,13 +3771,35 @@ export const GenesisState = {
   },
 
   fromJSON(object: any): GenesisState {
-    return { params: isSet(object.params) ? Params.fromJSON(object.params) : undefined };
+    return {
+      params: isSet(object.params) ? Params.fromJSON(object.params) : undefined,
+      intents: globalThis.Array.isArray(object?.intents)
+        ? object.intents.map((e: any) => PaymentIntent.fromJSON(e))
+        : [],
+      escrows: globalThis.Array.isArray(object?.escrows) ? object.escrows.map((e: any) => Escrow.fromJSON(e)) : [],
+      mandates: globalThis.Array.isArray(object?.mandates) ? object.mandates.map((e: any) => Mandate.fromJSON(e)) : [],
+      mandateCharges: globalThis.Array.isArray(object?.mandateCharges)
+        ? object.mandateCharges.map((e: any) => MandateCharge.fromJSON(e))
+        : [],
+    };
   },
 
   toJSON(message: GenesisState): unknown {
     const obj: any = {};
     if (message.params !== undefined) {
       obj.params = Params.toJSON(message.params);
+    }
+    if (message.intents?.length) {
+      obj.intents = message.intents.map((e) => PaymentIntent.toJSON(e));
+    }
+    if (message.escrows?.length) {
+      obj.escrows = message.escrows.map((e) => Escrow.toJSON(e));
+    }
+    if (message.mandates?.length) {
+      obj.mandates = message.mandates.map((e) => Mandate.toJSON(e));
+    }
+    if (message.mandateCharges?.length) {
+      obj.mandateCharges = message.mandateCharges.map((e) => MandateCharge.toJSON(e));
     }
     return obj;
   },
@@ -434,6 +3812,10 @@ export const GenesisState = {
     message.params = (object.params !== undefined && object.params !== null)
       ? Params.fromPartial(object.params)
       : undefined;
+    message.intents = object.intents?.map((e) => PaymentIntent.fromPartial(e)) || [];
+    message.escrows = object.escrows?.map((e) => Escrow.fromPartial(e)) || [];
+    message.mandates = object.mandates?.map((e) => Mandate.fromPartial(e)) || [];
+    message.mandateCharges = object.mandateCharges?.map((e) => MandateCharge.fromPartial(e)) || [];
     return message;
   },
 };
@@ -673,8 +4055,1361 @@ export const QueryParamsResponse = {
   },
 };
 
+function createBaseQueryIntentRequest(): QueryIntentRequest {
+  return { intentId: "" };
+}
+
+export const QueryIntentRequest = {
+  encode(message: QueryIntentRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.intentId !== "") {
+      writer.uint32(10).string(message.intentId);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): QueryIntentRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseQueryIntentRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.intentId = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): QueryIntentRequest {
+    return { intentId: isSet(object.intentId) ? globalThis.String(object.intentId) : "" };
+  },
+
+  toJSON(message: QueryIntentRequest): unknown {
+    const obj: any = {};
+    if (message.intentId !== "") {
+      obj.intentId = message.intentId;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<QueryIntentRequest>, I>>(base?: I): QueryIntentRequest {
+    return QueryIntentRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<QueryIntentRequest>, I>>(object: I): QueryIntentRequest {
+    const message = createBaseQueryIntentRequest();
+    message.intentId = object.intentId ?? "";
+    return message;
+  },
+};
+
+function createBaseQueryIntentByOrderRequest(): QueryIntentByOrderRequest {
+  return { payee: new Uint8Array(0), orderId: "" };
+}
+
+export const QueryIntentByOrderRequest = {
+  encode(message: QueryIntentByOrderRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.payee.length !== 0) {
+      writer.uint32(10).bytes(message.payee);
+    }
+    if (message.orderId !== "") {
+      writer.uint32(18).string(message.orderId);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): QueryIntentByOrderRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseQueryIntentByOrderRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.payee = reader.bytes();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.orderId = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): QueryIntentByOrderRequest {
+    return {
+      payee: isSet(object.payee) ? bytesFromBase64(object.payee) : new Uint8Array(0),
+      orderId: isSet(object.orderId) ? globalThis.String(object.orderId) : "",
+    };
+  },
+
+  toJSON(message: QueryIntentByOrderRequest): unknown {
+    const obj: any = {};
+    if (message.payee.length !== 0) {
+      obj.payee = base64FromBytes(message.payee);
+    }
+    if (message.orderId !== "") {
+      obj.orderId = message.orderId;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<QueryIntentByOrderRequest>, I>>(base?: I): QueryIntentByOrderRequest {
+    return QueryIntentByOrderRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<QueryIntentByOrderRequest>, I>>(object: I): QueryIntentByOrderRequest {
+    const message = createBaseQueryIntentByOrderRequest();
+    message.payee = object.payee ?? new Uint8Array(0);
+    message.orderId = object.orderId ?? "";
+    return message;
+  },
+};
+
+function createBaseQueryIntentResponse(): QueryIntentResponse {
+  return { intent: undefined };
+}
+
+export const QueryIntentResponse = {
+  encode(message: QueryIntentResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.intent !== undefined) {
+      PaymentIntent.encode(message.intent, writer.uint32(10).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): QueryIntentResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseQueryIntentResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.intent = PaymentIntent.decode(reader, reader.uint32());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): QueryIntentResponse {
+    return { intent: isSet(object.intent) ? PaymentIntent.fromJSON(object.intent) : undefined };
+  },
+
+  toJSON(message: QueryIntentResponse): unknown {
+    const obj: any = {};
+    if (message.intent !== undefined) {
+      obj.intent = PaymentIntent.toJSON(message.intent);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<QueryIntentResponse>, I>>(base?: I): QueryIntentResponse {
+    return QueryIntentResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<QueryIntentResponse>, I>>(object: I): QueryIntentResponse {
+    const message = createBaseQueryIntentResponse();
+    message.intent = (object.intent !== undefined && object.intent !== null)
+      ? PaymentIntent.fromPartial(object.intent)
+      : undefined;
+    return message;
+  },
+};
+
+function createBaseQueryIntentsByPayeeRequest(): QueryIntentsByPayeeRequest {
+  return { payee: new Uint8Array(0), status: 0 };
+}
+
+export const QueryIntentsByPayeeRequest = {
+  encode(message: QueryIntentsByPayeeRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.payee.length !== 0) {
+      writer.uint32(10).bytes(message.payee);
+    }
+    if (message.status !== 0) {
+      writer.uint32(16).int32(message.status);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): QueryIntentsByPayeeRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseQueryIntentsByPayeeRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.payee = reader.bytes();
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.status = reader.int32() as any;
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): QueryIntentsByPayeeRequest {
+    return {
+      payee: isSet(object.payee) ? bytesFromBase64(object.payee) : new Uint8Array(0),
+      status: isSet(object.status) ? intentStatusFromJSON(object.status) : 0,
+    };
+  },
+
+  toJSON(message: QueryIntentsByPayeeRequest): unknown {
+    const obj: any = {};
+    if (message.payee.length !== 0) {
+      obj.payee = base64FromBytes(message.payee);
+    }
+    if (message.status !== 0) {
+      obj.status = intentStatusToJSON(message.status);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<QueryIntentsByPayeeRequest>, I>>(base?: I): QueryIntentsByPayeeRequest {
+    return QueryIntentsByPayeeRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<QueryIntentsByPayeeRequest>, I>>(object: I): QueryIntentsByPayeeRequest {
+    const message = createBaseQueryIntentsByPayeeRequest();
+    message.payee = object.payee ?? new Uint8Array(0);
+    message.status = object.status ?? 0;
+    return message;
+  },
+};
+
+function createBaseQueryIntentsByPayeeResponse(): QueryIntentsByPayeeResponse {
+  return { intents: [] };
+}
+
+export const QueryIntentsByPayeeResponse = {
+  encode(message: QueryIntentsByPayeeResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    for (const v of message.intents) {
+      PaymentIntent.encode(v!, writer.uint32(10).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): QueryIntentsByPayeeResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseQueryIntentsByPayeeResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.intents.push(PaymentIntent.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): QueryIntentsByPayeeResponse {
+    return {
+      intents: globalThis.Array.isArray(object?.intents)
+        ? object.intents.map((e: any) => PaymentIntent.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: QueryIntentsByPayeeResponse): unknown {
+    const obj: any = {};
+    if (message.intents?.length) {
+      obj.intents = message.intents.map((e) => PaymentIntent.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<QueryIntentsByPayeeResponse>, I>>(base?: I): QueryIntentsByPayeeResponse {
+    return QueryIntentsByPayeeResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<QueryIntentsByPayeeResponse>, I>>(object: I): QueryIntentsByPayeeResponse {
+    const message = createBaseQueryIntentsByPayeeResponse();
+    message.intents = object.intents?.map((e) => PaymentIntent.fromPartial(e)) || [];
+    return message;
+  },
+};
+
+function createBaseQueryIntentsByPayerRequest(): QueryIntentsByPayerRequest {
+  return { payer: new Uint8Array(0), status: 0 };
+}
+
+export const QueryIntentsByPayerRequest = {
+  encode(message: QueryIntentsByPayerRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.payer.length !== 0) {
+      writer.uint32(10).bytes(message.payer);
+    }
+    if (message.status !== 0) {
+      writer.uint32(16).int32(message.status);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): QueryIntentsByPayerRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseQueryIntentsByPayerRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.payer = reader.bytes();
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.status = reader.int32() as any;
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): QueryIntentsByPayerRequest {
+    return {
+      payer: isSet(object.payer) ? bytesFromBase64(object.payer) : new Uint8Array(0),
+      status: isSet(object.status) ? intentStatusFromJSON(object.status) : 0,
+    };
+  },
+
+  toJSON(message: QueryIntentsByPayerRequest): unknown {
+    const obj: any = {};
+    if (message.payer.length !== 0) {
+      obj.payer = base64FromBytes(message.payer);
+    }
+    if (message.status !== 0) {
+      obj.status = intentStatusToJSON(message.status);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<QueryIntentsByPayerRequest>, I>>(base?: I): QueryIntentsByPayerRequest {
+    return QueryIntentsByPayerRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<QueryIntentsByPayerRequest>, I>>(object: I): QueryIntentsByPayerRequest {
+    const message = createBaseQueryIntentsByPayerRequest();
+    message.payer = object.payer ?? new Uint8Array(0);
+    message.status = object.status ?? 0;
+    return message;
+  },
+};
+
+function createBaseQueryIntentsByPayerResponse(): QueryIntentsByPayerResponse {
+  return { intents: [] };
+}
+
+export const QueryIntentsByPayerResponse = {
+  encode(message: QueryIntentsByPayerResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    for (const v of message.intents) {
+      PaymentIntent.encode(v!, writer.uint32(10).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): QueryIntentsByPayerResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseQueryIntentsByPayerResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.intents.push(PaymentIntent.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): QueryIntentsByPayerResponse {
+    return {
+      intents: globalThis.Array.isArray(object?.intents)
+        ? object.intents.map((e: any) => PaymentIntent.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: QueryIntentsByPayerResponse): unknown {
+    const obj: any = {};
+    if (message.intents?.length) {
+      obj.intents = message.intents.map((e) => PaymentIntent.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<QueryIntentsByPayerResponse>, I>>(base?: I): QueryIntentsByPayerResponse {
+    return QueryIntentsByPayerResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<QueryIntentsByPayerResponse>, I>>(object: I): QueryIntentsByPayerResponse {
+    const message = createBaseQueryIntentsByPayerResponse();
+    message.intents = object.intents?.map((e) => PaymentIntent.fromPartial(e)) || [];
+    return message;
+  },
+};
+
+function createBaseQueryEscrowRequest(): QueryEscrowRequest {
+  return { escrowId: "" };
+}
+
+export const QueryEscrowRequest = {
+  encode(message: QueryEscrowRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.escrowId !== "") {
+      writer.uint32(10).string(message.escrowId);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): QueryEscrowRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseQueryEscrowRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.escrowId = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): QueryEscrowRequest {
+    return { escrowId: isSet(object.escrowId) ? globalThis.String(object.escrowId) : "" };
+  },
+
+  toJSON(message: QueryEscrowRequest): unknown {
+    const obj: any = {};
+    if (message.escrowId !== "") {
+      obj.escrowId = message.escrowId;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<QueryEscrowRequest>, I>>(base?: I): QueryEscrowRequest {
+    return QueryEscrowRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<QueryEscrowRequest>, I>>(object: I): QueryEscrowRequest {
+    const message = createBaseQueryEscrowRequest();
+    message.escrowId = object.escrowId ?? "";
+    return message;
+  },
+};
+
+function createBaseQueryEscrowResponse(): QueryEscrowResponse {
+  return { escrow: undefined };
+}
+
+export const QueryEscrowResponse = {
+  encode(message: QueryEscrowResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.escrow !== undefined) {
+      Escrow.encode(message.escrow, writer.uint32(10).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): QueryEscrowResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseQueryEscrowResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.escrow = Escrow.decode(reader, reader.uint32());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): QueryEscrowResponse {
+    return { escrow: isSet(object.escrow) ? Escrow.fromJSON(object.escrow) : undefined };
+  },
+
+  toJSON(message: QueryEscrowResponse): unknown {
+    const obj: any = {};
+    if (message.escrow !== undefined) {
+      obj.escrow = Escrow.toJSON(message.escrow);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<QueryEscrowResponse>, I>>(base?: I): QueryEscrowResponse {
+    return QueryEscrowResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<QueryEscrowResponse>, I>>(object: I): QueryEscrowResponse {
+    const message = createBaseQueryEscrowResponse();
+    message.escrow = (object.escrow !== undefined && object.escrow !== null)
+      ? Escrow.fromPartial(object.escrow)
+      : undefined;
+    return message;
+  },
+};
+
+function createBaseQueryEscrowsByPayerRequest(): QueryEscrowsByPayerRequest {
+  return { payer: new Uint8Array(0), status: 0 };
+}
+
+export const QueryEscrowsByPayerRequest = {
+  encode(message: QueryEscrowsByPayerRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.payer.length !== 0) {
+      writer.uint32(10).bytes(message.payer);
+    }
+    if (message.status !== 0) {
+      writer.uint32(16).int32(message.status);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): QueryEscrowsByPayerRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseQueryEscrowsByPayerRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.payer = reader.bytes();
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.status = reader.int32() as any;
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): QueryEscrowsByPayerRequest {
+    return {
+      payer: isSet(object.payer) ? bytesFromBase64(object.payer) : new Uint8Array(0),
+      status: isSet(object.status) ? escrowStatusFromJSON(object.status) : 0,
+    };
+  },
+
+  toJSON(message: QueryEscrowsByPayerRequest): unknown {
+    const obj: any = {};
+    if (message.payer.length !== 0) {
+      obj.payer = base64FromBytes(message.payer);
+    }
+    if (message.status !== 0) {
+      obj.status = escrowStatusToJSON(message.status);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<QueryEscrowsByPayerRequest>, I>>(base?: I): QueryEscrowsByPayerRequest {
+    return QueryEscrowsByPayerRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<QueryEscrowsByPayerRequest>, I>>(object: I): QueryEscrowsByPayerRequest {
+    const message = createBaseQueryEscrowsByPayerRequest();
+    message.payer = object.payer ?? new Uint8Array(0);
+    message.status = object.status ?? 0;
+    return message;
+  },
+};
+
+function createBaseQueryEscrowsByPayerResponse(): QueryEscrowsByPayerResponse {
+  return { escrows: [] };
+}
+
+export const QueryEscrowsByPayerResponse = {
+  encode(message: QueryEscrowsByPayerResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    for (const v of message.escrows) {
+      Escrow.encode(v!, writer.uint32(10).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): QueryEscrowsByPayerResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseQueryEscrowsByPayerResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.escrows.push(Escrow.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): QueryEscrowsByPayerResponse {
+    return {
+      escrows: globalThis.Array.isArray(object?.escrows) ? object.escrows.map((e: any) => Escrow.fromJSON(e)) : [],
+    };
+  },
+
+  toJSON(message: QueryEscrowsByPayerResponse): unknown {
+    const obj: any = {};
+    if (message.escrows?.length) {
+      obj.escrows = message.escrows.map((e) => Escrow.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<QueryEscrowsByPayerResponse>, I>>(base?: I): QueryEscrowsByPayerResponse {
+    return QueryEscrowsByPayerResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<QueryEscrowsByPayerResponse>, I>>(object: I): QueryEscrowsByPayerResponse {
+    const message = createBaseQueryEscrowsByPayerResponse();
+    message.escrows = object.escrows?.map((e) => Escrow.fromPartial(e)) || [];
+    return message;
+  },
+};
+
+function createBaseQueryEscrowsByPayeeRequest(): QueryEscrowsByPayeeRequest {
+  return { payee: new Uint8Array(0), status: 0 };
+}
+
+export const QueryEscrowsByPayeeRequest = {
+  encode(message: QueryEscrowsByPayeeRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.payee.length !== 0) {
+      writer.uint32(10).bytes(message.payee);
+    }
+    if (message.status !== 0) {
+      writer.uint32(16).int32(message.status);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): QueryEscrowsByPayeeRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseQueryEscrowsByPayeeRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.payee = reader.bytes();
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.status = reader.int32() as any;
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): QueryEscrowsByPayeeRequest {
+    return {
+      payee: isSet(object.payee) ? bytesFromBase64(object.payee) : new Uint8Array(0),
+      status: isSet(object.status) ? escrowStatusFromJSON(object.status) : 0,
+    };
+  },
+
+  toJSON(message: QueryEscrowsByPayeeRequest): unknown {
+    const obj: any = {};
+    if (message.payee.length !== 0) {
+      obj.payee = base64FromBytes(message.payee);
+    }
+    if (message.status !== 0) {
+      obj.status = escrowStatusToJSON(message.status);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<QueryEscrowsByPayeeRequest>, I>>(base?: I): QueryEscrowsByPayeeRequest {
+    return QueryEscrowsByPayeeRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<QueryEscrowsByPayeeRequest>, I>>(object: I): QueryEscrowsByPayeeRequest {
+    const message = createBaseQueryEscrowsByPayeeRequest();
+    message.payee = object.payee ?? new Uint8Array(0);
+    message.status = object.status ?? 0;
+    return message;
+  },
+};
+
+function createBaseQueryEscrowsByPayeeResponse(): QueryEscrowsByPayeeResponse {
+  return { escrows: [] };
+}
+
+export const QueryEscrowsByPayeeResponse = {
+  encode(message: QueryEscrowsByPayeeResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    for (const v of message.escrows) {
+      Escrow.encode(v!, writer.uint32(10).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): QueryEscrowsByPayeeResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseQueryEscrowsByPayeeResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.escrows.push(Escrow.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): QueryEscrowsByPayeeResponse {
+    return {
+      escrows: globalThis.Array.isArray(object?.escrows) ? object.escrows.map((e: any) => Escrow.fromJSON(e)) : [],
+    };
+  },
+
+  toJSON(message: QueryEscrowsByPayeeResponse): unknown {
+    const obj: any = {};
+    if (message.escrows?.length) {
+      obj.escrows = message.escrows.map((e) => Escrow.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<QueryEscrowsByPayeeResponse>, I>>(base?: I): QueryEscrowsByPayeeResponse {
+    return QueryEscrowsByPayeeResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<QueryEscrowsByPayeeResponse>, I>>(object: I): QueryEscrowsByPayeeResponse {
+    const message = createBaseQueryEscrowsByPayeeResponse();
+    message.escrows = object.escrows?.map((e) => Escrow.fromPartial(e)) || [];
+    return message;
+  },
+};
+
+function createBaseQueryMandateRequest(): QueryMandateRequest {
+  return { mandateId: "" };
+}
+
+export const QueryMandateRequest = {
+  encode(message: QueryMandateRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.mandateId !== "") {
+      writer.uint32(10).string(message.mandateId);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): QueryMandateRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseQueryMandateRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.mandateId = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): QueryMandateRequest {
+    return { mandateId: isSet(object.mandateId) ? globalThis.String(object.mandateId) : "" };
+  },
+
+  toJSON(message: QueryMandateRequest): unknown {
+    const obj: any = {};
+    if (message.mandateId !== "") {
+      obj.mandateId = message.mandateId;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<QueryMandateRequest>, I>>(base?: I): QueryMandateRequest {
+    return QueryMandateRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<QueryMandateRequest>, I>>(object: I): QueryMandateRequest {
+    const message = createBaseQueryMandateRequest();
+    message.mandateId = object.mandateId ?? "";
+    return message;
+  },
+};
+
+function createBaseQueryMandateResponse(): QueryMandateResponse {
+  return { mandate: undefined };
+}
+
+export const QueryMandateResponse = {
+  encode(message: QueryMandateResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.mandate !== undefined) {
+      Mandate.encode(message.mandate, writer.uint32(10).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): QueryMandateResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseQueryMandateResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.mandate = Mandate.decode(reader, reader.uint32());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): QueryMandateResponse {
+    return { mandate: isSet(object.mandate) ? Mandate.fromJSON(object.mandate) : undefined };
+  },
+
+  toJSON(message: QueryMandateResponse): unknown {
+    const obj: any = {};
+    if (message.mandate !== undefined) {
+      obj.mandate = Mandate.toJSON(message.mandate);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<QueryMandateResponse>, I>>(base?: I): QueryMandateResponse {
+    return QueryMandateResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<QueryMandateResponse>, I>>(object: I): QueryMandateResponse {
+    const message = createBaseQueryMandateResponse();
+    message.mandate = (object.mandate !== undefined && object.mandate !== null)
+      ? Mandate.fromPartial(object.mandate)
+      : undefined;
+    return message;
+  },
+};
+
+function createBaseQueryMandatesByOwnerRequest(): QueryMandatesByOwnerRequest {
+  return { owner: new Uint8Array(0), status: 0 };
+}
+
+export const QueryMandatesByOwnerRequest = {
+  encode(message: QueryMandatesByOwnerRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.owner.length !== 0) {
+      writer.uint32(10).bytes(message.owner);
+    }
+    if (message.status !== 0) {
+      writer.uint32(16).int32(message.status);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): QueryMandatesByOwnerRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseQueryMandatesByOwnerRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.owner = reader.bytes();
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.status = reader.int32() as any;
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): QueryMandatesByOwnerRequest {
+    return {
+      owner: isSet(object.owner) ? bytesFromBase64(object.owner) : new Uint8Array(0),
+      status: isSet(object.status) ? mandateStatusFromJSON(object.status) : 0,
+    };
+  },
+
+  toJSON(message: QueryMandatesByOwnerRequest): unknown {
+    const obj: any = {};
+    if (message.owner.length !== 0) {
+      obj.owner = base64FromBytes(message.owner);
+    }
+    if (message.status !== 0) {
+      obj.status = mandateStatusToJSON(message.status);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<QueryMandatesByOwnerRequest>, I>>(base?: I): QueryMandatesByOwnerRequest {
+    return QueryMandatesByOwnerRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<QueryMandatesByOwnerRequest>, I>>(object: I): QueryMandatesByOwnerRequest {
+    const message = createBaseQueryMandatesByOwnerRequest();
+    message.owner = object.owner ?? new Uint8Array(0);
+    message.status = object.status ?? 0;
+    return message;
+  },
+};
+
+function createBaseQueryMandatesByOwnerResponse(): QueryMandatesByOwnerResponse {
+  return { mandates: [] };
+}
+
+export const QueryMandatesByOwnerResponse = {
+  encode(message: QueryMandatesByOwnerResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    for (const v of message.mandates) {
+      Mandate.encode(v!, writer.uint32(10).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): QueryMandatesByOwnerResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseQueryMandatesByOwnerResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.mandates.push(Mandate.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): QueryMandatesByOwnerResponse {
+    return {
+      mandates: globalThis.Array.isArray(object?.mandates) ? object.mandates.map((e: any) => Mandate.fromJSON(e)) : [],
+    };
+  },
+
+  toJSON(message: QueryMandatesByOwnerResponse): unknown {
+    const obj: any = {};
+    if (message.mandates?.length) {
+      obj.mandates = message.mandates.map((e) => Mandate.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<QueryMandatesByOwnerResponse>, I>>(base?: I): QueryMandatesByOwnerResponse {
+    return QueryMandatesByOwnerResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<QueryMandatesByOwnerResponse>, I>>(object: I): QueryMandatesByOwnerResponse {
+    const message = createBaseQueryMandatesByOwnerResponse();
+    message.mandates = object.mandates?.map((e) => Mandate.fromPartial(e)) || [];
+    return message;
+  },
+};
+
+function createBaseQueryMandatesByPayeeRequest(): QueryMandatesByPayeeRequest {
+  return { payee: new Uint8Array(0), status: 0 };
+}
+
+export const QueryMandatesByPayeeRequest = {
+  encode(message: QueryMandatesByPayeeRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.payee.length !== 0) {
+      writer.uint32(10).bytes(message.payee);
+    }
+    if (message.status !== 0) {
+      writer.uint32(16).int32(message.status);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): QueryMandatesByPayeeRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseQueryMandatesByPayeeRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.payee = reader.bytes();
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.status = reader.int32() as any;
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): QueryMandatesByPayeeRequest {
+    return {
+      payee: isSet(object.payee) ? bytesFromBase64(object.payee) : new Uint8Array(0),
+      status: isSet(object.status) ? mandateStatusFromJSON(object.status) : 0,
+    };
+  },
+
+  toJSON(message: QueryMandatesByPayeeRequest): unknown {
+    const obj: any = {};
+    if (message.payee.length !== 0) {
+      obj.payee = base64FromBytes(message.payee);
+    }
+    if (message.status !== 0) {
+      obj.status = mandateStatusToJSON(message.status);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<QueryMandatesByPayeeRequest>, I>>(base?: I): QueryMandatesByPayeeRequest {
+    return QueryMandatesByPayeeRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<QueryMandatesByPayeeRequest>, I>>(object: I): QueryMandatesByPayeeRequest {
+    const message = createBaseQueryMandatesByPayeeRequest();
+    message.payee = object.payee ?? new Uint8Array(0);
+    message.status = object.status ?? 0;
+    return message;
+  },
+};
+
+function createBaseQueryMandatesByPayeeResponse(): QueryMandatesByPayeeResponse {
+  return { mandates: [] };
+}
+
+export const QueryMandatesByPayeeResponse = {
+  encode(message: QueryMandatesByPayeeResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    for (const v of message.mandates) {
+      Mandate.encode(v!, writer.uint32(10).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): QueryMandatesByPayeeResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseQueryMandatesByPayeeResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.mandates.push(Mandate.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): QueryMandatesByPayeeResponse {
+    return {
+      mandates: globalThis.Array.isArray(object?.mandates) ? object.mandates.map((e: any) => Mandate.fromJSON(e)) : [],
+    };
+  },
+
+  toJSON(message: QueryMandatesByPayeeResponse): unknown {
+    const obj: any = {};
+    if (message.mandates?.length) {
+      obj.mandates = message.mandates.map((e) => Mandate.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<QueryMandatesByPayeeResponse>, I>>(base?: I): QueryMandatesByPayeeResponse {
+    return QueryMandatesByPayeeResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<QueryMandatesByPayeeResponse>, I>>(object: I): QueryMandatesByPayeeResponse {
+    const message = createBaseQueryMandatesByPayeeResponse();
+    message.mandates = object.mandates?.map((e) => Mandate.fromPartial(e)) || [];
+    return message;
+  },
+};
+
+function createBaseQueryMandateChargesRequest(): QueryMandateChargesRequest {
+  return { mandateId: "" };
+}
+
+export const QueryMandateChargesRequest = {
+  encode(message: QueryMandateChargesRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.mandateId !== "") {
+      writer.uint32(10).string(message.mandateId);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): QueryMandateChargesRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseQueryMandateChargesRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.mandateId = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): QueryMandateChargesRequest {
+    return { mandateId: isSet(object.mandateId) ? globalThis.String(object.mandateId) : "" };
+  },
+
+  toJSON(message: QueryMandateChargesRequest): unknown {
+    const obj: any = {};
+    if (message.mandateId !== "") {
+      obj.mandateId = message.mandateId;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<QueryMandateChargesRequest>, I>>(base?: I): QueryMandateChargesRequest {
+    return QueryMandateChargesRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<QueryMandateChargesRequest>, I>>(object: I): QueryMandateChargesRequest {
+    const message = createBaseQueryMandateChargesRequest();
+    message.mandateId = object.mandateId ?? "";
+    return message;
+  },
+};
+
+function createBaseQueryMandateChargesResponse(): QueryMandateChargesResponse {
+  return { charges: [] };
+}
+
+export const QueryMandateChargesResponse = {
+  encode(message: QueryMandateChargesResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    for (const v of message.charges) {
+      MandateCharge.encode(v!, writer.uint32(10).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): QueryMandateChargesResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseQueryMandateChargesResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.charges.push(MandateCharge.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): QueryMandateChargesResponse {
+    return {
+      charges: globalThis.Array.isArray(object?.charges)
+        ? object.charges.map((e: any) => MandateCharge.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: QueryMandateChargesResponse): unknown {
+    const obj: any = {};
+    if (message.charges?.length) {
+      obj.charges = message.charges.map((e) => MandateCharge.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<QueryMandateChargesResponse>, I>>(base?: I): QueryMandateChargesResponse {
+    return QueryMandateChargesResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<QueryMandateChargesResponse>, I>>(object: I): QueryMandateChargesResponse {
+    const message = createBaseQueryMandateChargesResponse();
+    message.charges = object.charges?.map((e) => MandateCharge.fromPartial(e)) || [];
+    return message;
+  },
+};
+
 export interface Msg {
   Transfer(request: MsgTransfer): Promise<MsgTransferResponse>;
+  CreateIntent(request: MsgCreateIntent): Promise<MsgCreateIntentResponse>;
+  PayIntent(request: MsgPayIntent): Promise<MsgPayIntentResponse>;
+  SettleIntent(request: MsgSettleIntent): Promise<MsgSettleIntentResponse>;
+  RefundIntent(request: MsgRefundIntent): Promise<MsgRefundIntentResponse>;
+  CancelIntent(request: MsgCancelIntent): Promise<MsgCancelIntentResponse>;
+  CreateEscrow(request: MsgCreateEscrow): Promise<MsgCreateEscrowResponse>;
+  ReleaseEscrow(request: MsgReleaseEscrow): Promise<MsgReleaseEscrowResponse>;
+  RefundEscrow(request: MsgRefundEscrow): Promise<MsgRefundEscrowResponse>;
+  CreateMandate(request: MsgCreateMandate): Promise<MsgCreateMandateResponse>;
+  ChargeMandate(request: MsgChargeMandate): Promise<MsgChargeMandateResponse>;
+  RevokeMandate(request: MsgRevokeMandate): Promise<MsgRevokeMandateResponse>;
 }
 
 export const MsgServiceName = "mabed.payments.v1.Msg";
@@ -685,17 +5420,105 @@ export class MsgClientImpl implements Msg {
     this.service = opts?.service || MsgServiceName;
     this.rpc = rpc;
     this.Transfer = this.Transfer.bind(this);
+    this.CreateIntent = this.CreateIntent.bind(this);
+    this.PayIntent = this.PayIntent.bind(this);
+    this.SettleIntent = this.SettleIntent.bind(this);
+    this.RefundIntent = this.RefundIntent.bind(this);
+    this.CancelIntent = this.CancelIntent.bind(this);
+    this.CreateEscrow = this.CreateEscrow.bind(this);
+    this.ReleaseEscrow = this.ReleaseEscrow.bind(this);
+    this.RefundEscrow = this.RefundEscrow.bind(this);
+    this.CreateMandate = this.CreateMandate.bind(this);
+    this.ChargeMandate = this.ChargeMandate.bind(this);
+    this.RevokeMandate = this.RevokeMandate.bind(this);
   }
   Transfer(request: MsgTransfer): Promise<MsgTransferResponse> {
     const data = MsgTransfer.encode(request).finish();
     const promise = this.rpc.request(this.service, "Transfer", data);
     return promise.then((data) => MsgTransferResponse.decode(_m0.Reader.create(data)));
   }
+
+  CreateIntent(request: MsgCreateIntent): Promise<MsgCreateIntentResponse> {
+    const data = MsgCreateIntent.encode(request).finish();
+    const promise = this.rpc.request(this.service, "CreateIntent", data);
+    return promise.then((data) => MsgCreateIntentResponse.decode(_m0.Reader.create(data)));
+  }
+
+  PayIntent(request: MsgPayIntent): Promise<MsgPayIntentResponse> {
+    const data = MsgPayIntent.encode(request).finish();
+    const promise = this.rpc.request(this.service, "PayIntent", data);
+    return promise.then((data) => MsgPayIntentResponse.decode(_m0.Reader.create(data)));
+  }
+
+  SettleIntent(request: MsgSettleIntent): Promise<MsgSettleIntentResponse> {
+    const data = MsgSettleIntent.encode(request).finish();
+    const promise = this.rpc.request(this.service, "SettleIntent", data);
+    return promise.then((data) => MsgSettleIntentResponse.decode(_m0.Reader.create(data)));
+  }
+
+  RefundIntent(request: MsgRefundIntent): Promise<MsgRefundIntentResponse> {
+    const data = MsgRefundIntent.encode(request).finish();
+    const promise = this.rpc.request(this.service, "RefundIntent", data);
+    return promise.then((data) => MsgRefundIntentResponse.decode(_m0.Reader.create(data)));
+  }
+
+  CancelIntent(request: MsgCancelIntent): Promise<MsgCancelIntentResponse> {
+    const data = MsgCancelIntent.encode(request).finish();
+    const promise = this.rpc.request(this.service, "CancelIntent", data);
+    return promise.then((data) => MsgCancelIntentResponse.decode(_m0.Reader.create(data)));
+  }
+
+  CreateEscrow(request: MsgCreateEscrow): Promise<MsgCreateEscrowResponse> {
+    const data = MsgCreateEscrow.encode(request).finish();
+    const promise = this.rpc.request(this.service, "CreateEscrow", data);
+    return promise.then((data) => MsgCreateEscrowResponse.decode(_m0.Reader.create(data)));
+  }
+
+  ReleaseEscrow(request: MsgReleaseEscrow): Promise<MsgReleaseEscrowResponse> {
+    const data = MsgReleaseEscrow.encode(request).finish();
+    const promise = this.rpc.request(this.service, "ReleaseEscrow", data);
+    return promise.then((data) => MsgReleaseEscrowResponse.decode(_m0.Reader.create(data)));
+  }
+
+  RefundEscrow(request: MsgRefundEscrow): Promise<MsgRefundEscrowResponse> {
+    const data = MsgRefundEscrow.encode(request).finish();
+    const promise = this.rpc.request(this.service, "RefundEscrow", data);
+    return promise.then((data) => MsgRefundEscrowResponse.decode(_m0.Reader.create(data)));
+  }
+
+  CreateMandate(request: MsgCreateMandate): Promise<MsgCreateMandateResponse> {
+    const data = MsgCreateMandate.encode(request).finish();
+    const promise = this.rpc.request(this.service, "CreateMandate", data);
+    return promise.then((data) => MsgCreateMandateResponse.decode(_m0.Reader.create(data)));
+  }
+
+  ChargeMandate(request: MsgChargeMandate): Promise<MsgChargeMandateResponse> {
+    const data = MsgChargeMandate.encode(request).finish();
+    const promise = this.rpc.request(this.service, "ChargeMandate", data);
+    return promise.then((data) => MsgChargeMandateResponse.decode(_m0.Reader.create(data)));
+  }
+
+  RevokeMandate(request: MsgRevokeMandate): Promise<MsgRevokeMandateResponse> {
+    const data = MsgRevokeMandate.encode(request).finish();
+    const promise = this.rpc.request(this.service, "RevokeMandate", data);
+    return promise.then((data) => MsgRevokeMandateResponse.decode(_m0.Reader.create(data)));
+  }
 }
 
 export interface Query {
   Transfer(request: QueryTransferRequest): Promise<QueryTransferResponse>;
   Params(request: QueryParamsRequest): Promise<QueryParamsResponse>;
+  Intent(request: QueryIntentRequest): Promise<QueryIntentResponse>;
+  IntentByOrder(request: QueryIntentByOrderRequest): Promise<QueryIntentResponse>;
+  IntentsByPayee(request: QueryIntentsByPayeeRequest): Promise<QueryIntentsByPayeeResponse>;
+  IntentsByPayer(request: QueryIntentsByPayerRequest): Promise<QueryIntentsByPayerResponse>;
+  Escrow(request: QueryEscrowRequest): Promise<QueryEscrowResponse>;
+  EscrowsByPayer(request: QueryEscrowsByPayerRequest): Promise<QueryEscrowsByPayerResponse>;
+  EscrowsByPayee(request: QueryEscrowsByPayeeRequest): Promise<QueryEscrowsByPayeeResponse>;
+  Mandate(request: QueryMandateRequest): Promise<QueryMandateResponse>;
+  MandatesByOwner(request: QueryMandatesByOwnerRequest): Promise<QueryMandatesByOwnerResponse>;
+  MandatesByPayee(request: QueryMandatesByPayeeRequest): Promise<QueryMandatesByPayeeResponse>;
+  MandateCharges(request: QueryMandateChargesRequest): Promise<QueryMandateChargesResponse>;
 }
 
 export const QueryServiceName = "mabed.payments.v1.Query";
@@ -707,6 +5530,17 @@ export class QueryClientImpl implements Query {
     this.rpc = rpc;
     this.Transfer = this.Transfer.bind(this);
     this.Params = this.Params.bind(this);
+    this.Intent = this.Intent.bind(this);
+    this.IntentByOrder = this.IntentByOrder.bind(this);
+    this.IntentsByPayee = this.IntentsByPayee.bind(this);
+    this.IntentsByPayer = this.IntentsByPayer.bind(this);
+    this.Escrow = this.Escrow.bind(this);
+    this.EscrowsByPayer = this.EscrowsByPayer.bind(this);
+    this.EscrowsByPayee = this.EscrowsByPayee.bind(this);
+    this.Mandate = this.Mandate.bind(this);
+    this.MandatesByOwner = this.MandatesByOwner.bind(this);
+    this.MandatesByPayee = this.MandatesByPayee.bind(this);
+    this.MandateCharges = this.MandateCharges.bind(this);
   }
   Transfer(request: QueryTransferRequest): Promise<QueryTransferResponse> {
     const data = QueryTransferRequest.encode(request).finish();
@@ -718,6 +5552,72 @@ export class QueryClientImpl implements Query {
     const data = QueryParamsRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "Params", data);
     return promise.then((data) => QueryParamsResponse.decode(_m0.Reader.create(data)));
+  }
+
+  Intent(request: QueryIntentRequest): Promise<QueryIntentResponse> {
+    const data = QueryIntentRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "Intent", data);
+    return promise.then((data) => QueryIntentResponse.decode(_m0.Reader.create(data)));
+  }
+
+  IntentByOrder(request: QueryIntentByOrderRequest): Promise<QueryIntentResponse> {
+    const data = QueryIntentByOrderRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "IntentByOrder", data);
+    return promise.then((data) => QueryIntentResponse.decode(_m0.Reader.create(data)));
+  }
+
+  IntentsByPayee(request: QueryIntentsByPayeeRequest): Promise<QueryIntentsByPayeeResponse> {
+    const data = QueryIntentsByPayeeRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "IntentsByPayee", data);
+    return promise.then((data) => QueryIntentsByPayeeResponse.decode(_m0.Reader.create(data)));
+  }
+
+  IntentsByPayer(request: QueryIntentsByPayerRequest): Promise<QueryIntentsByPayerResponse> {
+    const data = QueryIntentsByPayerRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "IntentsByPayer", data);
+    return promise.then((data) => QueryIntentsByPayerResponse.decode(_m0.Reader.create(data)));
+  }
+
+  Escrow(request: QueryEscrowRequest): Promise<QueryEscrowResponse> {
+    const data = QueryEscrowRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "Escrow", data);
+    return promise.then((data) => QueryEscrowResponse.decode(_m0.Reader.create(data)));
+  }
+
+  EscrowsByPayer(request: QueryEscrowsByPayerRequest): Promise<QueryEscrowsByPayerResponse> {
+    const data = QueryEscrowsByPayerRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "EscrowsByPayer", data);
+    return promise.then((data) => QueryEscrowsByPayerResponse.decode(_m0.Reader.create(data)));
+  }
+
+  EscrowsByPayee(request: QueryEscrowsByPayeeRequest): Promise<QueryEscrowsByPayeeResponse> {
+    const data = QueryEscrowsByPayeeRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "EscrowsByPayee", data);
+    return promise.then((data) => QueryEscrowsByPayeeResponse.decode(_m0.Reader.create(data)));
+  }
+
+  Mandate(request: QueryMandateRequest): Promise<QueryMandateResponse> {
+    const data = QueryMandateRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "Mandate", data);
+    return promise.then((data) => QueryMandateResponse.decode(_m0.Reader.create(data)));
+  }
+
+  MandatesByOwner(request: QueryMandatesByOwnerRequest): Promise<QueryMandatesByOwnerResponse> {
+    const data = QueryMandatesByOwnerRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "MandatesByOwner", data);
+    return promise.then((data) => QueryMandatesByOwnerResponse.decode(_m0.Reader.create(data)));
+  }
+
+  MandatesByPayee(request: QueryMandatesByPayeeRequest): Promise<QueryMandatesByPayeeResponse> {
+    const data = QueryMandatesByPayeeRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "MandatesByPayee", data);
+    return promise.then((data) => QueryMandatesByPayeeResponse.decode(_m0.Reader.create(data)));
+  }
+
+  MandateCharges(request: QueryMandateChargesRequest): Promise<QueryMandateChargesResponse> {
+    const data = QueryMandateChargesRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "MandateCharges", data);
+    return promise.then((data) => QueryMandateChargesResponse.decode(_m0.Reader.create(data)));
   }
 }
 

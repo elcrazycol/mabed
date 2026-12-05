@@ -11,6 +11,8 @@ KEY="${KEY:-alice}"
 KEYRING="${KEYRING:-test}"
 # Standard Cosmos test mnemonic: public, valueless, devnet only. Matches sdk-ts/.env.example.
 SDK_DEV_MNEMONIC="${SDK_DEV_MNEMONIC:-alcohol woman abuse must during monitor noble actual mixed trade anger aisle}"
+# Second demo key: the customer in the payment-flow example.
+SDK_CUSTOMER_MNEMONIC="${SDK_CUSTOMER_MNEMONIC:-test test test test test test test test test test test junk}"
 
 log() { printf '\033[36m[devnet]\033[0m %s\n' "$*" >&2; }
 die() { printf '\033[31m[devnet] %s\033[0m\n' "$*" >&2; exit 1; }
@@ -73,9 +75,10 @@ cmd_init() {
   patch_genesis
   patch_config
 
-  local addr sdk_addr
+  local addr sdk_addr customer_addr
   addr="$(ensure_key "$KEY")"
   sdk_addr="$(ensure_key sdk-dev "$SDK_DEV_MNEMONIC")"
+  customer_addr="$(ensure_key demo-customer "$SDK_CUSTOMER_MNEMONIC")"
 
   # sdk-dev is the dashboard key, so the operator flows (app freezes and
   # fee-token reviews) are demoable without governance.
@@ -88,6 +91,7 @@ cmd_init() {
 
   fund_account "$addr" "1000000000000$DENOM"
   fund_account "$sdk_addr" "500000000$DENOM"
+  fund_account "$customer_addr" "100000000$DENOM"
 
   if ! compgen -G "$MABED_HOME/config/gentx/gentx-*.json" >/dev/null; then
     log "creating genesis transaction"

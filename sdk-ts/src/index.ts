@@ -11,9 +11,10 @@ import {
   Secp256k1,
   Slip10,
   Slip10Curve,
+  sha256,
   stringToPath,
 } from "@cosmjs/crypto";
-import { fromBech32 } from "@cosmjs/encoding";
+import { fromBech32, toHex } from "@cosmjs/encoding";
 import {
   DirectSecp256k1HdWallet,
   Registry,
@@ -32,7 +33,24 @@ import {
 } from "@cosmjs/stargate";
 
 import { MsgCreateAccount } from "./gen/mabed/accounts/v1/accounts.ts";
-import { MsgTransfer } from "./gen/mabed/payments/v1/payments.ts";
+import {
+  EscrowStatus,
+  IntentStatus,
+  MandateStatus,
+  MsgCancelIntent,
+  MsgChargeMandate,
+  MsgCreateEscrow,
+  MsgCreateIntent,
+  MsgCreateMandate,
+  MsgPayIntent,
+  MsgRefundEscrow,
+  MsgRefundIntent,
+  MsgReleaseEscrow,
+  MsgRevokeMandate,
+  MsgSettleIntent,
+  MsgTransfer,
+  QueryClientImpl as PaymentsQueryClient,
+} from "./gen/mabed/payments/v1/payments.ts";
 import {
   MsgBurn,
   MsgCreateDenom,
@@ -67,6 +85,17 @@ export const DEFAULT_RPC = "http://127.0.0.1:26657";
 export const TYPE_URL = {
   createAccount: "/mabed.accounts.v1.MsgCreateAccount",
   transfer: "/mabed.payments.v1.MsgTransfer",
+  createIntent: "/mabed.payments.v1.MsgCreateIntent",
+  payIntent: "/mabed.payments.v1.MsgPayIntent",
+  settleIntent: "/mabed.payments.v1.MsgSettleIntent",
+  refundIntent: "/mabed.payments.v1.MsgRefundIntent",
+  cancelIntent: "/mabed.payments.v1.MsgCancelIntent",
+  createEscrow: "/mabed.payments.v1.MsgCreateEscrow",
+  releaseEscrow: "/mabed.payments.v1.MsgReleaseEscrow",
+  refundEscrow: "/mabed.payments.v1.MsgRefundEscrow",
+  createMandate: "/mabed.payments.v1.MsgCreateMandate",
+  chargeMandate: "/mabed.payments.v1.MsgChargeMandate",
+  revokeMandate: "/mabed.payments.v1.MsgRevokeMandate",
   createDenom: "/mabed.tokenfactory.v1.MsgCreateDenom",
   mint: "/mabed.tokenfactory.v1.MsgMint",
   burn: "/mabed.tokenfactory.v1.MsgBurn",
@@ -90,6 +119,17 @@ export function mabedRegistry(): Registry {
     MsgCreateAccount as unknown as GeneratedType,
   );
   registry.register(TYPE_URL.transfer, MsgTransfer as unknown as GeneratedType);
+  registry.register(TYPE_URL.createIntent, MsgCreateIntent as unknown as GeneratedType);
+  registry.register(TYPE_URL.payIntent, MsgPayIntent as unknown as GeneratedType);
+  registry.register(TYPE_URL.settleIntent, MsgSettleIntent as unknown as GeneratedType);
+  registry.register(TYPE_URL.refundIntent, MsgRefundIntent as unknown as GeneratedType);
+  registry.register(TYPE_URL.cancelIntent, MsgCancelIntent as unknown as GeneratedType);
+  registry.register(TYPE_URL.createEscrow, MsgCreateEscrow as unknown as GeneratedType);
+  registry.register(TYPE_URL.releaseEscrow, MsgReleaseEscrow as unknown as GeneratedType);
+  registry.register(TYPE_URL.refundEscrow, MsgRefundEscrow as unknown as GeneratedType);
+  registry.register(TYPE_URL.createMandate, MsgCreateMandate as unknown as GeneratedType);
+  registry.register(TYPE_URL.chargeMandate, MsgChargeMandate as unknown as GeneratedType);
+  registry.register(TYPE_URL.revokeMandate, MsgRevokeMandate as unknown as GeneratedType);
   registry.register(TYPE_URL.createDenom, MsgCreateDenom as unknown as GeneratedType);
   registry.register(TYPE_URL.mint, MsgMint as unknown as GeneratedType);
   registry.register(TYPE_URL.burn, MsgBurn as unknown as GeneratedType);
@@ -579,6 +619,283 @@ export async function setAppStatus(
   );
 }
 
+
+// ---------------------------------------------------------------------------
+// Payments: intents, escrow and mandates
+// ---------------------------------------------------------------------------
+
+function shortId(prefix: string, ...parts: Uint8Array[]): string {
+  const size = parts.reduce((total, part) => total + part.length, 0) + parts.length - 1;
+  const joined = new Uint8Array(size);
+  let offset = 0;
+  parts.forEach((part, index) => {
+    if (index > 0) joined[offset++] = 0;
+    joined.set(part, offset);
+    offset += part.length;
+  });
+  return prefix + toHex(sha256(joined)).slice(0, 32);
+}
+
+/** Deterministic intent id: same payee and order id always map to one intent. */
+export function intentIdFor(payee: string, orderId: string): string {
+  return shortId("pi_", fromBech32(payee).data, new TextEncoder().encode(orderId));
+}
+
+/** Deterministic escrow id: same payer and order id always map to one escrow. */
+export function escrowIdFor(payer: string, orderId: string): string {
+  return shortId("es_", fromBech32(payer).data, new TextEncoder().encode(orderId));
+}
+
+/** Deterministic mandate id: same owner and order id always map to one mandate. */
+export function mandateIdFor(owner: string, orderId: string): string {
+  return shortId("mn_", fromBech32(owner).data, new TextEncoder().encode(orderId));
+}
+
+export interface CreateIntentOptions {
+  amount: string;
+  denom?: string;
+  memo?: string;
+  /** Free-form JSON blob, stored with the intent. */
+  metadata?: string;
+  /** Merchant-side idempotency key. Required. */
+  orderId: string;
+  appId?: string;
+  /** Time to live in seconds. Defaults to one hour. */
+  ttlSeconds?: number;
+  /** Restricts payment to a single address. */
+  payer?: string;
+  fee?: StdFee;
+}
+
+/** Creates a payment intent. Retrying with the same order id is idempotent. */
+export async function createIntent(
+  ctx: MabedContext,
+  options: CreateIntentOptions,
+): Promise<{ intentId: string; response: DeliverTxResponse }> {
+  const msg = {
+    payee: fromBech32(ctx.address).data,
+    payer: options.payer ? fromBech32(options.payer).data : new Uint8Array(),
+    amount: [{ denom: options.denom ?? DENOM, amount: options.amount }],
+    memo: options.memo ?? "",
+    metadata: options.metadata ?? "",
+    orderId: options.orderId,
+    appId: options.appId ?? "",
+    ttlSeconds: options.ttlSeconds ?? 3600,
+  };
+  const response = await ctx.client.signAndBroadcast(
+    ctx.address,
+    [{ typeUrl: TYPE_URL.createIntent, value: msg }],
+    options.fee ?? defaultFee(),
+  );
+  return { intentId: intentIdFor(ctx.address, options.orderId), response };
+}
+
+export interface PayIntentOptions {
+  intentId: string;
+  amount: string;
+  denom?: string;
+  fee?: StdFee;
+}
+
+/** Pays an intent. Funds are held by the module until the payee settles or refunds. */
+export async function payIntent(
+  ctx: MabedContext,
+  options: PayIntentOptions,
+): Promise<DeliverTxResponse> {
+  const msg = {
+    payer: fromBech32(ctx.address).data,
+    intentId: options.intentId,
+    amount: [{ denom: options.denom ?? DENOM, amount: options.amount }],
+  };
+  return ctx.client.signAndBroadcast(
+    ctx.address,
+    [{ typeUrl: TYPE_URL.payIntent, value: msg }],
+    options.fee ?? defaultFee(),
+  );
+}
+
+/** Releases a paid intent to the payee. */
+export async function settleIntent(
+  ctx: MabedContext,
+  intentId: string,
+  fee: StdFee = defaultFee(),
+): Promise<DeliverTxResponse> {
+  const msg = { payee: fromBech32(ctx.address).data, intentId };
+  return ctx.client.signAndBroadcast(
+    ctx.address,
+    [{ typeUrl: TYPE_URL.settleIntent, value: msg }],
+    fee,
+  );
+}
+
+/** Returns a paid intent to the payer. */
+export async function refundIntent(
+  ctx: MabedContext,
+  intentId: string,
+  reason = "",
+  fee: StdFee = defaultFee(),
+): Promise<DeliverTxResponse> {
+  const msg = { payee: fromBech32(ctx.address).data, intentId, reason };
+  return ctx.client.signAndBroadcast(
+    ctx.address,
+    [{ typeUrl: TYPE_URL.refundIntent, value: msg }],
+    fee,
+  );
+}
+
+/** Cancels an unpaid intent. */
+export async function cancelIntent(
+  ctx: MabedContext,
+  intentId: string,
+  fee: StdFee = defaultFee(),
+): Promise<DeliverTxResponse> {
+  const msg = { payee: fromBech32(ctx.address).data, intentId };
+  return ctx.client.signAndBroadcast(
+    ctx.address,
+    [{ typeUrl: TYPE_URL.cancelIntent, value: msg }],
+    fee,
+  );
+}
+
+export interface CreateEscrowOptions {
+  payee: string;
+  amount: string;
+  denom?: string;
+  memo?: string;
+  /** Payer-side idempotency key. Required. */
+  orderId: string;
+  appId?: string;
+  /** Time to live in seconds. Defaults to one day. */
+  ttlSeconds?: number;
+  fee?: StdFee;
+}
+
+/** Funds an escrow. Money leaves the payer immediately and is held by the module. */
+export async function createEscrow(
+  ctx: MabedContext,
+  options: CreateEscrowOptions,
+): Promise<{ escrowId: string; response: DeliverTxResponse }> {
+  const msg = {
+    payer: fromBech32(ctx.address).data,
+    payee: fromBech32(options.payee).data,
+    amount: [{ denom: options.denom ?? DENOM, amount: options.amount }],
+    memo: options.memo ?? "",
+    orderId: options.orderId,
+    appId: options.appId ?? "",
+    ttlSeconds: options.ttlSeconds ?? 86400,
+  };
+  const response = await ctx.client.signAndBroadcast(
+    ctx.address,
+    [{ typeUrl: TYPE_URL.createEscrow, value: msg }],
+    options.fee ?? defaultFee(),
+  );
+  return { escrowId: escrowIdFor(ctx.address, options.orderId), response };
+}
+
+/** Releases escrow funds to the payee. Only the payer can release. */
+export async function releaseEscrow(
+  ctx: MabedContext,
+  escrowId: string,
+  fee: StdFee = defaultFee(),
+): Promise<DeliverTxResponse> {
+  const msg = { payer: fromBech32(ctx.address).data, escrowId };
+  return ctx.client.signAndBroadcast(
+    ctx.address,
+    [{ typeUrl: TYPE_URL.releaseEscrow, value: msg }],
+    fee,
+  );
+}
+
+/** Refunds escrow funds. The payee can always refund; the payer only after expiry. */
+export async function refundEscrow(
+  ctx: MabedContext,
+  escrowId: string,
+  reason = "",
+  fee: StdFee = defaultFee(),
+): Promise<DeliverTxResponse> {
+  const msg = { sender: fromBech32(ctx.address).data, escrowId, reason };
+  return ctx.client.signAndBroadcast(
+    ctx.address,
+    [{ typeUrl: TYPE_URL.refundEscrow, value: msg }],
+    fee,
+  );
+}
+
+export interface CreateMandateOptions {
+  payee: string;
+  denom?: string;
+  /** Maximum total charge per billing period, in base units. */
+  limitPerPeriod: string;
+  /** Billing period in seconds. Defaults to 30 days. */
+  periodSeconds?: number;
+  /** 0 means unlimited. */
+  maxCharges?: number;
+  memo?: string;
+  appId?: string;
+  /** Owner-side idempotency key. Required. */
+  orderId: string;
+  /** Unix seconds. 0 means no expiry. */
+  expiresAt?: number;
+  fee?: StdFee;
+}
+
+/** Creates a subscription mandate: a payee may pull funds up to a limit. */
+export async function createMandate(
+  ctx: MabedContext,
+  options: CreateMandateOptions,
+): Promise<{ mandateId: string; response: DeliverTxResponse }> {
+  const msg = {
+    owner: fromBech32(ctx.address).data,
+    payee: fromBech32(options.payee).data,
+    denom: options.denom ?? DENOM,
+    limitPerPeriod: options.limitPerPeriod,
+    periodSeconds: options.periodSeconds ?? 30 * 24 * 60 * 60,
+    maxCharges: options.maxCharges ?? 0,
+    memo: options.memo ?? "",
+    appId: options.appId ?? "",
+    orderId: options.orderId,
+    expiresAt: options.expiresAt ?? 0,
+  };
+  const response = await ctx.client.signAndBroadcast(
+    ctx.address,
+    [{ typeUrl: TYPE_URL.createMandate, value: msg }],
+    options.fee ?? defaultFee(),
+  );
+  return { mandateId: mandateIdFor(ctx.address, options.orderId), response };
+}
+
+/** Charges a mandate. Only the payee can charge; the order id is idempotent. */
+export async function chargeMandate(
+  ctx: MabedContext,
+  options: { mandateId: string; amount: string; orderId: string; fee?: StdFee },
+): Promise<DeliverTxResponse> {
+  const msg = {
+    payee: fromBech32(ctx.address).data,
+    mandateId: options.mandateId,
+    amount: options.amount,
+    orderId: options.orderId,
+  };
+  return ctx.client.signAndBroadcast(
+    ctx.address,
+    [{ typeUrl: TYPE_URL.chargeMandate, value: msg }],
+    options.fee ?? defaultFee(),
+  );
+}
+
+/** Revokes a mandate. Only the owner can revoke. */
+export async function revokeMandate(
+  ctx: MabedContext,
+  mandateId: string,
+  fee: StdFee = defaultFee(),
+): Promise<DeliverTxResponse> {
+  const msg = { owner: fromBech32(ctx.address).data, mandateId };
+  return ctx.client.signAndBroadcast(
+    ctx.address,
+    [{ typeUrl: TYPE_URL.revokeMandate, value: msg }],
+    fee,
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Queries
 // ---------------------------------------------------------------------------
@@ -589,6 +906,7 @@ export interface MabedQueries {
   tokenfactory: TokenFactoryQueryClient;
   nftfactory: NftFactoryQueryClient;
   fees: FeesQueryClient;
+  payments: PaymentsQueryClient;
   /** Bank balances and total supply. */
   bank: BankExtension["bank"];
   disconnect(): void;
@@ -610,6 +928,7 @@ export async function connectMabedQueries(rpc = DEFAULT_RPC): Promise<MabedQueri
     tokenfactory: new TokenFactoryQueryClient(rpcClient),
     nftfactory: new NftFactoryQueryClient(rpcClient),
     fees: new FeesQueryClient(rpcClient),
+    payments: new PaymentsQueryClient(rpcClient),
     bank: queryClient.bank,
     disconnect: () => cometClient.disconnect(),
   };
@@ -677,3 +996,10 @@ export async function reviewFeeToken(
 }
 
 export type { FeeProposal as FeeProposalInfo, Params as FeesParams } from "./gen/mabed/fees/v1/fees.ts";
+export type {
+  PaymentIntent as IntentInfo,
+  Escrow as EscrowInfo,
+  Mandate as MandateInfo,
+  MandateCharge as MandateChargeInfo,
+} from "./gen/mabed/payments/v1/payments.ts";
+export { IntentStatus, EscrowStatus, MandateStatus };
