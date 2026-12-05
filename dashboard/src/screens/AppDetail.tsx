@@ -344,6 +344,23 @@ export function AppDetail() {
           </div>
         )}
       </section>
+
+      <section className="section">
+        <div className="section__head">
+          <h2 className="section__title">Платежи приложения</h2>
+          <Link
+            className="section__link"
+            to={`/payments?app=${encodeURIComponent(appId)}`}
+          >
+            Открыть
+          </Link>
+        </div>
+        <div className="muted-card">
+          Счета, холды и подписки можно привязать к приложению через{" "}
+          <span className="mono">app_id</span>. Создание и тестовый checkout —
+          в разделе «Платежи».
+        </div>
+      </section>
         </div>
 
         <aside className="dash__side">

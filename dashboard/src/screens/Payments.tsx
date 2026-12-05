@@ -6,6 +6,7 @@ import {
   type FormEvent,
 } from "react";
 import { toBech32 } from "@cosmjs/encoding";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   EscrowStatus,
   IntentStatus,
@@ -22,6 +23,7 @@ import {
   releaseEscrow,
   revokeMandate,
   settleIntent,
+  type AppInfo,
   type EscrowInfo,
   type IntentInfo,
   type MandateInfo,
@@ -163,8 +165,13 @@ function shortId(id: string): string {
 export function Payments() {
   const { session, refreshKey, refresh } = useWallet();
   const toast = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const presetAppId = searchParams.get("app") ?? "";
+  const appFilter = presetAppId;
 
   const [tab, setTab] = useState<PaymentTab>("intents");
+  const [mode, setMode] = useState<"merchant" | "test">("merchant");
+  const [apps, setApps] = useState<AppInfo[]>([]);
   const [hintDismissed, setHintDismissed] = useState<PaymentTab[]>([]);
   const [intents, setIntents] = useState<IntentInfo[]>([]);
   const [escrows, setEscrows] = useState<EscrowInfo[]>([]);
@@ -191,6 +198,7 @@ export function Payments() {
         payeeEscrows,
         ownerMandates,
         payeeMandates,
+        appsRes,
       ] = await Promise.all([
         session.queries.payments.IntentsByPayee({
           payee: me,
@@ -216,7 +224,9 @@ export function Payments() {
           payee: me,
           status: MandateStatus.MANDATE_STATUS_UNSPECIFIED,
         }),
+        session.queries.apps.AppsByOwner({ owner: me }),
       ]);
+      setApps(appsRes.apps ?? []);
       const intentMap = new Map<string, IntentInfo>();
       for (const intent of [...payeeIntents.intents, ...payerIntents.intents]) {
         intentMap.set(intent.intentId, intent);
@@ -229,21 +239,29 @@ export function Payments() {
       for (const mandate of [...ownerMandates.mandates, ...payeeMandates.mandates]) {
         mandateMap.set(mandate.mandateId, mandate);
       }
+      const matchesApp = (appId: string) =>
+        !appFilter || appId === appFilter;
       setIntents(
-        [...intentMap.values()].sort((a, b) => b.createdAt - a.createdAt),
+        [...intentMap.values()]
+          .filter((intent) => matchesApp(intent.appId))
+          .sort((a, b) => b.createdAt - a.createdAt),
       );
       setEscrows(
-        [...escrowMap.values()].sort((a, b) => b.createdAt - a.createdAt),
+        [...escrowMap.values()]
+          .filter((escrow) => matchesApp(escrow.appId))
+          .sort((a, b) => b.createdAt - a.createdAt),
       );
       setMandates(
-        [...mandateMap.values()].sort((a, b) => b.createdAt - a.createdAt),
+        [...mandateMap.values()]
+          .filter((mandate) => matchesApp(mandate.appId))
+          .sort((a, b) => b.createdAt - a.createdAt),
       );
     } catch (cause) {
       setError(humanizeError(cause));
     } finally {
       setLoading(false);
     }
-  }, [session]);
+  }, [session, appFilter]);
 
   useEffect(() => {
     void load();
@@ -275,6 +293,11 @@ export function Payments() {
   };
 
   const me = session ? addressToBytes(session.address) : new Uint8Array();
+  const appLabel = useCallback(
+    (appId: string) =>
+      apps.find((app) => app.appId === appId)?.name ?? denomLabel(appId),
+    [apps],
+  );
   const stats = useMemo(() => {
     const openIntents = intents.filter(
       (intent) => intent.status === IntentStatus.INTENT_STATUS_OPEN,
@@ -319,7 +342,7 @@ export function Payments() {
         <div>
           <h1 className="page__title">Платежи</h1>
           <p className="page__subtitle">
-            Счета, холды и подписки: оплата, возврат и регулярные списания.
+            Бэк-офис мерчанта и песочница интеграции: счета, холды и подписки.
           </p>
         </div>
         <div className="page__actions">
@@ -327,7 +350,7 @@ export function Payments() {
             <IconRefresh size={16} />
             Обновить
           </Button>
-          {tab === "intents" ? (
+          {tab === "intents" && mode === "test" ? (
             <Button variant="ghost" onClick={() => setLookupOpen(true)}>
               <IconSparkle size={16} />
               Оплатить по коду
@@ -343,6 +366,16 @@ export function Payments() {
           </Button>
         </div>
       </header>
+
+      {appFilter ? (
+        <div className="scope-chip">
+          <span>Приложение</span>
+          <b>{appLabel(appFilter)}</b>
+          <button type="button" onClick={() => setSearchParams({})}>
+            Показать все
+          </button>
+        </div>
+      ) : null}
 
       <div className="stat-grid stat-grid--four">
         <div className="stat-card stat-card--purple">
@@ -400,7 +433,38 @@ export function Payments() {
             ?
           </button>
         ) : null}
+        <div className="mode-switch" role="group" aria-label="Режим работы">
+          <button
+            type="button"
+            className={`mode-switch__item ${
+              mode === "merchant" ? "mode-switch__item--active" : ""
+            }`}
+            onClick={() => setMode("merchant")}
+          >
+            Мерчант
+          </button>
+          <button
+            type="button"
+            className={`mode-switch__item ${
+              mode === "test" ? "mode-switch__item--active" : ""
+            }`}
+            onClick={() => setMode("test")}
+          >
+            Тест покупателя
+            <span className="mode-switch__badge">тест</span>
+          </button>
+        </div>
       </div>
+
+      {mode === "test" ? (
+        <div className="test-banner">
+          <IconSparkle size={15} style={{ flexShrink: 0 }} />
+          <span>
+            Тестовый покупатель платит этим же ключом. В продакшене оплату
+            делает кошелёк покупателя, а дашборд остаётся бэк-офисом мерчанта.
+          </span>
+        </div>
+      ) : null}
 
       {hintDismissed.includes(tab) ? null : (
         <HintCard
@@ -441,6 +505,7 @@ export function Payments() {
             {intents.map((intent) => {
               const isPayee = bytesEqual(intent.payee, me);
               const canPay =
+                mode === "test" &&
                 intent.status === IntentStatus.INTENT_STATUS_OPEN &&
                 !isPayee &&
                 (intent.payer.length === 0 || bytesEqual(intent.payer, me));
@@ -455,6 +520,11 @@ export function Payments() {
                       <span className={`badge ${intentTone(intent.status)}`}>
                         {INTENT_LABEL[intent.status] ?? "—"}
                       </span>
+                      {intent.appId ? (
+                        <Link to={`/apps/${intent.appId}`} className="app-chip">
+                          {appLabel(intent.appId)}
+                        </Link>
+                      ) : null}
                     </div>
                     <div className="payment-row__meta">
                       {coinLabel(intent.amount[0]?.denom ?? "umbd", intent.amount[0]?.amount ?? "0")}
@@ -478,7 +548,7 @@ export function Payments() {
                         variant="primary"
                         onClick={() => setPayTarget(intent)}
                       >
-                        Оплатить
+                        Оплатить (тест)
                       </Button>
                     ) : null}
                     {isPayee && intent.status === IntentStatus.INTENT_STATUS_OPEN ? (
@@ -570,6 +640,11 @@ export function Payments() {
                       >
                         {ESCROW_LABEL[escrow.status] ?? "—"}
                       </span>
+                      {escrow.appId ? (
+                        <Link to={`/apps/${escrow.appId}`} className="app-chip">
+                          {appLabel(escrow.appId)}
+                        </Link>
+                      ) : null}
                     </div>
                     <div className="payment-row__meta">
                       {coinLabel(escrow.amount[0]?.denom ?? "umbd", escrow.amount[0]?.amount ?? "0")}
@@ -660,6 +735,11 @@ export function Payments() {
                     >
                       {MANDATE_LABEL[mandate.status] ?? "—"}
                     </span>
+                    {mandate.appId ? (
+                      <Link to={`/apps/${mandate.appId}`} className="app-chip">
+                        {appLabel(mandate.appId)}
+                      </Link>
+                    ) : null}
                   </div>
                   <div className="payment-row__meta">
                     {coinLabel(mandate.denom, mandate.limitPerPeriod)} /{" "}
@@ -713,6 +793,8 @@ export function Payments() {
       <CreatePaymentModal
         open={createOpen}
         tab={tab}
+        apps={apps}
+        presetAppId={presetAppId}
         onClose={() => setCreateOpen(false)}
         onCreated={(message) => {
           setCreateOpen(false);
@@ -802,11 +884,15 @@ function HintCard({
 function CreatePaymentModal({
   open,
   tab,
+  apps,
+  presetAppId,
   onClose,
   onCreated,
 }: {
   open: boolean;
   tab: PaymentTab;
+  apps: AppInfo[];
+  presetAppId: string;
   onClose: () => void;
   onCreated: (message: string) => void;
 }) {
@@ -819,6 +905,7 @@ function CreatePaymentModal({
   const [payee, setPayee] = useState("");
   const [periodDays, setPeriodDays] = useState("30");
   const [maxCharges, setMaxCharges] = useState("0");
+  const [appId, setAppId] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | undefined>();
 
@@ -832,9 +919,10 @@ function CreatePaymentModal({
     setPayee("");
     setPeriodDays("30");
     setMaxCharges("0");
+    setAppId(presetAppId);
     setSubmitting(false);
     setError(undefined);
-  }, [open, tab]);
+  }, [open, tab, presetAppId]);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -853,7 +941,7 @@ function CreatePaymentModal({
         denom: denom.trim() || "umbd",
         memo: memo.trim(),
         orderId: orderId.trim(),
-        appId: undefined,
+        appId: appId || undefined,
       };
       let response;
       let message: string;
@@ -875,6 +963,7 @@ function CreatePaymentModal({
           denom: common.denom,
           memo: common.memo,
           orderId: common.orderId,
+          appId: common.appId,
           ttlSeconds,
         });
         response = created.response;
@@ -893,6 +982,7 @@ function CreatePaymentModal({
           maxCharges: Number(maxCharges) || 0,
           memo: common.memo,
           orderId: common.orderId,
+          appId: common.appId,
         });
         response = created.response;
         message = `Подписка ${shortId(created.mandateId)} создана`;
@@ -958,6 +1048,23 @@ function CreatePaymentModal({
               placeholder="mbd1…"
               spellCheck={false}
             />
+          </Field>
+        ) : null}
+
+        {apps.length > 0 ? (
+          <Field label="Приложение" hint="Необязательно: привяжет платёж к app_id">
+            <select
+              className="select"
+              value={appId}
+              onChange={(event) => setAppId(event.target.value)}
+            >
+              <option value="">Без приложения</option>
+              {apps.map((app) => (
+                <option key={app.appId} value={app.appId}>
+                  {app.name}
+                </option>
+              ))}
+            </select>
           </Field>
         ) : null}
 

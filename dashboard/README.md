@@ -32,9 +32,19 @@ The key is the public `sdk-dev` key created by the devnet script.
 - Global tabs: all tokens and collections created by the connected key, with
   supply and a "gas" badge when a token is accepted for fees.
 - Collection detail: NFT list with owners, mint, transfer and burn.
-- Payments tab: intents, escrow holds and subscription mandates; create, pay
-  by code, settle, refund, release, charge and revoke.
+- Payments tab: the merchant back office and integration sandbox for intents,
+  escrow holds and subscription mandates. Create, settle, refund, release,
+  charge and revoke; switch to "Тест покупателя" to run a checkout with the
+  same key. Payments can be scoped to an app, and the app screen links to that
+  filtered view.
 - `make dashboard` binds to <http://127.0.0.1:5173>.
+
+## Roles
+
+This is a developer tool, not the consumer wallet. The merchant side (create
+invoices, settle, refund, charge subscriptions) belongs here; paying an invoice
+and managing personal subscriptions move to the PWA wallet in phase 5. The
+"Тест покупателя" mode exists only to exercise the whole flow locally.
 
 ## Next
 
