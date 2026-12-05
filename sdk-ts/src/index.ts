@@ -623,7 +623,7 @@ export function addressToBytes(address: string): Uint8Array {
 // Public types used by the dashboard and other clients.
 export type { App as AppInfo, Params as AppParams } from "./gen/mabed/apps/v1/apps.ts";
 export type { DenomInfo as TokenInfo } from "./gen/mabed/tokenfactory/v1/tokenfactory.ts";
-export type { ClassInfo as NftCollectionInfo } from "./gen/mabed/nftfactory/v1/nftfactory.ts";
+export type { ClassInfo as NftCollectionInfo, NFTRecord as NftRecordInfo } from "./gen/mabed/nftfactory/v1/nftfactory.ts";
 
 // ---------------------------------------------------------------------------
 // Fee allowlist proposals

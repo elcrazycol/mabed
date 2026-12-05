@@ -144,7 +144,7 @@ export function Collections() {
                 : undefined;
               return (
                 <Link
-                  to={collection.appId ? `/apps/${collection.appId}` : "/"}
+                  to={`/collections/${collection.classId}`}
                   className="asset-row"
                   key={collection.classId}
                 >

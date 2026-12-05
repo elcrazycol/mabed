@@ -48,6 +48,7 @@ app-demo: ## Create an app, link assets, freeze and unfreeze
 	./scripts/app-demo.sh
 
 dashboard: ## Run the developer dashboard (make dev in another terminal)
+	@lsof -ti tcp:5173 -sTCP:LISTEN | xargs kill 2>/dev/null || true
 	pnpm install --silent
 	pnpm --filter @mabed/dashboard dev
 
