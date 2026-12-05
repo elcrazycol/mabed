@@ -33,8 +33,22 @@ export function Layout() {
             >
               Приложения
             </NavLink>
-            <span className="tab tab--disabled">Токены</span>
-            <span className="tab tab--disabled">Коллекции</span>
+            <NavLink
+              to="/tokens"
+              className={({ isActive }) =>
+                `tab ${isActive ? "tab--active" : ""}`
+              }
+            >
+              Токены
+            </NavLink>
+            <NavLink
+              to="/collections"
+              className={({ isActive }) =>
+                `tab ${isActive ? "tab--active" : ""}`
+              }
+            >
+              Коллекции
+            </NavLink>
             <NavLink
               to="/operator"
               className={({ isActive }) =>

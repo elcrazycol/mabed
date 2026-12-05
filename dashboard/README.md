@@ -29,11 +29,13 @@ The key is the public `sdk-dev` key created by the devnet script.
 - Fee allowlist: token admin proposes a price, operator approves it, then the
   token can pay gas.
 - Operator console: fee proposals, history, app freeze/unfreeze.
+- Global tabs: all tokens and collections created by the connected key, with
+  supply and a "gas" badge when a token is accepted for fees.
 - `make dashboard` binds to <http://127.0.0.1:5173>.
 
 ## Next
 
-- Token and collection list tabs in the top bar.
+- Collection detail screen and mint from it.
 - Raw transaction playground.
 - Token detail: change admin, update metadata.
 - Freeze/unfreeze an app (operator key).

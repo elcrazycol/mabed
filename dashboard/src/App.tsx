@@ -3,9 +3,11 @@ import { Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import { useWallet } from "./lib/wallet";
 import { AppDetail } from "./screens/AppDetail";
+import { Collections } from "./screens/Collections";
 import { Apps } from "./screens/Apps";
 import { Connect } from "./screens/Connect";
 import { Operator } from "./screens/Operator";
+import { Tokens } from "./screens/Tokens";
 import { TokenDetail } from "./screens/TokenDetail";
 
 export default function App() {
@@ -23,7 +25,9 @@ export default function App() {
       <Route element={<Layout />}>
         <Route index element={<Apps />} />
         <Route path="apps/*" element={<AppDetail />} />
+        <Route path="tokens" element={<Tokens />} />
         <Route path="tokens/*" element={<TokenDetail />} />
+        <Route path="collections" element={<Collections />} />
         <Route path="operator" element={<Operator />} />
         <Route path="*" element={<Apps />} />
       </Route>
