@@ -1,0 +1,89 @@
+syntax = "proto3";
+package mabed.names.v1;
+
+import "gogoproto/gogo.proto";
+import "cosmos/msg/v1/msg.proto";
+
+option go_package = "github.com/mabed/mabed/x/names/types";
+
+// Name is a globally unique handle owned by an account. The stored form has no
+// leading "@"; clients render it as @name.
+message Name {
+  string name = 1;
+  bytes owner = 2 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  int64 claimed_at = 3;
+}
+
+message Params {
+  uint32 min_length = 1;
+  uint32 max_length = 2;
+  // registration_fee_umbd is charged on claim and sent to the fee collector.
+  // Zero is allowed on devnets; production should set a non-zero price.
+  string registration_fee_umbd = 3;
+  // max_names_per_account is one in v0.1: an account has a single public name.
+  uint32 max_names_per_account = 4;
+  // reserved names cannot be claimed by users.
+  repeated string reserved = 5;
+}
+
+message GenesisState {
+  repeated Name names = 1 [(gogoproto.nullable) = false];
+  Params params = 2 [(gogoproto.nullable) = false];
+}
+
+message MsgClaimName {
+  option (cosmos.msg.v1.signer) = "owner";
+
+  bytes owner = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  // name may be supplied with or without a leading "@"; it is normalised to
+  // lowercase before validation.
+  string name = 2;
+}
+
+message MsgClaimNameResponse {
+  Name name = 1 [(gogoproto.nullable) = false];
+}
+
+message MsgReleaseName {
+  option (cosmos.msg.v1.signer) = "owner";
+
+  bytes owner = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  string name = 2;
+}
+
+message MsgReleaseNameResponse {}
+
+service Msg {
+  option (cosmos.msg.v1.service) = true;
+
+  rpc ClaimName(MsgClaimName) returns (MsgClaimNameResponse);
+  rpc ReleaseName(MsgReleaseName) returns (MsgReleaseNameResponse);
+}
+
+service Query {
+  rpc Name(QueryNameRequest) returns (QueryNameResponse);
+  rpc NameByOwner(QueryNameByOwnerRequest) returns (QueryNameByOwnerResponse);
+  rpc Params(QueryParamsRequest) returns (QueryParamsResponse);
+}
+
+message QueryNameRequest {
+  string name = 1;
+}
+
+message QueryNameResponse {
+  Name name = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryNameByOwnerRequest {
+  bytes owner = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+}
+
+message QueryNameByOwnerResponse {
+  Name name = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryParamsRequest {}
+
+message QueryParamsResponse {
+  Params params = 1 [(gogoproto.nullable) = false];
+}

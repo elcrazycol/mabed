@@ -70,6 +70,38 @@ await mintNft(ctx, { classId, nftId: "ticket-1", recipient: ctx.address });
 await transferNft(ctx, { classId, nftId: "ticket-1", recipient: "mbd1..." });
 ```
 
+## Names
+
+```ts
+import { claimName, releaseName, resolveName, nameOf } from "@mabed/sdk";
+
+const queries = await connectMabedQueries(rpc);
+
+await claimName(ctx, "@anna");
+const record = await resolveName(queries, "anna");
+const mine = await nameOf(queries, ctx.address);
+console.log(record?.name, record?.owner, mine?.name);
+```
+
+Names are on-chain (`x/names`), one per account, lowercase Latin, 3–20
+characters. `@` is optional on input and is never stored.
+
+## Indexer and webhooks
+
+```ts
+import { connectIndexer } from "@mabed/sdk";
+
+const indexer = connectIndexer("http://127.0.0.1:8088");
+await indexer.payments({ address: "mbd1..." });
+const stop = indexer.subscribe(
+  { types: ["payment.*"], address: "mbd1..." },
+  (event) => console.log(event.type, event.data),
+);
+```
+
+See `docs/indexer.md` for the REST surface, WebSocket filters and the HMAC
+webhook signature.
+
 ## App namespaces
 
 ```ts
@@ -98,18 +130,19 @@ await createToken(ctx, {
 - `createToken`, `mintToken`, `burnToken`, `freezeToken`, `denomFor`.
 - `createNftCollection`, `mintNft`, `transferNft`, `burnNft`, `classIdFor`.
 - `createApp`, `updateApp`, `setAppStatus`, `appIdFor`.
+- `claimName`, `releaseName`, `resolveName`, `nameOf` — on-chain `@names`.
+- `connectIndexer` — history, balances, payment objects, webhooks, `subscribe`.
 - `waitForTx` — wait until a transaction is indexed.
-- `addressFromMnemonic`, `pubkeyFromMnemonic` — account helpers.
+- `addressFromMnemonic`, `pubkeyFromMnemonic`, `addressFromBytes`, `moduleAddress`.
 
 ## Not yet
 
-- **Queries** (`account`, `params`, `pending-recovery`). Use the `mabed` CLI or
-  gRPC for now; typed query clients land with the indexer phase.
 - **Signing as a rotated account.** CosmJS signs with the wallet's own address,
   so the SDK covers the normal case (sender == wallet). Signing with a new key
   on behalf of an old account is supported by the chain and the CLI
   (`--from newkey --account mbd1...`), but not yet by this SDK.
-- **Webhooks.** Phase 4.
+- **P-256 passkey signatures.** v0.1 uses secp256k1; the passkey is a local
+  unlock in the wallet. The on-chain verifier is Phase 6.
 
 ## Devnet
 

@@ -14,7 +14,7 @@ import {
   sha256,
   stringToPath,
 } from "@cosmjs/crypto";
-import { fromBech32, toHex } from "@cosmjs/encoding";
+import { fromBech32, toBech32, toHex } from "@cosmjs/encoding";
 import {
   DirectSecp256k1HdWallet,
   Registry,
@@ -32,7 +32,10 @@ import {
   type StdFee,
 } from "@cosmjs/stargate";
 
-import { MsgCreateAccount } from "./gen/mabed/accounts/v1/accounts.ts";
+import {
+  MsgCreateAccount,
+  QueryClientImpl as AccountsQueryClient,
+} from "./gen/mabed/accounts/v1/accounts.ts";
 import {
   EscrowStatus,
   IntentStatus,
@@ -75,6 +78,12 @@ import {
   MsgReviewFeeToken,
   QueryClientImpl as FeesQueryClient,
 } from "./gen/mabed/fees/v1/fees.ts";
+import {
+  MsgClaimName,
+  MsgReleaseName,
+  QueryClientImpl as NamesQueryClient,
+  type Name as NameInfo,
+} from "./gen/mabed/names/v1/names.ts";
 import { QueryClientImpl as TokenFactoryQueryClient } from "./gen/mabed/tokenfactory/v1/tokenfactory.ts";
 import { QueryClientImpl as NftFactoryQueryClient } from "./gen/mabed/nftfactory/v1/nftfactory.ts";
 import { connectComet } from "@cosmjs/tendermint-rpc";
@@ -109,6 +118,8 @@ export const TYPE_URL = {
   setAppStatus: "/mabed.apps.v1.MsgSetAppStatus",
   proposeFeeToken: "/mabed.fees.v1.MsgProposeFeeToken",
   reviewFeeToken: "/mabed.fees.v1.MsgReviewFeeToken",
+  claimName: "/mabed.names.v1.MsgClaimName",
+  releaseName: "/mabed.names.v1.MsgReleaseName",
 } as const;
 
 /** Registers Mabed messages on a CosmJS registry. */
@@ -143,6 +154,8 @@ export function mabedRegistry(): Registry {
   registry.register(TYPE_URL.setAppStatus, MsgSetAppStatus as unknown as GeneratedType);
   registry.register(TYPE_URL.proposeFeeToken, MsgProposeFeeToken as unknown as GeneratedType);
   registry.register(TYPE_URL.reviewFeeToken, MsgReviewFeeToken as unknown as GeneratedType);
+  registry.register(TYPE_URL.claimName, MsgClaimName as unknown as GeneratedType);
+  registry.register(TYPE_URL.releaseName, MsgReleaseName as unknown as GeneratedType);
   return registry;
 }
 
@@ -200,6 +213,42 @@ export async function addressFromMnemonic(
 /** Default fee: a fixed, predictable 0.001 MBD worth of umbd. */
 export function defaultFee(): StdFee {
   return { amount: [coin(1000, DENOM)], gas: "300000" };
+}
+
+/** Claims a globally unique @name for the signing account. */
+export async function claimName(
+  ctx: MabedContext,
+  name: string,
+  fee: StdFee = defaultFee(),
+): Promise<DeliverTxResponse> {
+  return ctx.client.signAndBroadcast(
+    ctx.address,
+    [
+      {
+        typeUrl: TYPE_URL.claimName,
+        value: { owner: fromBech32(ctx.address).data, name },
+      },
+    ],
+    fee,
+  );
+}
+
+/** Releases the signing account's current @name. */
+export async function releaseName(
+  ctx: MabedContext,
+  name: string,
+  fee: StdFee = defaultFee(),
+): Promise<DeliverTxResponse> {
+  return ctx.client.signAndBroadcast(
+    ctx.address,
+    [
+      {
+        typeUrl: TYPE_URL.releaseName,
+        value: { owner: fromBech32(ctx.address).data, name },
+      },
+    ],
+    fee,
+  );
 }
 
 /**
@@ -902,10 +951,12 @@ export async function revokeMandate(
 
 /** Typed read-only clients for the Mabed modules. */
 export interface MabedQueries {
+  accounts: AccountsQueryClient;
   apps: AppsQueryClient;
   tokenfactory: TokenFactoryQueryClient;
   nftfactory: NftFactoryQueryClient;
   fees: FeesQueryClient;
+  names: NamesQueryClient;
   payments: PaymentsQueryClient;
   /** Bank balances and total supply. */
   bank: BankExtension["bank"];
@@ -924,14 +975,44 @@ export async function connectMabedQueries(rpc = DEFAULT_RPC): Promise<MabedQueri
   );
   const rpcClient = createProtobufRpcClient(queryClient);
   return {
+    accounts: new AccountsQueryClient(rpcClient),
     apps: new AppsQueryClient(rpcClient),
     tokenfactory: new TokenFactoryQueryClient(rpcClient),
     nftfactory: new NftFactoryQueryClient(rpcClient),
     fees: new FeesQueryClient(rpcClient),
+    names: new NamesQueryClient(rpcClient),
     payments: new PaymentsQueryClient(rpcClient),
     bank: queryClient.bank,
     disconnect: () => cometClient.disconnect(),
   };
+}
+
+/** Resolves @name to its on-chain record, or undefined when it is free. */
+export async function resolveName(
+  queries: MabedQueries,
+  name: string,
+): Promise<NameInfo | undefined> {
+  try {
+    const response = await queries.names.Name({ name });
+    return response.name;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Returns the account's on-chain @name, or undefined when it has none. */
+export async function nameOf(
+  queries: MabedQueries,
+  address: string,
+): Promise<NameInfo | undefined> {
+  try {
+    const response = await queries.names.NameByOwner({
+      owner: fromBech32(address).data,
+    });
+    return response.name;
+  } catch {
+    return undefined;
+  }
 }
 
 /** Converts a bech32 address to the bytes the protobuf messages expect. */
@@ -939,8 +1020,23 @@ export function addressToBytes(address: string): Uint8Array {
   return fromBech32(address).data;
 }
 
+/** Converts raw account bytes back to a bech32 address. */
+export function addressFromBytes(bytes: Uint8Array, prefix = "mbd"): string {
+  return toBech32(prefix, bytes);
+}
+
+/**
+ * Module account address, matching cosmos-sdk's authtypes.NewModuleAddress:
+ * the first 20 bytes of SHA256(moduleName), not the pubkey hash.
+ */
+export function moduleAddress(moduleName: string, prefix = "mbd"): string {
+  const digest = sha256(new TextEncoder().encode(moduleName)).slice(0, 20);
+  return toBech32(prefix, digest);
+}
+
 // Public types used by the dashboard and other clients.
 export type { App as AppInfo, Params as AppParams } from "./gen/mabed/apps/v1/apps.ts";
+export type { Name as NameInfo } from "./gen/mabed/names/v1/names.ts";
 export type { DenomInfo as TokenInfo } from "./gen/mabed/tokenfactory/v1/tokenfactory.ts";
 export type { ClassInfo as NftCollectionInfo, NFTRecord as NftRecordInfo } from "./gen/mabed/nftfactory/v1/nftfactory.ts";
 

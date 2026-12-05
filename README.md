@@ -9,11 +9,11 @@ permissioned chain with a first-class account and asset model, built so that a d
 with a side project can accept payments in an afternoon and a first-time user never has to
 learn what "gas" means.
 
-- **Status:** pre-alpha. Phases 0–4 complete: protocol accounts, key rotation and
-  recovery, transfers with order-id idempotency, fee allowlist and cap,
-  sponsored gas, token factory, NFT factory, app namespaces, payment intents,
-  escrow holds and subscription mandates, plus an indexer with REST,
-  WebSocket and signed webhooks. Next: the PWA wallet and SDK surface.
+- **Status:** pre-alpha. Phases 0–4 complete; Phase 5 is in progress: a PWA
+  wallet in a separate repository, on-chain `@names`, local-key onboarding with
+  biometric unlock, contacts, QR links, payment requests and a human-readable
+  history. Protocol accounts, key rotation, fees, tokens, NFTs, app namespaces,
+  payment intents/escrow/mandates, the indexer and signed webhooks are done.
 - **Stack:** Cosmos SDK + CometBFT, no general VM in v1.
 - **License:** Apache-2.0 (`LICENSE` file to be added before the first public release).
 
@@ -26,7 +26,7 @@ docker/          Dev images for the node and the indexer
 proto/           Protobuf definitions for mabed modules
 spikes/passkey/  De-risking spike: on-chain WebAuthn/P-256 verification
 sdk-ts/          TypeScript SDK, generated from proto
-wallet/          PWA wallet (no seed phrase)
+../mabed-wallet/ PWA wallet (separate repository; not part of the chain)
 dashboard/       Developer dashboard (tokens, NFTs, apps, webhooks)
 devnet/          Local multi-node devnet assets
 docs/            Plan, ADRs, protocol parameters
@@ -50,6 +50,9 @@ make indexer         # Postgres + indexer on :8088 (needs Docker)
 make webhook-demo    # signed webhook and live WebSocket event
 make faucet          # devnet faucet on :8090
 make recovery-demo   # create account, guardians, recovery, key rotation
+
+# Wallet (separate repository, sibling checkout)
+cd ../mabed-wallet && pnpm install && pnpm dev   # http://localhost:5174
 ```
 
 The whole dev stack in Docker (node + faucet + indexer + Postgres):
@@ -58,6 +61,9 @@ The whole dev stack in Docker (node + faucet + indexer + Postgres):
 make dev-docker
 make dev-down
 ```
+
+The wallet lives in a **separate repository** (`../mabed-wallet`) and depends on
+`@mabed/sdk`. It is not part of the chain repository.
 
 The developer dashboard:
 
@@ -85,9 +91,19 @@ make test            # Go tests, including the passkey spike
 - [`docs/adr/`](docs/adr/) — architecture decision records.
 - [`docs/protocol/params.md`](docs/protocol/params.md) — network and protocol parameters.
 
+## Wallet
+
+The PWA wallet lives in `mabed-wallet/` as a sibling repository. It talks to the
+node RPC and the indexer, keeps the signing key in an encrypted local vault and
+uses a platform passkey only as a biometric unlock. Real P-256 passkey
+signatures are a Phase 6 protocol change; v0.1 deliberately keeps the chain
+unchanged.
+
 ## Principles
 
 1. **Thin vertical slice through every layer** beats a wide layer that never ships.
 2. **Native operations instead of a VM.** New scenarios are parameters, not contracts.
 3. **Honest centralization.** 3–5 known validators, stated openly in the docs.
-4. **One repo, one `make dev`.** Everything runs locally in a minute.
+4. **One repository per product.** The chain and protocol live here; the
+   consumer wallet lives in `../mabed-wallet`. `make dev` still brings the whole
+   local network up in a minute.

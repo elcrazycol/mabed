@@ -106,6 +106,9 @@ import (
 	appskeeper "github.com/mabed/mabed/x/apps/keeper"
 	appsmodule "github.com/mabed/mabed/x/apps/module"
 	appstypes "github.com/mabed/mabed/x/apps/types"
+	nameskeeper "github.com/mabed/mabed/x/names/keeper"
+	namesmodule "github.com/mabed/mabed/x/names/module"
+	namestypes "github.com/mabed/mabed/x/names/types"
 	nftfactorykeeper "github.com/mabed/mabed/x/nftfactory/keeper"
 	nftfactorymodule "github.com/mabed/mabed/x/nftfactory/module"
 	nftfactorytypes "github.com/mabed/mabed/x/nftfactory/types"
@@ -168,6 +171,7 @@ type SimApp struct {
 
 	// mabed keepers
 	AppsKeeper         appskeeper.Keeper
+	NamesKeeper        nameskeeper.Keeper
 	AccountsKeeper     accountskeeper.Keeper
 	PaymentsKeeper     paymentskeeper.Keeper
 	FeesKeeper         feeskeeper.Keeper
@@ -281,6 +285,7 @@ func NewSimApp(
 		tokenfactorytypes.StoreKey,
 		nftfactorytypes.StoreKey,
 		appstypes.StoreKey,
+		namestypes.StoreKey,
 	)
 
 	stores := make([]storetypes.StoreKey, 0, len(keys))
@@ -352,6 +357,11 @@ func NewSimApp(
 		appCodec,
 		runtime.NewKVStoreService(keys[appstypes.StoreKey]),
 		authority,
+	)
+	app.NamesKeeper = nameskeeper.NewKeeper(
+		appCodec,
+		runtime.NewKVStoreService(keys[namestypes.StoreKey]),
+		app.BankKeeper,
 	)
 	app.TokenFactoryKeeper = tokenfactorykeeper.NewKeeper(
 		appCodec,
@@ -546,6 +556,7 @@ func NewSimApp(
 		paymentsmodule.NewAppModule(appCodec, app.PaymentsKeeper),
 		feesmodule.NewAppModule(appCodec, app.FeesKeeper),
 		appsmodule.NewAppModule(appCodec, app.AppsKeeper),
+		namesmodule.NewAppModule(appCodec, app.NamesKeeper),
 		tokenfactorymodule.NewAppModule(appCodec, app.TokenFactoryKeeper),
 		nftfactorymodule.NewAppModule(appCodec, app.NFTFactoryKeeper),
 	)
@@ -602,6 +613,7 @@ func NewSimApp(
 		accountstypes.ModuleName,
 		paymentstypes.ModuleName,
 		appstypes.ModuleName,
+		namestypes.ModuleName,
 		feestypes.ModuleName,
 		tokenfactorytypes.ModuleName,
 		nftfactorytypes.ModuleName,
@@ -627,6 +639,7 @@ func NewSimApp(
 		accountstypes.ModuleName,
 		paymentstypes.ModuleName,
 		appstypes.ModuleName,
+		namestypes.ModuleName,
 		feestypes.ModuleName,
 		tokenfactorytypes.ModuleName,
 		nftfactorytypes.ModuleName,
