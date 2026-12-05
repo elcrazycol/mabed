@@ -375,30 +375,34 @@ export function Payments() {
         </div>
       </div>
 
-      <div className="seg">
-        {(Object.keys(TAB_LABEL) as PaymentTab[]).map((key) => (
+      <div className="seg-row">
+        <div className="seg">
+          {(Object.keys(TAB_LABEL) as PaymentTab[]).map((key) => (
+            <button
+              key={key}
+              type="button"
+              className={`seg__item ${tab === key ? "seg__item--active" : ""}`}
+              onClick={() => setTab(key)}
+            >
+              {TAB_LABEL[key]}
+              <span className="seg__count">{counts[key]}</span>
+            </button>
+          ))}
+        </div>
+        {hintDismissed.includes(tab) ? (
           <button
-            key={key}
             type="button"
-            className={`seg__item ${tab === key ? "seg__item--active" : ""}`}
-            onClick={() => setTab(key)}
+            className="hint-reopen"
+            aria-label="Как это работает"
+            title="Как это работает"
+            onClick={() => saveHints(hintDismissed.filter((value) => value !== tab))}
           >
-            {TAB_LABEL[key]}
-            <span className="seg__count">{counts[key]}</span>
+            ?
           </button>
-        ))}
+        ) : null}
       </div>
 
-      {hintDismissed.includes(tab) ? (
-        <button
-          type="button"
-          className="hint-reopen"
-          onClick={() => saveHints(hintDismissed.filter((value) => value !== tab))}
-        >
-          <IconSparkle size={14} />
-          Как это работает
-        </button>
-      ) : (
+      {hintDismissed.includes(tab) ? null : (
         <HintCard
           tab={tab}
           onDismiss={() => saveHints([...hintDismissed, tab])}

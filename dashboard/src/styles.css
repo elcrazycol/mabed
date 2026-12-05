@@ -1518,6 +1518,13 @@ a.asset-row:hover {
 }
 
 /* Payments: segmented tabs and dense payment rows. */
+.seg-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 18px;
+}
+
 .seg {
   display: inline-flex;
   gap: 4px;
@@ -1525,7 +1532,6 @@ a.asset-row:hover {
   border-radius: 999px;
   background: var(--surface-2);
   border: 1px solid var(--border);
-  margin: 4px 0 18px;
 }
 
 .seg__item {
@@ -1863,23 +1869,25 @@ a.asset-row:hover {
 }
 
 .hint-reopen {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0 0 18px;
-  padding: 6px 12px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  padding: 0;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: 50%;
   background: var(--surface);
   color: var(--text-2);
   font: inherit;
-  font-size: 12px;
-  font-weight: 650;
+  font-size: 15px;
+  font-weight: 750;
   cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
 }
 
 .hint-reopen:hover {
-  border-color: rgba(79, 70, 229, 0.35);
+  border-color: rgba(79, 70, 229, 0.4);
   color: var(--text);
 }
 
