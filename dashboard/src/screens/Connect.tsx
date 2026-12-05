@@ -33,7 +33,7 @@ export function Connect() {
     <div className="connect">
       <div className="connect__card">
         <div className="connect__brand">
-          <div className="brand__mark">m</div>
+          <img className="brand__mark brand__mark--img" src="/mbd-logo.png" alt="" />
           <div className="brand__text">
             <span className="brand__name">mabed</span>
             <span className="brand__tag">developer dashboard</span>

@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/mbd-logo.png" width="88" alt="Mabed"></p>
+
 # Mabed
 
 **A chain for money inside apps.** Native human accounts (no seed phrases), fees in any

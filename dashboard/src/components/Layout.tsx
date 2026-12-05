@@ -16,6 +16,7 @@ export function Layout() {
       <header className="topbar">
         <div className="topbar__inner">
           <div className="brand">
+            <img className="brand__logo" src="/mbd-logo.png" alt="" />
             <div className="brand__text">
               <span className="brand__name">mabed</span>
               <span className="brand__tag">developer</span>

@@ -52,12 +52,12 @@ function Splash() {
           gap: 16,
         }}
       >
-        <div
-          className="brand__mark"
-          style={{ width: 52, height: 52, borderRadius: 16, fontSize: 24 }}
-        >
-          m
-        </div>
+        <img
+          className="brand__mark brand__mark--img"
+          src="/mbd-logo.png"
+          alt=""
+          style={{ width: 52, height: 52, borderRadius: 16 }}
+        />
         <div className="spinner" style={{ width: 22, height: 22 }} />
         <div className="hint">Подключение к девнету…</div>
       </div>
