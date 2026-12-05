@@ -12,7 +12,8 @@
     "token-demo": "tsx --env-file-if-exists=.env examples/token.ts",
     "nft-demo": "tsx --env-file-if-exists=.env examples/nft.ts",
     "app-demo": "tsx --env-file-if-exists=.env examples/app.ts",
-    "payment-flow": "tsx --env-file-if-exists=.env examples/payments.ts"
+    "payment-flow": "tsx --env-file-if-exists=.env examples/payments.ts",
+    "webhook-demo": "tsx --env-file-if-exists=.env examples/webhooks.ts"
   },
   "dependencies": {
     "@cosmjs/crypto": "^0.39.0",

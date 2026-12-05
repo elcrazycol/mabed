@@ -9,10 +9,11 @@ permissioned chain with a first-class account and asset model, built so that a d
 with a side project can accept payments in an afternoon and a first-time user never has to
 learn what "gas" means.
 
-- **Status:** pre-alpha. Phases 0–3 complete: protocol accounts, key rotation and
+- **Status:** pre-alpha. Phases 0–4 complete: protocol accounts, key rotation and
   recovery, transfers with order-id idempotency, fee allowlist and cap,
-  sponsored gas, token factory, NFT factory, app namespaces, and payment
-  intents, escrow holds and subscription mandates. Next: indexer and webhooks.
+  sponsored gas, token factory, NFT factory, app namespaces, payment intents,
+  escrow holds and subscription mandates, plus an indexer with REST,
+  WebSocket and signed webhooks. Next: the PWA wallet and SDK surface.
 - **Stack:** Cosmos SDK + CometBFT, no general VM in v1.
 - **License:** Apache-2.0 (`LICENSE` file to be added before the first public release).
 
@@ -20,6 +21,8 @@ learn what "gas" means.
 
 ```
 chain/           Cosmos SDK application (binary: mabed)
+indexer/         Indexer sidecar: Postgres, REST, WebSocket, webhooks
+docker/          Dev images for the node and the indexer
 proto/           Protobuf definitions for mabed modules
 spikes/passkey/  De-risking spike: on-chain WebAuthn/P-256 verification
 sdk-ts/          TypeScript SDK, generated from proto
@@ -43,7 +46,17 @@ make demo-transfer   # send a transfer to alice through the TypeScript SDK
 make checkout-demo   # signup, pay with an order id, retry is rejected
 make payment-flow    # intents, escrow and mandates end to end
 make payments-demo   # memo, order-id idempotency, fee cap (CLI)
+make indexer         # Postgres + indexer on :8088 (needs Docker)
+make webhook-demo    # signed webhook and live WebSocket event
+make faucet          # devnet faucet on :8090
 make recovery-demo   # create account, guardians, recovery, key rotation
+```
+
+The whole dev stack in Docker (node + faucet + indexer + Postgres):
+
+```bash
+make dev-docker
+make dev-down
 ```
 
 The developer dashboard:

@@ -37,6 +37,8 @@ The key is the public `sdk-dev` key created by the devnet script.
   charge and revoke; switch to "Тест покупателя" to run a checkout with the
   same key. Payments can be scoped to an app, and the app screen links to that
   filtered view.
+- Indexer tab: indexer status, webhook endpoints, delivery log with retries,
+  test deliveries and the latest payment events.
 - `make dashboard` binds to <http://127.0.0.1:5173>.
 
 ## Roles
@@ -48,6 +50,9 @@ and managing personal subscriptions move to the PWA wallet in phase 5. The
 
 ## Next
 
+- Indexer-backed payment history (the indexer API is live; the dashboard still
+  reads the node directly).
+- Webhook endpoint management for apps.
 - Raw transaction playground.
 - App metadata editing and API keys.
 - Token detail: change admin, update metadata.

@@ -1003,3 +1003,5 @@ export type {
   MandateCharge as MandateChargeInfo,
 } from "./gen/mabed/payments/v1/payments.ts";
 export { IntentStatus, EscrowStatus, MandateStatus };
+
+export * from "./indexer.ts";

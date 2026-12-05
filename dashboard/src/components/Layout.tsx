@@ -57,6 +57,14 @@ export function Layout() {
               Платежи
             </NavLink>
             <NavLink
+              to="/indexer"
+              className={({ isActive }) =>
+                `tab ${isActive ? "tab--active" : ""}`
+              }
+            >
+              Индексер
+            </NavLink>
+            <NavLink
               to="/operator"
               className={({ isActive }) =>
                 `tab ${isActive ? "tab--active" : ""}`

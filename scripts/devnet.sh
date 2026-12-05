@@ -39,6 +39,14 @@ patch_config() {
   # The dashboard runs in a browser and talks to RPC directly.
   perl -0pi -e 's/^cors_allowed_origins = .*/cors_allowed_origins = ["*"]/m' "$MABED_HOME/config/config.toml"
   perl -0pi -e 's/(\[api\]\n)(?:[^\[]*?)enable = false/${1}enable = true/s' "$MABED_HOME/config/app.toml"
+
+  # In Docker the node must listen on all interfaces, not loopback.
+  if [ "${MABED_BIND_ALL:-0}" = "1" ]; then
+    perl -0pi -e 's/^laddr = "tcp:\/\/127\.0\.0\.1:26657"/laddr = "tcp:\/\/0.0.0.0:26657"/m' "$MABED_HOME/config/config.toml"
+    perl -0pi -e 's/^address = "tcp:\/\/localhost:1317"/address = "tcp:\/\/0.0.0.0:1317"/m' "$MABED_HOME/config/app.toml"
+    perl -0pi -e 's/^address = "localhost:9090"/address = "0.0.0.0:9090"/m' "$MABED_HOME/config/app.toml"
+    perl -0pi -e 's/^enabled-unsafe-cors = false/enabled-unsafe-cors = true/m' "$MABED_HOME/config/app.toml"
+  fi
 }
 
 ensure_key() {

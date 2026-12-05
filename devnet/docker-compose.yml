@@ -1,0 +1,79 @@
+name: mabed-dev
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: mabed
+      POSTGRES_PASSWORD: mabed
+      POSTGRES_DB: mabed
+    ports:
+      - "5433:5432"
+    volumes:
+      - mabed-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mabed -d mabed"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  node:
+    build:
+      context: ..
+      dockerfile: docker/chain.Dockerfile
+    environment:
+      MABED_BIND_ALL: "1"
+    ports:
+      - "26657:26657"
+      - "1317:1317"
+      - "9090:9090"
+    volumes:
+      - mabed-node:/app/.devnet
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:26657/status >/dev/null"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+  faucet:
+    build:
+      context: ..
+      dockerfile: docker/chain.Dockerfile
+    command:
+      - sh
+      - -c
+      - >-
+        mabed faucet serve
+        --from sdk-dev
+        --home /app/.devnet/node0
+        --keyring-backend test
+        --chain-id mabed-devnet-1
+        --node tcp://node:26657
+        --listen 0.0.0.0:8090
+    ports:
+      - "8090:8090"
+    volumes:
+      - mabed-node:/app/.devnet
+    depends_on:
+      node:
+        condition: service_healthy
+
+  indexer:
+    build:
+      context: ..
+      dockerfile: docker/indexer.Dockerfile
+    environment:
+      DATABASE_URL: postgres://mabed:mabed@postgres:5432/mabed?sslmode=disable
+      MABED_RPC: http://node:26657
+      MABED_INDEXER_ADDR: 0.0.0.0:8088
+    ports:
+      - "8088:8088"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      node:
+        condition: service_healthy
+
+volumes:
+  mabed-pg:
+  mabed-node:

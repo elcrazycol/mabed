@@ -1,0 +1,9 @@
+.git
+.devnet
+.tmp
+node_modules
+**/node_modules
+chain/build
+indexer/build
+dashboard/dist
+wallet

@@ -3,7 +3,7 @@ CHAIN_DIR := chain
 BIN := $(CHAIN_DIR)/build/mabed
 DENOM := umbd
 
-.PHONY: help build dev init start stop status reset test vet fmt tidy clean proto dashboard demo-transfer payments-demo payment-flow recovery-demo checkout-demo token-demo nft-demo app-demo
+.PHONY: help build dev init start stop status reset test vet fmt tidy clean proto dashboard demo-transfer payments-demo payment-flow recovery-demo checkout-demo token-demo nft-demo app-demo indexer indexer-db webhook-demo faucet dev-docker dev-down
 
 help: ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-10s\033[0m %s\n", $$1, $$2}'
@@ -47,6 +47,26 @@ nft-demo: ## Create a collection, mint, transfer and burn an NFT
 app-demo: ## Create an app, link assets, freeze and unfreeze
 	./scripts/app-demo.sh
 
+indexer: ## Run the indexer sidecar (make dev in another terminal)
+	./scripts/indexer.sh
+
+indexer-db: ## Start the Postgres container used by the indexer
+	@docker inspect mabed-indexer-pg >/dev/null 2>&1 || docker run -d --name mabed-indexer-pg -e POSTGRES_USER=mabed -e POSTGRES_PASSWORD=mabed -e POSTGRES_DB=mabed -p 5433:5432 postgres:16
+	@docker start mabed-indexer-pg >/dev/null 2>&1 || true
+	@echo "postgres: postgres://mabed:mabed@127.0.0.1:5433/mabed"
+
+webhook-demo: ## Register a webhook and receive a signed payment event
+	cd sdk-ts && pnpm install --silent && pnpm webhook-demo
+
+faucet: ## Serve the devnet faucet on http://127.0.0.1:8090
+	cd $(CHAIN_DIR) && ./build/mabed faucet serve --from sdk-dev --home ../.devnet/node0 --keyring-backend test --chain-id mabed-devnet-1 --node tcp://127.0.0.1:26657 --listen 127.0.0.1:8090
+
+dev-docker: ## Run node + faucet + indexer + postgres in one compose
+	docker compose -f devnet/docker-compose.yml up --build
+
+dev-down: ## Stop the compose dev environment
+	docker compose -f devnet/docker-compose.yml down
+
 dashboard: ## Run the developer dashboard (make dev in another terminal)
 	@lsof -ti tcp:5173 -sTCP:LISTEN | xargs kill 2>/dev/null || true
 	pnpm install --silent
@@ -55,8 +75,9 @@ dashboard: ## Run the developer dashboard (make dev in another terminal)
 reset: ## Wipe devnet state
 	./scripts/devnet.sh reset
 
-test: ## Run Go tests (chain + passkey spike)
+test: ## Run Go tests (chain + indexer + passkey spike)
 	cd $(CHAIN_DIR) && go test ./...
+	cd indexer && go test ./...
 	cd spikes/passkey && go test ./...
 
 proto: ## Regenerate Go code from proto definitions
@@ -72,4 +93,4 @@ tidy: ## Tidy the chain module
 	cd $(CHAIN_DIR) && go mod tidy
 
 clean: reset ## Remove build artifacts and devnet state
-	rm -rf $(CHAIN_DIR)/build
+	rm -rf $(CHAIN_DIR)/build indexer/build
