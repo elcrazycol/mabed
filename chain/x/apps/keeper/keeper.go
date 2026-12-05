@@ -2,6 +2,7 @@ package keeper
 
 import (
 	"fmt"
+	"sort"
 
 	"cosmossdk.io/core/store"
 	"github.com/cosmos/cosmos-sdk/codec"
@@ -91,6 +92,29 @@ func (k Keeper) AppsByOwner(ctx sdk.Context, owner sdk.AccAddress) ([]types.App,
 			out = append(out, app)
 		}
 	}
+	return out, nil
+}
+
+func (k Keeper) AllApps(ctx sdk.Context, status types.AppStatus) ([]types.App, error) {
+	store := k.storeService.OpenKVStore(ctx)
+	it, err := store.Iterator(types.AppPrefix, storetypes.PrefixEndBytes(types.AppPrefix))
+	if err != nil {
+		return nil, err
+	}
+	defer it.Close()
+
+	var out []types.App
+	for ; it.Valid(); it.Next() {
+		var app types.App
+		if err := k.cdc.Unmarshal(it.Value(), &app); err != nil {
+			return nil, err
+		}
+		if status != types.APP_STATUS_UNSPECIFIED && app.Status != status {
+			continue
+		}
+		out = append(out, app)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].AppId < out[j].AppId })
 	return out, nil
 }
 

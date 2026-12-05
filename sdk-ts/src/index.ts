@@ -52,6 +52,11 @@ import {
   MsgUpdateApp,
   QueryClientImpl as AppsQueryClient,
 } from "./gen/mabed/apps/v1/apps.ts";
+import {
+  MsgProposeFeeToken,
+  MsgReviewFeeToken,
+  QueryClientImpl as FeesQueryClient,
+} from "./gen/mabed/fees/v1/fees.ts";
 import { QueryClientImpl as TokenFactoryQueryClient } from "./gen/mabed/tokenfactory/v1/tokenfactory.ts";
 import { QueryClientImpl as NftFactoryQueryClient } from "./gen/mabed/nftfactory/v1/nftfactory.ts";
 import { connectComet } from "@cosmjs/tendermint-rpc";
@@ -73,6 +78,8 @@ export const TYPE_URL = {
   createApp: "/mabed.apps.v1.MsgCreateApp",
   updateApp: "/mabed.apps.v1.MsgUpdateApp",
   setAppStatus: "/mabed.apps.v1.MsgSetAppStatus",
+  proposeFeeToken: "/mabed.fees.v1.MsgProposeFeeToken",
+  reviewFeeToken: "/mabed.fees.v1.MsgReviewFeeToken",
 } as const;
 
 /** Registers Mabed messages on a CosmJS registry. */
@@ -94,6 +101,8 @@ export function mabedRegistry(): Registry {
   registry.register(TYPE_URL.createApp, MsgCreateApp as unknown as GeneratedType);
   registry.register(TYPE_URL.updateApp, MsgUpdateApp as unknown as GeneratedType);
   registry.register(TYPE_URL.setAppStatus, MsgSetAppStatus as unknown as GeneratedType);
+  registry.register(TYPE_URL.proposeFeeToken, MsgProposeFeeToken as unknown as GeneratedType);
+  registry.register(TYPE_URL.reviewFeeToken, MsgReviewFeeToken as unknown as GeneratedType);
   return registry;
 }
 
@@ -579,6 +588,7 @@ export interface MabedQueries {
   apps: AppsQueryClient;
   tokenfactory: TokenFactoryQueryClient;
   nftfactory: NftFactoryQueryClient;
+  fees: FeesQueryClient;
   /** Bank balances and total supply. */
   bank: BankExtension["bank"];
   disconnect(): void;
@@ -599,6 +609,7 @@ export async function connectMabedQueries(rpc = DEFAULT_RPC): Promise<MabedQueri
     apps: new AppsQueryClient(rpcClient),
     tokenfactory: new TokenFactoryQueryClient(rpcClient),
     nftfactory: new NftFactoryQueryClient(rpcClient),
+    fees: new FeesQueryClient(rpcClient),
     bank: queryClient.bank,
     disconnect: () => cometClient.disconnect(),
   };
@@ -613,3 +624,56 @@ export function addressToBytes(address: string): Uint8Array {
 export type { App as AppInfo, Params as AppParams } from "./gen/mabed/apps/v1/apps.ts";
 export type { DenomInfo as TokenInfo } from "./gen/mabed/tokenfactory/v1/tokenfactory.ts";
 export type { ClassInfo as NftCollectionInfo } from "./gen/mabed/nftfactory/v1/nftfactory.ts";
+
+// ---------------------------------------------------------------------------
+// Fee allowlist proposals
+// ---------------------------------------------------------------------------
+
+export interface ProposeFeeTokenOptions {
+  denom: string;
+  /** Price in umbd per whole token unit. */
+  priceUmbd: string;
+  fee?: StdFee;
+}
+
+/** Token admin asks the operator to accept the token for transaction fees. */
+export async function proposeFeeToken(
+  ctx: MabedContext,
+  options: ProposeFeeTokenOptions,
+): Promise<DeliverTxResponse> {
+  const msg = {
+    proposer: fromBech32(ctx.address).data,
+    denom: options.denom,
+    priceUmbd: options.priceUmbd,
+  };
+  return ctx.client.signAndBroadcast(
+    ctx.address,
+    [{ typeUrl: TYPE_URL.proposeFeeToken, value: msg }],
+    options.fee ?? defaultFee(),
+  );
+}
+
+export interface ReviewFeeTokenOptions {
+  denom: string;
+  approve: boolean;
+  fee?: StdFee;
+}
+
+/** Operator approves or rejects a fee-token proposal. */
+export async function reviewFeeToken(
+  ctx: MabedContext,
+  options: ReviewFeeTokenOptions,
+): Promise<DeliverTxResponse> {
+  const msg = {
+    authority: fromBech32(ctx.address).data,
+    denom: options.denom,
+    approve: options.approve,
+  };
+  return ctx.client.signAndBroadcast(
+    ctx.address,
+    [{ typeUrl: TYPE_URL.reviewFeeToken, value: msg }],
+    options.fee ?? defaultFee(),
+  );
+}
+
+export type { FeeProposal as FeeProposalInfo, Params as FeesParams } from "./gen/mabed/fees/v1/fees.ts";

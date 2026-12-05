@@ -12,7 +12,10 @@ import {
   burnToken,
   freezeToken,
   mintToken,
+  proposeFeeToken,
   type AppInfo,
+  type FeeProposalInfo,
+  type FeesParams,
   type TokenInfo,
 } from "@mabed/sdk";
 
@@ -53,6 +56,9 @@ export function TokenDetail() {
   const [mintOpen, setMintOpen] = useState(false);
   const [burnOpen, setBurnOpen] = useState(false);
   const [freezeOpen, setFreezeOpen] = useState(false);
+  const [feeOpen, setFeeOpen] = useState(false);
+  const [feeProposal, setFeeProposal] = useState<FeeProposalInfo>();
+  const [feesParams, setFeesParams] = useState<FeesParams>();
 
   const load = useCallback(async () => {
     if (!session || !denom) return;
@@ -64,10 +70,18 @@ export function TokenDetail() {
       if (!info) {
         throw new Error("Токен не найден.");
       }
-      const [freezeRes, supplyRes] = await Promise.all([
+      const [freezeRes, supplyRes, feesParamsRes] = await Promise.all([
         session.queries.tokenfactory.Freezes({ denom }),
         session.queries.bank.supplyOf(denom),
+        session.queries.fees.Params({}),
       ]);
+      let proposal: FeeProposalInfo | undefined;
+      try {
+        const proposalRes = await session.queries.fees.FeeProposal({ denom });
+        proposal = proposalRes.proposal ?? undefined;
+      } catch {
+        proposal = undefined;
+      }
       let appInfo: AppInfo | undefined;
       if (info.appId) {
         try {
@@ -81,6 +95,8 @@ export function TokenDetail() {
       setApp(appInfo);
       setFreezes(freezeRes.accounts ?? []);
       setSupply(supplyRes.amount);
+      setFeeProposal(proposal);
+      setFeesParams(feesParamsRes.params);
     } catch (cause) {
       setError(humanizeError(cause));
     } finally {
@@ -131,6 +147,8 @@ export function TokenDetail() {
 
   return (
     <div className="page">
+      <div className="dash">
+        <div className="dash__main">
       <Link to={backTo} className="back-link">
         <IconChevronLeft size={16} />
         {backLabel}
@@ -295,6 +313,34 @@ export function TokenDetail() {
           </div>
         )}
       </section>
+        </div>
+
+        <aside className="dash__side">
+          <FeeCard
+            token={token}
+            proposal={feeProposal}
+            feesParams={feesParams}
+            isAdmin={isAdmin}
+            onPropose={() => setFeeOpen(true)}
+          />
+
+          <div className="side-card">
+            <div className="side-card__title">Информация</div>
+            <div className="side-card__row">
+              <span>Админ</span>
+              <b className="mono">{shortenAddress(admin)}</b>
+            </div>
+            <div className="side-card__row">
+              <span>Точность</span>
+              <b>{token.decimals} decimals</b>
+            </div>
+            <div className="side-card__row">
+              <span>Деноминация</span>
+              <CopyButton value={token.denom} />
+            </div>
+          </div>
+        </aside>
+      </div>
 
       <MintModal
         open={mintOpen}
@@ -319,6 +365,17 @@ export function TokenDetail() {
             `Сожжено ${formatTokenAmount(amount, token.decimals)} ${token.symbol}`,
             "success",
           );
+          refresh();
+        }}
+      />
+      <FeeProposalModal
+        open={feeOpen}
+        onClose={() => setFeeOpen(false)}
+        token={token}
+        currentPrice={feeProposal?.priceUmbd}
+        onProposed={() => {
+          setFeeOpen(false);
+          toast.show("Заявка на оплату комиссий отправлена оператору", "success");
           refresh();
         }}
       />
@@ -702,6 +759,193 @@ function FreezeModal({
             <span>{error}</span>
           </div>
         ) : null}
+      </form>
+    </Modal>
+  );
+}
+
+function FeeCard({
+  token,
+  proposal,
+  feesParams,
+  isAdmin,
+  onPropose,
+}: {
+  token: TokenInfo;
+  proposal?: FeeProposalInfo;
+  feesParams?: FeesParams;
+  isAdmin: boolean;
+  onPropose: () => void;
+}) {
+  const status = proposal?.status ?? 0;
+  const pending = status === 1;
+  const approved = status === 2;
+  const rejected = status === 3;
+
+  return (
+    <div className="side-card">
+      <div className="side-card__title">
+        <IconCoin size={15} />
+        Оплата комиссий
+      </div>
+
+      {proposal ? (
+        <>
+          <div className="side-card__row">
+            <span>Статус</span>
+            {approved ? (
+              <span className="badge badge--active">Принимается</span>
+            ) : pending ? (
+              <span className="badge badge--frozen">На рассмотрении</span>
+            ) : rejected ? (
+              <span className="badge badge--danger">Отклонена</span>
+            ) : (
+              <span className="badge badge--muted">Черновик</span>
+            )}
+          </div>
+          <div className="side-card__row">
+            <span>Курс</span>
+            <b>
+              {proposal.priceUmbd} umbd / 1 {token.symbol}
+            </b>
+          </div>
+        </>
+      ) : null}
+
+      <p className="side-card__text">
+        {approved
+          ? `Комиссии можно платить в ${token.symbol}. Курс утверждён оператором.`
+          : pending
+            ? "Заявка ожидает подтверждения оператора."
+            : rejected
+              ? "Оператор отклонил прошлый курс. Можно предложить новый."
+              : `Токен не принимается для оплаты комиссий. Админ токена может предложить курс в umbd за 1 ${token.symbol}.`}
+      </p>
+
+      {feesParams?.operator ? (
+        <p className="side-card__text" style={{ marginTop: 2 }}>
+          Оператор: <span className="mono">{shortenAddress(feesParams.operator)}</span>
+        </p>
+      ) : null}
+
+      {isAdmin && !pending ? (
+        <div className="side-card__actions">
+          <Button size="sm" variant="subtle" onClick={onPropose}>
+            {approved
+              ? "Изменить курс"
+              : rejected
+                ? "Предложить снова"
+                : "Предложить курс"}
+          </Button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function FeeProposalModal({
+  open,
+  onClose,
+  token,
+  currentPrice,
+  onProposed,
+}: {
+  open: boolean;
+  onClose: () => void;
+  token: TokenInfo;
+  currentPrice?: string;
+  onProposed: () => void;
+}) {
+  const { session } = useWallet();
+  const [price, setPrice] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | undefined>();
+
+  useEffect(() => {
+    if (!open) return;
+    setPrice(currentPrice ?? "");
+    setSubmitting(false);
+    setError(undefined);
+  }, [open, currentPrice]);
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!session) return;
+    const clean = price.trim();
+    if (!/^\d+(\.\d+)?$/.test(clean) || Number(clean) <= 0) {
+      setError("Введите положительный курс, например 0.001.");
+      return;
+    }
+    setSubmitting(true);
+    setError(undefined);
+    try {
+      const response = await proposeFeeToken(session.ctx, {
+        denom: token.denom,
+        priceUmbd: clean,
+      });
+      if (response.code !== 0) {
+        throw { code: response.code, rawLog: response.rawLog };
+      }
+      onProposed();
+    } catch (cause) {
+      setError(humanizeError(cause));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title="Курс для оплаты комиссий"
+      subtitle={`Сколько umbd стоит 1 целый ${token.symbol}.`}
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose} disabled={submitting}>
+            Отмена
+          </Button>
+          <Button
+            variant="primary"
+            type="submit"
+            form="fee-proposal-form"
+            loading={submitting}
+          >
+            Отправить
+          </Button>
+        </>
+      }
+    >
+      <form
+        id="fee-proposal-form"
+        className="modal__body"
+        onSubmit={submit}
+        style={{ display: "flex", flexDirection: "column", gap: 15 }}
+      >
+        <Field
+          label="Курс в umbd"
+          hint={`Например, 0.001 — это 0.001 umbd за 1 ${token.symbol}. Точность токена: ${token.decimals}.`}
+        >
+          <input
+            className="input mono"
+            value={price}
+            onChange={(event) => setPrice(event.target.value)}
+            placeholder="0.001"
+            autoFocus
+          />
+        </Field>
+        {error ? (
+          <div className="error-banner" style={{ marginBottom: 0 }}>
+            <IconAlert size={16} style={{ flexShrink: 0 }} />
+            <span>{error}</span>
+          </div>
+        ) : null}
+        <div className="notice">
+          <span>
+            Заявку рассмотрит оператор сети. После одобрения токен появится в
+            allowlist комиссий.
+          </span>
+        </div>
       </form>
     </Modal>
   );

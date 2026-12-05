@@ -141,6 +141,14 @@ export interface QueryAppsByOwnerResponse {
   apps: App[];
 }
 
+export interface QueryAppsRequest {
+  status: AppStatus;
+}
+
+export interface QueryAppsResponse {
+  apps: App[];
+}
+
 export interface QueryParamsRequest {
 }
 
@@ -1316,6 +1324,120 @@ export const QueryAppsByOwnerResponse = {
   },
 };
 
+function createBaseQueryAppsRequest(): QueryAppsRequest {
+  return { status: 0 };
+}
+
+export const QueryAppsRequest = {
+  encode(message: QueryAppsRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.status !== 0) {
+      writer.uint32(8).int32(message.status);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): QueryAppsRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseQueryAppsRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.status = reader.int32() as any;
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): QueryAppsRequest {
+    return { status: isSet(object.status) ? appStatusFromJSON(object.status) : 0 };
+  },
+
+  toJSON(message: QueryAppsRequest): unknown {
+    const obj: any = {};
+    if (message.status !== 0) {
+      obj.status = appStatusToJSON(message.status);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<QueryAppsRequest>, I>>(base?: I): QueryAppsRequest {
+    return QueryAppsRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<QueryAppsRequest>, I>>(object: I): QueryAppsRequest {
+    const message = createBaseQueryAppsRequest();
+    message.status = object.status ?? 0;
+    return message;
+  },
+};
+
+function createBaseQueryAppsResponse(): QueryAppsResponse {
+  return { apps: [] };
+}
+
+export const QueryAppsResponse = {
+  encode(message: QueryAppsResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    for (const v of message.apps) {
+      App.encode(v!, writer.uint32(10).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): QueryAppsResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseQueryAppsResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.apps.push(App.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): QueryAppsResponse {
+    return { apps: globalThis.Array.isArray(object?.apps) ? object.apps.map((e: any) => App.fromJSON(e)) : [] };
+  },
+
+  toJSON(message: QueryAppsResponse): unknown {
+    const obj: any = {};
+    if (message.apps?.length) {
+      obj.apps = message.apps.map((e) => App.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<QueryAppsResponse>, I>>(base?: I): QueryAppsResponse {
+    return QueryAppsResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<QueryAppsResponse>, I>>(object: I): QueryAppsResponse {
+    const message = createBaseQueryAppsResponse();
+    message.apps = object.apps?.map((e) => App.fromPartial(e)) || [];
+    return message;
+  },
+};
+
 function createBaseQueryParamsRequest(): QueryParamsRequest {
   return {};
 }
@@ -1457,6 +1579,7 @@ export class MsgClientImpl implements Msg {
 export interface Query {
   App(request: QueryAppRequest): Promise<QueryAppResponse>;
   AppsByOwner(request: QueryAppsByOwnerRequest): Promise<QueryAppsByOwnerResponse>;
+  Apps(request: QueryAppsRequest): Promise<QueryAppsResponse>;
   Params(request: QueryParamsRequest): Promise<QueryParamsResponse>;
 }
 
@@ -1469,6 +1592,7 @@ export class QueryClientImpl implements Query {
     this.rpc = rpc;
     this.App = this.App.bind(this);
     this.AppsByOwner = this.AppsByOwner.bind(this);
+    this.Apps = this.Apps.bind(this);
     this.Params = this.Params.bind(this);
   }
   App(request: QueryAppRequest): Promise<QueryAppResponse> {
@@ -1481,6 +1605,12 @@ export class QueryClientImpl implements Query {
     const data = QueryAppsByOwnerRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "AppsByOwner", data);
     return promise.then((data) => QueryAppsByOwnerResponse.decode(_m0.Reader.create(data)));
+  }
+
+  Apps(request: QueryAppsRequest): Promise<QueryAppsResponse> {
+    const data = QueryAppsRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "Apps", data);
+    return promise.then((data) => QueryAppsResponse.decode(_m0.Reader.create(data)));
   }
 
   Params(request: QueryParamsRequest): Promise<QueryParamsResponse> {

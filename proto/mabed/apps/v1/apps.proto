@@ -94,6 +94,7 @@ service Msg {
 service Query {
   rpc App(QueryAppRequest) returns (QueryAppResponse);
   rpc AppsByOwner(QueryAppsByOwnerRequest) returns (QueryAppsByOwnerResponse);
+  rpc Apps(QueryAppsRequest) returns (QueryAppsResponse);
   rpc Params(QueryParamsRequest) returns (QueryParamsResponse);
 }
 
@@ -110,6 +111,14 @@ message QueryAppsByOwnerRequest {
 }
 
 message QueryAppsByOwnerResponse {
+  repeated App apps = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryAppsRequest {
+  AppStatus status = 1;
+}
+
+message QueryAppsResponse {
   repeated App apps = 1 [(gogoproto.nullable) = false];
 }
 

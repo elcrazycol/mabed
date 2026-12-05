@@ -2,34 +2,101 @@ syntax = "proto3";
 package mabed.fees.v1;
 
 import "gogoproto/gogo.proto";
+import "cosmos/msg/v1/msg.proto";
 
 option go_package = "github.com/mabed/mabed/x/fees/types";
 
 // FeeToken is an asset that is allowed to pay transaction fees. The price is
-// expressed in the internal unit (umbd) per whole token unit. The table is
-// maintained by the operator multisig, not by an oracle.
+// expressed in umbd per whole token unit.
 message FeeToken {
   string denom = 1;
-  // price_umbd is a decimal string, e.g. "0.001" for a token worth 0.001 umbd.
   string price_umbd = 2;
+}
+
+enum FeeProposalStatus {
+  option (gogoproto.goproto_enum_prefix) = false;
+
+  FEE_PROPOSAL_STATUS_UNSPECIFIED = 0;
+  FEE_PROPOSAL_STATUS_PENDING = 1;
+  FEE_PROPOSAL_STATUS_APPROVED = 2;
+  FEE_PROPOSAL_STATUS_REJECTED = 3;
+}
+
+// FeeProposal is a token admin's request to accept a token for fees.
+message FeeProposal {
+  string denom = 1;
+  bytes proposer = 2 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  string price_umbd = 3;
+  FeeProposalStatus status = 4;
+  int64 created_at = 5;
+  int64 reviewed_at = 6;
+  bytes reviewer = 7 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
 }
 
 message Params {
   repeated FeeToken fee_tokens = 1 [(gogoproto.nullable) = false];
   // max_fee_umbd caps any single transaction fee in the internal unit.
   string max_fee_umbd = 2;
+  // operator reviews fee-token proposals. Empty means the module authority.
+  string operator = 3;
 }
 
 message GenesisState {
   Params params = 1 [(gogoproto.nullable) = false];
+  repeated FeeProposal proposals = 2 [(gogoproto.nullable) = false];
+}
+
+message MsgProposeFeeToken {
+  option (cosmos.msg.v1.signer) = "proposer";
+
+  bytes proposer = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  string denom = 2;
+  string price_umbd = 3;
+}
+
+message MsgProposeFeeTokenResponse {}
+
+message MsgReviewFeeToken {
+  option (cosmos.msg.v1.signer) = "authority";
+
+  bytes authority = 1 [(gogoproto.casttype) = "github.com/cosmos/cosmos-sdk/types.AccAddress"];
+  string denom = 2;
+  bool approve = 3;
+}
+
+message MsgReviewFeeTokenResponse {}
+
+service Msg {
+  option (cosmos.msg.v1.service) = true;
+
+  rpc ProposeFeeToken(MsgProposeFeeToken) returns (MsgProposeFeeTokenResponse);
+  rpc ReviewFeeToken(MsgReviewFeeToken) returns (MsgReviewFeeTokenResponse);
 }
 
 service Query {
   rpc Params(QueryParamsRequest) returns (QueryParamsResponse);
+  rpc FeeProposal(QueryFeeProposalRequest) returns (QueryFeeProposalResponse);
+  rpc FeeProposals(QueryFeeProposalsRequest) returns (QueryFeeProposalsResponse);
 }
 
 message QueryParamsRequest {}
 
 message QueryParamsResponse {
   Params params = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryFeeProposalRequest {
+  string denom = 1;
+}
+
+message QueryFeeProposalResponse {
+  FeeProposal proposal = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryFeeProposalsRequest {
+  FeeProposalStatus status = 1;
+}
+
+message QueryFeeProposalsResponse {
+  repeated FeeProposal proposals = 1 [(gogoproto.nullable) = false];
 }

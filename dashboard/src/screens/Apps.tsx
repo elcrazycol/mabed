@@ -18,14 +18,22 @@ import {
   IconAlert,
   IconChevronRight,
   IconCoin,
+  IconGlobe,
   IconImage,
   IconPlus,
   IconRefresh,
+  IconShield,
   IconSparkle,
 } from "../components/icons";
 import { Button, EmptyState, Field, Modal, StatusBadge } from "../components/ui";
 import { humanizeError } from "../lib/errors";
-import { appGradient, appInitial, plural, slugify } from "../lib/format";
+import {
+  appGradient,
+  appInitial,
+  plural,
+  shortenAddress,
+  slugify,
+} from "../lib/format";
 import { useWallet } from "../lib/wallet";
 
 type AssetMode = "token" | "collection";
@@ -93,6 +101,8 @@ export function Apps() {
 
   return (
     <div className="page">
+      <div className="dash">
+        <div className="dash__main">
       <section className="hero">
         <div className="hero__head">
           <span className="hero__eyebrow">Mabed devnet</span>
@@ -197,6 +207,69 @@ export function Apps() {
           </div>
         )}
       </section>
+        </div>
+
+        <aside className="dash__side">
+          <Link to="/operator" className="side-card">
+            <div className="side-card__title">
+              <IconShield size={15} />
+              Оператор
+            </div>
+            <p className="side-card__text">
+              Заявки на приём токенов в оплату комиссий и заморозка приложений.
+            </p>
+            <div className="side-card__actions">
+              <span className="btn btn--subtle btn--sm">Открыть консоль</span>
+            </div>
+          </Link>
+
+          <div className="side-card">
+            <div className="side-card__title">
+              <IconGlobe size={15} />
+              Сеть
+            </div>
+            <div className="side-card__row">
+              <span>Сеть</span>
+              <b>devnet</b>
+            </div>
+            <div className="side-card__row">
+              <span>RPC</span>
+              <b className="mono" style={{ fontSize: 11 }}>
+                {rpcHost(session?.rpc)}
+              </b>
+            </div>
+            <div className="side-card__row">
+              <span>Кошелёк</span>
+              <b className="mono">
+                {session ? shortenAddress(session.address) : "—"}
+              </b>
+            </div>
+          </div>
+
+          <div className="side-card">
+            <div className="side-card__title">
+              <IconSparkle size={15} />
+              Как это работает
+            </div>
+            <div className="steps">
+              <div className="step">
+                <span className="step__num">1</span>
+                <span>Создайте приложение — namespace проекта.</span>
+              </div>
+              <div className="step">
+                <span className="step__num">2</span>
+                <span>Выпустите токен или коллекцию внутри него.</span>
+              </div>
+              <div className="step">
+                <span className="step__num">3</span>
+                <span>
+                  Включите оплату комиссий токеном и принимайте платежи.
+                </span>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
 
       <CreateAppModal
         open={createOpen}
@@ -459,4 +532,13 @@ function CreateAppModal({
       </form>
     </Modal>
   );
+}
+
+function rpcHost(rpc?: string): string {
+  if (!rpc) return "—";
+  try {
+    return new URL(rpc).host;
+  } catch {
+    return rpc;
+  }
 }

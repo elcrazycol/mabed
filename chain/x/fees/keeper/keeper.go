@@ -2,10 +2,12 @@ package keeper
 
 import (
 	"fmt"
+	"sort"
 
 	"cosmossdk.io/core/store"
 	"cosmossdk.io/math"
 	"github.com/cosmos/cosmos-sdk/codec"
+	storetypes "github.com/cosmos/cosmos-sdk/store/v2/types"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/cosmos/gogoproto/proto"
 
@@ -13,19 +15,27 @@ import (
 )
 
 // Keeper stores the fee policy: which assets may pay fees, at what price, and
-// the hard cap per transaction.
+// the hard cap per transaction. Token admins propose assets; the operator
+// reviews them.
 type Keeper struct {
 	cdc          codec.BinaryCodec
 	storeService store.KVStoreService
 	bankKeeper   types.BankKeeper
+	tokenKeeper  types.TokenKeeper
 	authority    string
 }
 
-func NewKeeper(cdc codec.BinaryCodec, storeService store.KVStoreService, bankKeeper types.BankKeeper, authority string) Keeper {
+func NewKeeper(cdc codec.BinaryCodec, storeService store.KVStoreService, bankKeeper types.BankKeeper, tokenKeeper types.TokenKeeper, authority string) Keeper {
 	if bankKeeper == nil {
 		panic("fees: bank keeper is required")
 	}
-	return Keeper{cdc: cdc, storeService: storeService, bankKeeper: bankKeeper, authority: authority}
+	return Keeper{
+		cdc:          cdc,
+		storeService: storeService,
+		bankKeeper:   bankKeeper,
+		tokenKeeper:  tokenKeeper,
+		authority:    authority,
+	}
 }
 
 func (k Keeper) get(ctx sdk.Context, key []byte, dst proto.Message) (bool, error) {
@@ -47,6 +57,48 @@ func (k Keeper) set(ctx sdk.Context, key []byte, msg proto.Message) error {
 		return err
 	}
 	return store.Set(key, bz)
+}
+
+func proposalKey(denom string) []byte {
+	key := make([]byte, 0, len(types.ProposalPrefix)+len(denom))
+	key = append(key, types.ProposalPrefix...)
+	return append(key, []byte(denom)...)
+}
+
+func (k Keeper) GetProposal(ctx sdk.Context, denom string) (types.FeeProposal, bool) {
+	var proposal types.FeeProposal
+	found, err := k.get(ctx, proposalKey(denom), &proposal)
+	if err != nil {
+		panic(fmt.Sprintf("fees: failed to read proposal %s: %v", denom, err))
+	}
+	return proposal, found
+}
+
+func (k Keeper) SetProposal(ctx sdk.Context, proposal types.FeeProposal) error {
+	return k.set(ctx, proposalKey(proposal.Denom), &proposal)
+}
+
+func (k Keeper) ListProposals(ctx sdk.Context, status types.FeeProposalStatus) ([]types.FeeProposal, error) {
+	store := k.storeService.OpenKVStore(ctx)
+	it, err := store.Iterator(types.ProposalPrefix, storetypes.PrefixEndBytes(types.ProposalPrefix))
+	if err != nil {
+		return nil, err
+	}
+	defer it.Close()
+
+	var out []types.FeeProposal
+	for ; it.Valid(); it.Next() {
+		var proposal types.FeeProposal
+		if err := k.cdc.Unmarshal(it.Value(), &proposal); err != nil {
+			return nil, err
+		}
+		if status != types.FEE_PROPOSAL_STATUS_UNSPECIFIED && proposal.Status != status {
+			continue
+		}
+		out = append(out, proposal)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Denom < out[j].Denom })
+	return out, nil
 }
 
 func (k Keeper) GetParams(ctx sdk.Context) types.Params {
@@ -134,13 +186,142 @@ func (k Keeper) denomDecimals(ctx sdk.Context, denom string) (uint32, bool) {
 	return 0, false
 }
 
+// ---------------------------------------------------------------------------
+// proposals
+// ---------------------------------------------------------------------------
+
+// ProposeFeeToken lets a token admin ask the operator to accept the token for
+// fees at a given price. A second proposal can update the price of an already
+// approved token; it needs a fresh review.
+func (k Keeper) ProposeFeeToken(ctx sdk.Context, proposer sdk.AccAddress, denom, price string) error {
+	if denom == types.BaseDenom {
+		return types.ErrInvalidFeeTable.Wrap("umbd is always allowed")
+	}
+	info, found := k.tokenKeeper.GetDenom(ctx, denom)
+	if !found {
+		return types.ErrTokenUnknown.Wrap(denom)
+	}
+	if !info.Admin.Equals(proposer) {
+		return types.ErrNotTokenAdmin.Wrapf("%s is not the admin of %s", proposer, denom)
+	}
+	priceDec, err := math.LegacyNewDecFromStr(price)
+	if err != nil || !priceDec.IsPositive() {
+		return types.ErrInvalidFeeTable.Wrap("price_umbd must be a positive decimal")
+	}
+	if _, ok := k.denomDecimals(ctx, denom); !ok {
+		return types.ErrFeeTokenMetadata.Wrap(denom)
+	}
+	existing, found := k.GetProposal(ctx, denom)
+	if found && existing.Status == types.FEE_PROPOSAL_STATUS_PENDING {
+		return types.ErrProposalPending.Wrap(denom)
+	}
+
+	proposal := types.FeeProposal{
+		Denom:     denom,
+		Proposer:  proposer,
+		PriceUmbd: price,
+		Status:    types.FEE_PROPOSAL_STATUS_PENDING,
+		CreatedAt: ctx.BlockTime().Unix(),
+	}
+	if err := k.SetProposal(ctx, proposal); err != nil {
+		return err
+	}
+
+	ctx.EventManager().EmitEvent(sdk.NewEvent(
+		"mabed.fees.v1.fee_token_proposed",
+		sdk.NewAttribute("denom", denom),
+		sdk.NewAttribute("proposer", proposer.String()),
+		sdk.NewAttribute("price_umbd", price),
+	))
+	return nil
+}
+
+// ReviewFeeToken is the operator's decision. Approval updates the fee table
+// immediately; rejection only records the decision.
+func (k Keeper) ReviewFeeToken(ctx sdk.Context, authority sdk.AccAddress, denom string, approve bool) error {
+	if !authority.Equals(k.operator(ctx)) {
+		return types.ErrOperatorOnly.Wrapf("%s is not the fee operator", authority)
+	}
+	proposal, found := k.GetProposal(ctx, denom)
+	if !found {
+		return types.ErrProposalNotFound.Wrap(denom)
+	}
+	if proposal.Status != types.FEE_PROPOSAL_STATUS_PENDING {
+		return types.ErrProposalNotPending.Wrapf("%s is %s", denom, proposal.Status)
+	}
+
+	if approve {
+		params := k.GetParams(ctx)
+		updated := false
+		for i := range params.FeeTokens {
+			if params.FeeTokens[i].Denom == denom {
+				params.FeeTokens[i].PriceUmbd = proposal.PriceUmbd
+				updated = true
+				break
+			}
+		}
+		if !updated {
+			params.FeeTokens = append(params.FeeTokens, types.FeeToken{Denom: denom, PriceUmbd: proposal.PriceUmbd})
+		}
+		if err := k.SetParams(ctx, params); err != nil {
+			return err
+		}
+	}
+
+	proposal.ReviewedAt = ctx.BlockTime().Unix()
+	proposal.Reviewer = authority
+	if approve {
+		proposal.Status = types.FEE_PROPOSAL_STATUS_APPROVED
+	} else {
+		proposal.Status = types.FEE_PROPOSAL_STATUS_REJECTED
+	}
+	if err := k.SetProposal(ctx, proposal); err != nil {
+		return err
+	}
+
+	ctx.EventManager().EmitEvent(sdk.NewEvent(
+		"mabed.fees.v1.fee_token_reviewed",
+		sdk.NewAttribute("denom", denom),
+		sdk.NewAttribute("approve", fmt.Sprintf("%t", approve)),
+		sdk.NewAttribute("reviewer", authority.String()),
+	))
+	return nil
+}
+
+func (k Keeper) operator(ctx sdk.Context) sdk.AccAddress {
+	params := k.GetParams(ctx)
+	if params.Operator != "" {
+		if addr, err := sdk.AccAddressFromBech32(params.Operator); err == nil {
+			return addr
+		}
+	}
+	addr, _ := sdk.AccAddressFromBech32(k.authority)
+	return addr
+}
+
+// ---------------------------------------------------------------------------
+// genesis
+// ---------------------------------------------------------------------------
+
 func (k Keeper) InitGenesis(ctx sdk.Context, gs types.GenesisState) error {
 	if err := gs.Validate(); err != nil {
 		return err
 	}
-	return k.SetParams(ctx, gs.Params)
+	if err := k.SetParams(ctx, gs.Params); err != nil {
+		return err
+	}
+	for _, proposal := range gs.Proposals {
+		if err := k.SetProposal(ctx, proposal); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
-func (k Keeper) ExportGenesis(ctx sdk.Context) *types.GenesisState {
-	return &types.GenesisState{Params: k.GetParams(ctx)}
+func (k Keeper) ExportGenesis(ctx sdk.Context) (*types.GenesisState, error) {
+	proposals, err := k.ListProposals(ctx, types.FEE_PROPOSAL_STATUS_UNSPECIFIED)
+	if err != nil {
+		return nil, err
+	}
+	return &types.GenesisState{Params: k.GetParams(ctx), Proposals: proposals}, nil
 }

@@ -5,6 +5,7 @@ import { useWallet } from "./lib/wallet";
 import { AppDetail } from "./screens/AppDetail";
 import { Apps } from "./screens/Apps";
 import { Connect } from "./screens/Connect";
+import { Operator } from "./screens/Operator";
 import { TokenDetail } from "./screens/TokenDetail";
 
 export default function App() {
@@ -23,6 +24,7 @@ export default function App() {
         <Route index element={<Apps />} />
         <Route path="apps/*" element={<AppDetail />} />
         <Route path="tokens/*" element={<TokenDetail />} />
+        <Route path="operator" element={<Operator />} />
         <Route path="*" element={<Apps />} />
       </Route>
     </Routes>

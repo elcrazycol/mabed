@@ -34,6 +34,15 @@ func (q queryServer) AppsByOwner(goCtx context.Context, req *types.QueryAppsByOw
 	return &types.QueryAppsByOwnerResponse{Apps: apps}, nil
 }
 
+func (q queryServer) Apps(goCtx context.Context, req *types.QueryAppsRequest) (*types.QueryAppsResponse, error) {
+	ctx := sdk.UnwrapSDKContext(goCtx)
+	apps, err := q.Keeper.AllApps(ctx, req.Status)
+	if err != nil {
+		return nil, err
+	}
+	return &types.QueryAppsResponse{Apps: apps}, nil
+}
+
 func (q queryServer) Params(goCtx context.Context, _ *types.QueryParamsRequest) (*types.QueryParamsResponse, error) {
 	ctx := sdk.UnwrapSDKContext(goCtx)
 	return &types.QueryParamsResponse{Params: q.GetParams(ctx)}, nil

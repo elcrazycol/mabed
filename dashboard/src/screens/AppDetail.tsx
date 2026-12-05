@@ -6,6 +6,7 @@ import {
   type ReactNode,
 } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
+import { toBech32 } from "@cosmjs/encoding";
 import {
   createNftCollection,
   createToken,
@@ -33,6 +34,7 @@ import {
   denomLabel,
   formatDate,
   percent,
+  shortenAddress,
   slugify,
 } from "../lib/format";
 import { useToast } from "../lib/toast";
@@ -136,6 +138,8 @@ export function AppDetail() {
 
   return (
     <div className="page">
+      <div className="dash">
+        <div className="dash__main">
       <Link to="/" className="back-link">
         <IconChevronLeft size={16} />
         Все приложения
@@ -344,6 +348,48 @@ export function AppDetail() {
           </div>
         )}
       </section>
+        </div>
+
+        <aside className="dash__side">
+          <div className="side-card">
+            <div className="side-card__title">Информация</div>
+            <div className="side-card__row">
+              <span>Владелец</span>
+              <b className="mono">
+                {shortenAddress(toBech32("mbd", app.owner))}
+              </b>
+            </div>
+            <div className="side-card__row">
+              <span>Создано</span>
+              <b>{formatDate(app.createdAt)}</b>
+            </div>
+            <div className="side-card__row">
+              <span>Статус</span>
+              <StatusBadge status={app.status} />
+            </div>
+            <div className="side-card__row">
+              <span>App ID</span>
+              <CopyButton value={app.appId} />
+            </div>
+          </div>
+
+          <div className="side-card">
+            <div className="side-card__title">Квоты</div>
+            <div className="side-card__row">
+              <span>Токены</span>
+              <b>
+                {app.denomCount} / {maxTokens}
+              </b>
+            </div>
+            <div className="side-card__row">
+              <span>Коллекции</span>
+              <b>
+                {app.classCount} / {maxCollections}
+              </b>
+            </div>
+          </div>
+        </aside>
+      </div>
 
       <CreateTokenModal
         open={tokenOpen}

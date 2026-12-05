@@ -6,6 +6,8 @@ package types
 import (
 	context "context"
 	fmt "fmt"
+	github_com_cosmos_cosmos_sdk_types "github.com/cosmos/cosmos-sdk/types"
+	_ "github.com/cosmos/cosmos-sdk/types/msgservice"
 	_ "github.com/cosmos/gogoproto/gogoproto"
 	grpc1 "github.com/cosmos/gogoproto/grpc"
 	proto "github.com/cosmos/gogoproto/proto"
@@ -28,12 +30,41 @@ var _ = math.Inf
 // proto package needs to be updated.
 const _ = proto.GoGoProtoPackageIsVersion3 // please upgrade the proto package
 
+type FeeProposalStatus int32
+
+const (
+	FEE_PROPOSAL_STATUS_UNSPECIFIED FeeProposalStatus = 0
+	FEE_PROPOSAL_STATUS_PENDING     FeeProposalStatus = 1
+	FEE_PROPOSAL_STATUS_APPROVED    FeeProposalStatus = 2
+	FEE_PROPOSAL_STATUS_REJECTED    FeeProposalStatus = 3
+)
+
+var FeeProposalStatus_name = map[int32]string{
+	0: "FEE_PROPOSAL_STATUS_UNSPECIFIED",
+	1: "FEE_PROPOSAL_STATUS_PENDING",
+	2: "FEE_PROPOSAL_STATUS_APPROVED",
+	3: "FEE_PROPOSAL_STATUS_REJECTED",
+}
+
+var FeeProposalStatus_value = map[string]int32{
+	"FEE_PROPOSAL_STATUS_UNSPECIFIED": 0,
+	"FEE_PROPOSAL_STATUS_PENDING":     1,
+	"FEE_PROPOSAL_STATUS_APPROVED":    2,
+	"FEE_PROPOSAL_STATUS_REJECTED":    3,
+}
+
+func (x FeeProposalStatus) String() string {
+	return proto.EnumName(FeeProposalStatus_name, int32(x))
+}
+
+func (FeeProposalStatus) EnumDescriptor() ([]byte, []int) {
+	return fileDescriptor_988f7466838054a3, []int{0}
+}
+
 // FeeToken is an asset that is allowed to pay transaction fees. The price is
-// expressed in the internal unit (umbd) per whole token unit. The table is
-// maintained by the operator multisig, not by an oracle.
+// expressed in umbd per whole token unit.
 type FeeToken struct {
-	Denom string `protobuf:"bytes,1,opt,name=denom,proto3" json:"denom,omitempty"`
-	// price_umbd is a decimal string, e.g. "0.001" for a token worth 0.001 umbd.
+	Denom     string `protobuf:"bytes,1,opt,name=denom,proto3" json:"denom,omitempty"`
 	PriceUmbd string `protobuf:"bytes,2,opt,name=price_umbd,json=priceUmbd,proto3" json:"price_umbd,omitempty"`
 }
 
@@ -84,17 +115,112 @@ func (m *FeeToken) GetPriceUmbd() string {
 	return ""
 }
 
+// FeeProposal is a token admin's request to accept a token for fees.
+type FeeProposal struct {
+	Denom      string                                        `protobuf:"bytes,1,opt,name=denom,proto3" json:"denom,omitempty"`
+	Proposer   github_com_cosmos_cosmos_sdk_types.AccAddress `protobuf:"bytes,2,opt,name=proposer,proto3,casttype=github.com/cosmos/cosmos-sdk/types.AccAddress" json:"proposer,omitempty"`
+	PriceUmbd  string                                        `protobuf:"bytes,3,opt,name=price_umbd,json=priceUmbd,proto3" json:"price_umbd,omitempty"`
+	Status     FeeProposalStatus                             `protobuf:"varint,4,opt,name=status,proto3,enum=mabed.fees.v1.FeeProposalStatus" json:"status,omitempty"`
+	CreatedAt  int64                                         `protobuf:"varint,5,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	ReviewedAt int64                                         `protobuf:"varint,6,opt,name=reviewed_at,json=reviewedAt,proto3" json:"reviewed_at,omitempty"`
+	Reviewer   github_com_cosmos_cosmos_sdk_types.AccAddress `protobuf:"bytes,7,opt,name=reviewer,proto3,casttype=github.com/cosmos/cosmos-sdk/types.AccAddress" json:"reviewer,omitempty"`
+}
+
+func (m *FeeProposal) Reset()         { *m = FeeProposal{} }
+func (m *FeeProposal) String() string { return proto.CompactTextString(m) }
+func (*FeeProposal) ProtoMessage()    {}
+func (*FeeProposal) Descriptor() ([]byte, []int) {
+	return fileDescriptor_988f7466838054a3, []int{1}
+}
+func (m *FeeProposal) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *FeeProposal) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_FeeProposal.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *FeeProposal) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_FeeProposal.Merge(m, src)
+}
+func (m *FeeProposal) XXX_Size() int {
+	return m.Size()
+}
+func (m *FeeProposal) XXX_DiscardUnknown() {
+	xxx_messageInfo_FeeProposal.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_FeeProposal proto.InternalMessageInfo
+
+func (m *FeeProposal) GetDenom() string {
+	if m != nil {
+		return m.Denom
+	}
+	return ""
+}
+
+func (m *FeeProposal) GetProposer() github_com_cosmos_cosmos_sdk_types.AccAddress {
+	if m != nil {
+		return m.Proposer
+	}
+	return nil
+}
+
+func (m *FeeProposal) GetPriceUmbd() string {
+	if m != nil {
+		return m.PriceUmbd
+	}
+	return ""
+}
+
+func (m *FeeProposal) GetStatus() FeeProposalStatus {
+	if m != nil {
+		return m.Status
+	}
+	return FEE_PROPOSAL_STATUS_UNSPECIFIED
+}
+
+func (m *FeeProposal) GetCreatedAt() int64 {
+	if m != nil {
+		return m.CreatedAt
+	}
+	return 0
+}
+
+func (m *FeeProposal) GetReviewedAt() int64 {
+	if m != nil {
+		return m.ReviewedAt
+	}
+	return 0
+}
+
+func (m *FeeProposal) GetReviewer() github_com_cosmos_cosmos_sdk_types.AccAddress {
+	if m != nil {
+		return m.Reviewer
+	}
+	return nil
+}
+
 type Params struct {
 	FeeTokens []FeeToken `protobuf:"bytes,1,rep,name=fee_tokens,json=feeTokens,proto3" json:"fee_tokens"`
 	// max_fee_umbd caps any single transaction fee in the internal unit.
 	MaxFeeUmbd string `protobuf:"bytes,2,opt,name=max_fee_umbd,json=maxFeeUmbd,proto3" json:"max_fee_umbd,omitempty"`
+	// operator reviews fee-token proposals. Empty means the module authority.
+	Operator string `protobuf:"bytes,3,opt,name=operator,proto3" json:"operator,omitempty"`
 }
 
 func (m *Params) Reset()         { *m = Params{} }
 func (m *Params) String() string { return proto.CompactTextString(m) }
 func (*Params) ProtoMessage()    {}
 func (*Params) Descriptor() ([]byte, []int) {
-	return fileDescriptor_988f7466838054a3, []int{1}
+	return fileDescriptor_988f7466838054a3, []int{2}
 }
 func (m *Params) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -137,15 +263,23 @@ func (m *Params) GetMaxFeeUmbd() string {
 	return ""
 }
 
+func (m *Params) GetOperator() string {
+	if m != nil {
+		return m.Operator
+	}
+	return ""
+}
+
 type GenesisState struct {
-	Params Params `protobuf:"bytes,1,opt,name=params,proto3" json:"params"`
+	Params    Params        `protobuf:"bytes,1,opt,name=params,proto3" json:"params"`
+	Proposals []FeeProposal `protobuf:"bytes,2,rep,name=proposals,proto3" json:"proposals"`
 }
 
 func (m *GenesisState) Reset()         { *m = GenesisState{} }
 func (m *GenesisState) String() string { return proto.CompactTextString(m) }
 func (*GenesisState) ProtoMessage()    {}
 func (*GenesisState) Descriptor() ([]byte, []int) {
-	return fileDescriptor_988f7466838054a3, []int{2}
+	return fileDescriptor_988f7466838054a3, []int{3}
 }
 func (m *GenesisState) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -181,6 +315,205 @@ func (m *GenesisState) GetParams() Params {
 	return Params{}
 }
 
+func (m *GenesisState) GetProposals() []FeeProposal {
+	if m != nil {
+		return m.Proposals
+	}
+	return nil
+}
+
+type MsgProposeFeeToken struct {
+	Proposer  github_com_cosmos_cosmos_sdk_types.AccAddress `protobuf:"bytes,1,opt,name=proposer,proto3,casttype=github.com/cosmos/cosmos-sdk/types.AccAddress" json:"proposer,omitempty"`
+	Denom     string                                        `protobuf:"bytes,2,opt,name=denom,proto3" json:"denom,omitempty"`
+	PriceUmbd string                                        `protobuf:"bytes,3,opt,name=price_umbd,json=priceUmbd,proto3" json:"price_umbd,omitempty"`
+}
+
+func (m *MsgProposeFeeToken) Reset()         { *m = MsgProposeFeeToken{} }
+func (m *MsgProposeFeeToken) String() string { return proto.CompactTextString(m) }
+func (*MsgProposeFeeToken) ProtoMessage()    {}
+func (*MsgProposeFeeToken) Descriptor() ([]byte, []int) {
+	return fileDescriptor_988f7466838054a3, []int{4}
+}
+func (m *MsgProposeFeeToken) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgProposeFeeToken) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgProposeFeeToken.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgProposeFeeToken) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgProposeFeeToken.Merge(m, src)
+}
+func (m *MsgProposeFeeToken) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgProposeFeeToken) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgProposeFeeToken.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgProposeFeeToken proto.InternalMessageInfo
+
+func (m *MsgProposeFeeToken) GetProposer() github_com_cosmos_cosmos_sdk_types.AccAddress {
+	if m != nil {
+		return m.Proposer
+	}
+	return nil
+}
+
+func (m *MsgProposeFeeToken) GetDenom() string {
+	if m != nil {
+		return m.Denom
+	}
+	return ""
+}
+
+func (m *MsgProposeFeeToken) GetPriceUmbd() string {
+	if m != nil {
+		return m.PriceUmbd
+	}
+	return ""
+}
+
+type MsgProposeFeeTokenResponse struct {
+}
+
+func (m *MsgProposeFeeTokenResponse) Reset()         { *m = MsgProposeFeeTokenResponse{} }
+func (m *MsgProposeFeeTokenResponse) String() string { return proto.CompactTextString(m) }
+func (*MsgProposeFeeTokenResponse) ProtoMessage()    {}
+func (*MsgProposeFeeTokenResponse) Descriptor() ([]byte, []int) {
+	return fileDescriptor_988f7466838054a3, []int{5}
+}
+func (m *MsgProposeFeeTokenResponse) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgProposeFeeTokenResponse) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgProposeFeeTokenResponse.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgProposeFeeTokenResponse) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgProposeFeeTokenResponse.Merge(m, src)
+}
+func (m *MsgProposeFeeTokenResponse) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgProposeFeeTokenResponse) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgProposeFeeTokenResponse.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgProposeFeeTokenResponse proto.InternalMessageInfo
+
+type MsgReviewFeeToken struct {
+	Authority github_com_cosmos_cosmos_sdk_types.AccAddress `protobuf:"bytes,1,opt,name=authority,proto3,casttype=github.com/cosmos/cosmos-sdk/types.AccAddress" json:"authority,omitempty"`
+	Denom     string                                        `protobuf:"bytes,2,opt,name=denom,proto3" json:"denom,omitempty"`
+	Approve   bool                                          `protobuf:"varint,3,opt,name=approve,proto3" json:"approve,omitempty"`
+}
+
+func (m *MsgReviewFeeToken) Reset()         { *m = MsgReviewFeeToken{} }
+func (m *MsgReviewFeeToken) String() string { return proto.CompactTextString(m) }
+func (*MsgReviewFeeToken) ProtoMessage()    {}
+func (*MsgReviewFeeToken) Descriptor() ([]byte, []int) {
+	return fileDescriptor_988f7466838054a3, []int{6}
+}
+func (m *MsgReviewFeeToken) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgReviewFeeToken) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgReviewFeeToken.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgReviewFeeToken) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgReviewFeeToken.Merge(m, src)
+}
+func (m *MsgReviewFeeToken) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgReviewFeeToken) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgReviewFeeToken.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgReviewFeeToken proto.InternalMessageInfo
+
+func (m *MsgReviewFeeToken) GetAuthority() github_com_cosmos_cosmos_sdk_types.AccAddress {
+	if m != nil {
+		return m.Authority
+	}
+	return nil
+}
+
+func (m *MsgReviewFeeToken) GetDenom() string {
+	if m != nil {
+		return m.Denom
+	}
+	return ""
+}
+
+func (m *MsgReviewFeeToken) GetApprove() bool {
+	if m != nil {
+		return m.Approve
+	}
+	return false
+}
+
+type MsgReviewFeeTokenResponse struct {
+}
+
+func (m *MsgReviewFeeTokenResponse) Reset()         { *m = MsgReviewFeeTokenResponse{} }
+func (m *MsgReviewFeeTokenResponse) String() string { return proto.CompactTextString(m) }
+func (*MsgReviewFeeTokenResponse) ProtoMessage()    {}
+func (*MsgReviewFeeTokenResponse) Descriptor() ([]byte, []int) {
+	return fileDescriptor_988f7466838054a3, []int{7}
+}
+func (m *MsgReviewFeeTokenResponse) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgReviewFeeTokenResponse) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgReviewFeeTokenResponse.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgReviewFeeTokenResponse) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgReviewFeeTokenResponse.Merge(m, src)
+}
+func (m *MsgReviewFeeTokenResponse) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgReviewFeeTokenResponse) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgReviewFeeTokenResponse.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgReviewFeeTokenResponse proto.InternalMessageInfo
+
 type QueryParamsRequest struct {
 }
 
@@ -188,7 +521,7 @@ func (m *QueryParamsRequest) Reset()         { *m = QueryParamsRequest{} }
 func (m *QueryParamsRequest) String() string { return proto.CompactTextString(m) }
 func (*QueryParamsRequest) ProtoMessage()    {}
 func (*QueryParamsRequest) Descriptor() ([]byte, []int) {
-	return fileDescriptor_988f7466838054a3, []int{3}
+	return fileDescriptor_988f7466838054a3, []int{8}
 }
 func (m *QueryParamsRequest) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -225,7 +558,7 @@ func (m *QueryParamsResponse) Reset()         { *m = QueryParamsResponse{} }
 func (m *QueryParamsResponse) String() string { return proto.CompactTextString(m) }
 func (*QueryParamsResponse) ProtoMessage()    {}
 func (*QueryParamsResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_988f7466838054a3, []int{4}
+	return fileDescriptor_988f7466838054a3, []int{9}
 }
 func (m *QueryParamsResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -261,39 +594,259 @@ func (m *QueryParamsResponse) GetParams() Params {
 	return Params{}
 }
 
+type QueryFeeProposalRequest struct {
+	Denom string `protobuf:"bytes,1,opt,name=denom,proto3" json:"denom,omitempty"`
+}
+
+func (m *QueryFeeProposalRequest) Reset()         { *m = QueryFeeProposalRequest{} }
+func (m *QueryFeeProposalRequest) String() string { return proto.CompactTextString(m) }
+func (*QueryFeeProposalRequest) ProtoMessage()    {}
+func (*QueryFeeProposalRequest) Descriptor() ([]byte, []int) {
+	return fileDescriptor_988f7466838054a3, []int{10}
+}
+func (m *QueryFeeProposalRequest) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *QueryFeeProposalRequest) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_QueryFeeProposalRequest.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *QueryFeeProposalRequest) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_QueryFeeProposalRequest.Merge(m, src)
+}
+func (m *QueryFeeProposalRequest) XXX_Size() int {
+	return m.Size()
+}
+func (m *QueryFeeProposalRequest) XXX_DiscardUnknown() {
+	xxx_messageInfo_QueryFeeProposalRequest.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_QueryFeeProposalRequest proto.InternalMessageInfo
+
+func (m *QueryFeeProposalRequest) GetDenom() string {
+	if m != nil {
+		return m.Denom
+	}
+	return ""
+}
+
+type QueryFeeProposalResponse struct {
+	Proposal FeeProposal `protobuf:"bytes,1,opt,name=proposal,proto3" json:"proposal"`
+}
+
+func (m *QueryFeeProposalResponse) Reset()         { *m = QueryFeeProposalResponse{} }
+func (m *QueryFeeProposalResponse) String() string { return proto.CompactTextString(m) }
+func (*QueryFeeProposalResponse) ProtoMessage()    {}
+func (*QueryFeeProposalResponse) Descriptor() ([]byte, []int) {
+	return fileDescriptor_988f7466838054a3, []int{11}
+}
+func (m *QueryFeeProposalResponse) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *QueryFeeProposalResponse) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_QueryFeeProposalResponse.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *QueryFeeProposalResponse) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_QueryFeeProposalResponse.Merge(m, src)
+}
+func (m *QueryFeeProposalResponse) XXX_Size() int {
+	return m.Size()
+}
+func (m *QueryFeeProposalResponse) XXX_DiscardUnknown() {
+	xxx_messageInfo_QueryFeeProposalResponse.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_QueryFeeProposalResponse proto.InternalMessageInfo
+
+func (m *QueryFeeProposalResponse) GetProposal() FeeProposal {
+	if m != nil {
+		return m.Proposal
+	}
+	return FeeProposal{}
+}
+
+type QueryFeeProposalsRequest struct {
+	Status FeeProposalStatus `protobuf:"varint,1,opt,name=status,proto3,enum=mabed.fees.v1.FeeProposalStatus" json:"status,omitempty"`
+}
+
+func (m *QueryFeeProposalsRequest) Reset()         { *m = QueryFeeProposalsRequest{} }
+func (m *QueryFeeProposalsRequest) String() string { return proto.CompactTextString(m) }
+func (*QueryFeeProposalsRequest) ProtoMessage()    {}
+func (*QueryFeeProposalsRequest) Descriptor() ([]byte, []int) {
+	return fileDescriptor_988f7466838054a3, []int{12}
+}
+func (m *QueryFeeProposalsRequest) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *QueryFeeProposalsRequest) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_QueryFeeProposalsRequest.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *QueryFeeProposalsRequest) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_QueryFeeProposalsRequest.Merge(m, src)
+}
+func (m *QueryFeeProposalsRequest) XXX_Size() int {
+	return m.Size()
+}
+func (m *QueryFeeProposalsRequest) XXX_DiscardUnknown() {
+	xxx_messageInfo_QueryFeeProposalsRequest.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_QueryFeeProposalsRequest proto.InternalMessageInfo
+
+func (m *QueryFeeProposalsRequest) GetStatus() FeeProposalStatus {
+	if m != nil {
+		return m.Status
+	}
+	return FEE_PROPOSAL_STATUS_UNSPECIFIED
+}
+
+type QueryFeeProposalsResponse struct {
+	Proposals []FeeProposal `protobuf:"bytes,1,rep,name=proposals,proto3" json:"proposals"`
+}
+
+func (m *QueryFeeProposalsResponse) Reset()         { *m = QueryFeeProposalsResponse{} }
+func (m *QueryFeeProposalsResponse) String() string { return proto.CompactTextString(m) }
+func (*QueryFeeProposalsResponse) ProtoMessage()    {}
+func (*QueryFeeProposalsResponse) Descriptor() ([]byte, []int) {
+	return fileDescriptor_988f7466838054a3, []int{13}
+}
+func (m *QueryFeeProposalsResponse) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *QueryFeeProposalsResponse) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_QueryFeeProposalsResponse.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *QueryFeeProposalsResponse) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_QueryFeeProposalsResponse.Merge(m, src)
+}
+func (m *QueryFeeProposalsResponse) XXX_Size() int {
+	return m.Size()
+}
+func (m *QueryFeeProposalsResponse) XXX_DiscardUnknown() {
+	xxx_messageInfo_QueryFeeProposalsResponse.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_QueryFeeProposalsResponse proto.InternalMessageInfo
+
+func (m *QueryFeeProposalsResponse) GetProposals() []FeeProposal {
+	if m != nil {
+		return m.Proposals
+	}
+	return nil
+}
+
 func init() {
+	proto.RegisterEnum("mabed.fees.v1.FeeProposalStatus", FeeProposalStatus_name, FeeProposalStatus_value)
 	proto.RegisterType((*FeeToken)(nil), "mabed.fees.v1.FeeToken")
+	proto.RegisterType((*FeeProposal)(nil), "mabed.fees.v1.FeeProposal")
 	proto.RegisterType((*Params)(nil), "mabed.fees.v1.Params")
 	proto.RegisterType((*GenesisState)(nil), "mabed.fees.v1.GenesisState")
+	proto.RegisterType((*MsgProposeFeeToken)(nil), "mabed.fees.v1.MsgProposeFeeToken")
+	proto.RegisterType((*MsgProposeFeeTokenResponse)(nil), "mabed.fees.v1.MsgProposeFeeTokenResponse")
+	proto.RegisterType((*MsgReviewFeeToken)(nil), "mabed.fees.v1.MsgReviewFeeToken")
+	proto.RegisterType((*MsgReviewFeeTokenResponse)(nil), "mabed.fees.v1.MsgReviewFeeTokenResponse")
 	proto.RegisterType((*QueryParamsRequest)(nil), "mabed.fees.v1.QueryParamsRequest")
 	proto.RegisterType((*QueryParamsResponse)(nil), "mabed.fees.v1.QueryParamsResponse")
+	proto.RegisterType((*QueryFeeProposalRequest)(nil), "mabed.fees.v1.QueryFeeProposalRequest")
+	proto.RegisterType((*QueryFeeProposalResponse)(nil), "mabed.fees.v1.QueryFeeProposalResponse")
+	proto.RegisterType((*QueryFeeProposalsRequest)(nil), "mabed.fees.v1.QueryFeeProposalsRequest")
+	proto.RegisterType((*QueryFeeProposalsResponse)(nil), "mabed.fees.v1.QueryFeeProposalsResponse")
 }
 
 func init() { proto.RegisterFile("mabed/fees/v1/fees.proto", fileDescriptor_988f7466838054a3) }
 
 var fileDescriptor_988f7466838054a3 = []byte{
-	// 333 bytes of a gzipped FileDescriptorProto
-	0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xff, 0x9c, 0x92, 0x41, 0x4b, 0x02, 0x41,
-	0x14, 0xc7, 0x77, 0x2b, 0x25, 0x9f, 0x76, 0x99, 0x8c, 0x16, 0xa1, 0xc9, 0xb6, 0x8b, 0xa7, 0x5d,
-	0xd4, 0x6b, 0x11, 0x18, 0x18, 0x74, 0xa9, 0xac, 0x20, 0xba, 0xc8, 0xac, 0xfb, 0x56, 0x25, 0x66,
-	0x67, 0xdb, 0x99, 0x15, 0xfd, 0x16, 0x7d, 0x2c, 0x8f, 0x1e, 0x3b, 0x45, 0xe8, 0x17, 0x09, 0x67,
-	0x2c, 0xd0, 0xa0, 0x43, 0x97, 0x99, 0x79, 0xef, 0xff, 0xe6, 0xfd, 0xfe, 0xcc, 0x3c, 0x70, 0x38,
-	0x0b, 0x30, 0xf4, 0x23, 0x44, 0xe9, 0x8f, 0xea, 0x7a, 0xf7, 0x92, 0x54, 0x28, 0x41, 0xf6, 0xb4,
-	0xe2, 0xe9, 0xcc, 0xa8, 0x5e, 0x29, 0xf7, 0x45, 0x5f, 0x68, 0xc5, 0x5f, 0x9e, 0x4c, 0x91, 0x7b,
-	0x01, 0xbb, 0x6d, 0xc4, 0x07, 0xf1, 0x82, 0x31, 0x29, 0x43, 0x2e, 0xc4, 0x58, 0x70, 0xc7, 0xae,
-	0xda, 0xb5, 0x42, 0xc7, 0x04, 0xe4, 0x08, 0x20, 0x49, 0x87, 0x3d, 0xec, 0x66, 0x3c, 0x08, 0x9d,
-	0x2d, 0x2d, 0x15, 0x74, 0xe6, 0x91, 0x07, 0xa1, 0x3b, 0x80, 0xfc, 0x2d, 0x4b, 0x19, 0x97, 0xe4,
-	0x0c, 0x20, 0x42, 0xec, 0xaa, 0x65, 0x2f, 0xe9, 0xd8, 0xd5, 0xed, 0x5a, 0xb1, 0x71, 0xe8, 0xad,
-	0x99, 0xf0, 0xbe, 0x59, 0xad, 0x9d, 0xe9, 0xc7, 0xb1, 0xd5, 0x29, 0x44, 0xab, 0x58, 0x92, 0x2a,
-	0x94, 0x38, 0x1b, 0x77, 0x23, 0x5c, 0x03, 0x01, 0x67, 0xe3, 0x36, 0x1a, 0xd2, 0x25, 0x94, 0xae,
-	0x30, 0x46, 0x39, 0x94, 0xf7, 0x8a, 0x29, 0x24, 0x4d, 0xc8, 0x27, 0x9a, 0xac, 0xfd, 0x16, 0x1b,
-	0x07, 0x1b, 0x2c, 0x63, 0x6b, 0x45, 0x5a, 0x95, 0xba, 0x65, 0x20, 0x77, 0x19, 0xa6, 0x13, 0x23,
-	0x76, 0xf0, 0x35, 0x43, 0xa9, 0xdc, 0x6b, 0xd8, 0x5f, 0xcb, 0xca, 0x44, 0xc4, 0xf2, 0x7f, 0x84,
-	0xc6, 0x13, 0xe4, 0x74, 0x2f, 0x72, 0xf3, 0xf3, 0x32, 0x27, 0x1b, 0xf7, 0x7e, 0x3b, 0xa8, 0xb8,
-	0x7f, 0x95, 0x18, 0x3b, 0xad, 0xf3, 0xe9, 0x9c, 0xda, 0xb3, 0x39, 0xb5, 0x3f, 0xe7, 0xd4, 0x7e,
-	0x5b, 0x50, 0x6b, 0xb6, 0xa0, 0xd6, 0xfb, 0x82, 0x5a, 0xcf, 0xa7, 0xfd, 0xa1, 0x1a, 0x64, 0x81,
-	0xd7, 0x13, 0xdc, 0x37, 0xf3, 0x60, 0xd6, 0xb1, 0x99, 0x0b, 0x35, 0x49, 0x50, 0x06, 0x79, 0xfd,
-	0xe3, 0xcd, 0xaf, 0x01, 0x00, 0xfd, 0xe4, 0x95, 0x05, 0x32, 0x02, 0x00, 0x00,
+	// 865 bytes of a gzipped FileDescriptorProto
+	0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xff, 0xa4, 0x56, 0xcf, 0x6f, 0x1b, 0x45,
+	0x14, 0xf6, 0xd8, 0x89, 0x1b, 0xbf, 0xa4, 0x21, 0x1d, 0x82, 0xb2, 0xdd, 0x16, 0xdb, 0x6c, 0x25,
+	0x30, 0x91, 0x6a, 0x2b, 0xee, 0x05, 0x55, 0x05, 0xe4, 0x34, 0xeb, 0x2a, 0x15, 0x89, 0x97, 0xb5,
+	0x83, 0x10, 0x20, 0x56, 0x6b, 0xef, 0xcb, 0xd6, 0x6a, 0x37, 0xb3, 0xec, 0xac, 0x43, 0x72, 0x43,
+	0xc0, 0x81, 0x23, 0x77, 0x8e, 0x45, 0xe2, 0xda, 0x3f, 0xa3, 0x12, 0x97, 0x1e, 0x11, 0x87, 0x0a,
+	0x25, 0x87, 0xfe, 0x0f, 0x9c, 0x90, 0x67, 0xc7, 0x5b, 0x7b, 0xd7, 0xc6, 0x4a, 0x7a, 0xc9, 0x66,
+	0x66, 0xbe, 0xf7, 0xed, 0xf7, 0xbd, 0x1f, 0xe3, 0x05, 0xc5, 0xb3, 0xbb, 0xe8, 0xd4, 0x0e, 0x11,
+	0x79, 0xed, 0x78, 0x4b, 0x3c, 0xab, 0x7e, 0xc0, 0x42, 0x46, 0xaf, 0x8a, 0x93, 0xaa, 0xd8, 0x39,
+	0xde, 0x52, 0xd7, 0x5d, 0xe6, 0x32, 0x71, 0x52, 0x1b, 0xfe, 0x17, 0x81, 0xd4, 0x8d, 0x1e, 0xe3,
+	0x1e, 0xe3, 0x35, 0x8f, 0xbb, 0xc3, 0x70, 0x8f, 0xbb, 0xd1, 0x81, 0xf6, 0x29, 0x2c, 0x35, 0x11,
+	0x3b, 0xec, 0x31, 0x1e, 0xd1, 0x75, 0x58, 0x74, 0xf0, 0x88, 0x79, 0x0a, 0x29, 0x93, 0x4a, 0xc1,
+	0x8c, 0x16, 0xf4, 0x5d, 0x00, 0x3f, 0xe8, 0xf7, 0xd0, 0x1a, 0x78, 0x5d, 0x47, 0xc9, 0x8a, 0xa3,
+	0x82, 0xd8, 0x39, 0xf0, 0xba, 0x8e, 0xf6, 0x77, 0x16, 0x96, 0x9b, 0x88, 0x46, 0xc0, 0x7c, 0xc6,
+	0xed, 0x27, 0x33, 0x48, 0xf6, 0x60, 0xc9, 0x17, 0x08, 0x0c, 0x04, 0xc5, 0xca, 0xf6, 0xd6, 0xbf,
+	0x2f, 0x4b, 0xb7, 0xdd, 0x7e, 0xf8, 0x68, 0xd0, 0xad, 0xf6, 0x98, 0x57, 0x93, 0x02, 0xa3, 0xc7,
+	0x6d, 0xee, 0x3c, 0xae, 0x85, 0xa7, 0x3e, 0xf2, 0x6a, 0xa3, 0xd7, 0x6b, 0x38, 0x4e, 0x80, 0x9c,
+	0x9b, 0x31, 0x45, 0x42, 0x53, 0x2e, 0xa1, 0x89, 0x7e, 0x04, 0x79, 0x1e, 0xda, 0xe1, 0x80, 0x2b,
+	0x0b, 0x65, 0x52, 0x59, 0xad, 0x97, 0xab, 0x13, 0x39, 0xaa, 0x8e, 0xe9, 0x6d, 0x0b, 0x9c, 0x29,
+	0xf1, 0x43, 0xe2, 0x5e, 0x80, 0x76, 0x88, 0x8e, 0x65, 0x87, 0xca, 0x62, 0x99, 0x54, 0x72, 0x66,
+	0x41, 0xee, 0x34, 0x42, 0x5a, 0x82, 0xe5, 0x00, 0x8f, 0xfb, 0xf8, 0x7d, 0x74, 0x9e, 0x17, 0xe7,
+	0x30, 0xda, 0x6a, 0x84, 0x43, 0x9f, 0x72, 0x15, 0x28, 0x57, 0x2e, 0xed, 0x73, 0x44, 0xa1, 0xfd,
+	0x4c, 0x20, 0x6f, 0xd8, 0x81, 0xed, 0x71, 0x7a, 0x0f, 0xe0, 0x10, 0xd1, 0x0a, 0x87, 0x95, 0xe2,
+	0x0a, 0x29, 0xe7, 0x2a, 0xcb, 0xf5, 0x8d, 0xb4, 0x2f, 0x51, 0xc9, 0xed, 0x85, 0xe7, 0x2f, 0x4b,
+	0x19, 0xb3, 0x70, 0x28, 0xd7, 0x9c, 0x96, 0x61, 0xc5, 0xb3, 0x4f, 0xac, 0x43, 0x94, 0x29, 0x8b,
+	0xca, 0x08, 0x9e, 0x7d, 0xd2, 0xc4, 0x28, 0x67, 0x2a, 0x2c, 0x31, 0x1f, 0x03, 0x3b, 0x64, 0x81,
+	0x4c, 0x68, 0xbc, 0xd6, 0x7e, 0x22, 0xb0, 0xf2, 0x00, 0x8f, 0x90, 0xf7, 0xf9, 0x30, 0x5f, 0x48,
+	0xef, 0x40, 0xde, 0x17, 0xb2, 0x44, 0x95, 0x97, 0xeb, 0xef, 0x24, 0x84, 0x44, 0x9a, 0xa5, 0x0c,
+	0x09, 0xa5, 0x9f, 0x40, 0xc1, 0x97, 0x59, 0xe7, 0x4a, 0x56, 0x18, 0x50, 0x67, 0x17, 0x66, 0xe4,
+	0x21, 0x0e, 0xd1, 0xfe, 0x20, 0x40, 0xf7, 0xb8, 0x1b, 0x01, 0x30, 0xee, 0xda, 0xf1, 0xd6, 0x22,
+	0x6f, 0xde, 0x5a, 0x71, 0xff, 0x66, 0x67, 0x0f, 0x41, 0xb2, 0xe1, 0xee, 0x5e, 0xfd, 0xf1, 0xd5,
+	0xb3, 0xcd, 0x98, 0x43, 0xbb, 0x09, 0x6a, 0x5a, 0xa8, 0x89, 0xdc, 0x67, 0x47, 0x1c, 0xb5, 0xdf,
+	0x09, 0x5c, 0xdb, 0xe3, 0xae, 0x29, 0x8a, 0x1c, 0xdb, 0x68, 0x41, 0xc1, 0x1e, 0x84, 0x8f, 0x58,
+	0xd0, 0x0f, 0x4f, 0x2f, 0xef, 0xe3, 0x35, 0xc7, 0x0c, 0x23, 0x0a, 0x5c, 0xb1, 0x7d, 0x3f, 0x60,
+	0xc7, 0x28, 0x5c, 0x2c, 0x99, 0xa3, 0xe5, 0xdd, 0xd5, 0xa1, 0x87, 0xd7, 0xf1, 0xda, 0x0d, 0xb8,
+	0x9e, 0x52, 0x19, 0x7b, 0x58, 0x07, 0xfa, 0xf9, 0x00, 0x83, 0xd3, 0xa8, 0xd0, 0x26, 0x7e, 0x37,
+	0x40, 0x1e, 0x6a, 0x0f, 0xe1, 0xed, 0x89, 0xdd, 0x08, 0x7c, 0xa9, 0x6e, 0xd1, 0x6a, 0xb0, 0x21,
+	0xb8, 0xc6, 0x5a, 0x42, 0xbe, 0x66, 0xfa, 0x15, 0xa3, 0x7d, 0x09, 0x4a, 0x3a, 0x40, 0x2a, 0xb8,
+	0x37, 0xea, 0x11, 0xfb, 0x89, 0xd4, 0x30, 0xbf, 0xf3, 0xe2, 0x08, 0xad, 0x93, 0x66, 0x1e, 0x59,
+	0x1e, 0xbb, 0x6a, 0xc8, 0xc5, 0xae, 0x1a, 0xed, 0x6b, 0xb8, 0x3e, 0x85, 0x55, 0x0a, 0x9e, 0x98,
+	0x15, 0x72, 0xe1, 0x59, 0xd9, 0x7c, 0x4a, 0xe0, 0x5a, 0xea, 0xd5, 0xf4, 0x16, 0x94, 0x9a, 0xba,
+	0x6e, 0x19, 0x66, 0xcb, 0x68, 0xb5, 0x1b, 0x9f, 0x59, 0xed, 0x4e, 0xa3, 0x73, 0xd0, 0xb6, 0x0e,
+	0xf6, 0xdb, 0x86, 0x7e, 0x7f, 0xb7, 0xb9, 0xab, 0xef, 0xac, 0x65, 0x68, 0x09, 0x6e, 0x4c, 0x03,
+	0x19, 0xfa, 0xfe, 0xce, 0xee, 0xfe, 0x83, 0x35, 0x42, 0xcb, 0x70, 0x73, 0x1a, 0xa0, 0x61, 0x18,
+	0x66, 0xeb, 0x0b, 0x7d, 0x67, 0x2d, 0x3b, 0x0b, 0x61, 0xea, 0x0f, 0xf5, 0xfb, 0x1d, 0x7d, 0x67,
+	0x2d, 0xa7, 0x2e, 0xfc, 0xf2, 0xb4, 0x98, 0xa9, 0xff, 0x49, 0x20, 0xb7, 0xc7, 0x5d, 0x6a, 0xc1,
+	0x5b, 0xc9, 0xa9, 0x7e, 0x2f, 0xe1, 0x36, 0x3d, 0x4f, 0xea, 0x87, 0x73, 0x21, 0x71, 0x3a, 0xbf,
+	0x81, 0xd5, 0xc4, 0xb8, 0x95, 0xd3, 0xc1, 0x93, 0x08, 0xb5, 0x32, 0x0f, 0x31, 0x62, 0x57, 0x17,
+	0x7f, 0x78, 0xf5, 0x6c, 0x93, 0xd4, 0x7f, 0xcb, 0xc2, 0xa2, 0xa8, 0x28, 0x6d, 0xc5, 0xb7, 0x76,
+	0xd2, 0x46, 0x7a, 0x68, 0x54, 0xed, 0xff, 0x20, 0x52, 0xff, 0xb7, 0x93, 0xbf, 0xb1, 0xef, 0x4f,
+	0x0b, 0x49, 0x0f, 0x8a, 0xfa, 0xc1, 0x5c, 0x9c, 0xe4, 0xb7, 0x61, 0x65, 0x6c, 0x9b, 0xd3, 0x79,
+	0x81, 0xb1, 0xf8, 0xca, 0x7c, 0x60, 0xf4, 0x8a, 0xed, 0x8f, 0x9f, 0x9f, 0x15, 0xc9, 0x8b, 0xb3,
+	0x22, 0xf9, 0xe7, 0xac, 0x48, 0x7e, 0x3d, 0x2f, 0x66, 0x5e, 0x9c, 0x17, 0x33, 0x7f, 0x9d, 0x17,
+	0x33, 0x5f, 0xdd, 0x1a, 0xbb, 0xe2, 0xa2, 0xaf, 0x9c, 0xe8, 0xef, 0x49, 0xf4, 0xb5, 0x23, 0xee,
+	0xb8, 0x6e, 0x5e, 0x7c, 0xae, 0xdc, 0xf9, 0x6f, 0x00, 0x63, 0x57, 0x80, 0xaf, 0x08, 0x09, 0x00,
+	0x00,
 }
 
 // Reference imports to suppress errors if they are not otherwise used.
@@ -304,11 +857,122 @@ var _ grpc.ClientConn
 // is compatible with the grpc package it is being compiled against.
 const _ = grpc.SupportPackageIsVersion4
 
+// MsgClient is the client API for Msg service.
+//
+// For semantics around ctx use and closing/ending streaming RPCs, please refer to https://godoc.org/google.golang.org/grpc#ClientConn.NewStream.
+type MsgClient interface {
+	ProposeFeeToken(ctx context.Context, in *MsgProposeFeeToken, opts ...grpc.CallOption) (*MsgProposeFeeTokenResponse, error)
+	ReviewFeeToken(ctx context.Context, in *MsgReviewFeeToken, opts ...grpc.CallOption) (*MsgReviewFeeTokenResponse, error)
+}
+
+type msgClient struct {
+	cc grpc1.ClientConn
+}
+
+func NewMsgClient(cc grpc1.ClientConn) MsgClient {
+	return &msgClient{cc}
+}
+
+func (c *msgClient) ProposeFeeToken(ctx context.Context, in *MsgProposeFeeToken, opts ...grpc.CallOption) (*MsgProposeFeeTokenResponse, error) {
+	out := new(MsgProposeFeeTokenResponse)
+	err := c.cc.Invoke(ctx, "/mabed.fees.v1.Msg/ProposeFeeToken", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *msgClient) ReviewFeeToken(ctx context.Context, in *MsgReviewFeeToken, opts ...grpc.CallOption) (*MsgReviewFeeTokenResponse, error) {
+	out := new(MsgReviewFeeTokenResponse)
+	err := c.cc.Invoke(ctx, "/mabed.fees.v1.Msg/ReviewFeeToken", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// MsgServer is the server API for Msg service.
+type MsgServer interface {
+	ProposeFeeToken(context.Context, *MsgProposeFeeToken) (*MsgProposeFeeTokenResponse, error)
+	ReviewFeeToken(context.Context, *MsgReviewFeeToken) (*MsgReviewFeeTokenResponse, error)
+}
+
+// UnimplementedMsgServer can be embedded to have forward compatible implementations.
+type UnimplementedMsgServer struct {
+}
+
+func (*UnimplementedMsgServer) ProposeFeeToken(ctx context.Context, req *MsgProposeFeeToken) (*MsgProposeFeeTokenResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ProposeFeeToken not implemented")
+}
+func (*UnimplementedMsgServer) ReviewFeeToken(ctx context.Context, req *MsgReviewFeeToken) (*MsgReviewFeeTokenResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ReviewFeeToken not implemented")
+}
+
+func RegisterMsgServer(s grpc1.Server, srv MsgServer) {
+	s.RegisterService(&_Msg_serviceDesc, srv)
+}
+
+func _Msg_ProposeFeeToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MsgProposeFeeToken)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MsgServer).ProposeFeeToken(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/mabed.fees.v1.Msg/ProposeFeeToken",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MsgServer).ProposeFeeToken(ctx, req.(*MsgProposeFeeToken))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Msg_ReviewFeeToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MsgReviewFeeToken)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MsgServer).ReviewFeeToken(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/mabed.fees.v1.Msg/ReviewFeeToken",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MsgServer).ReviewFeeToken(ctx, req.(*MsgReviewFeeToken))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+var Msg_serviceDesc = _Msg_serviceDesc
+var _Msg_serviceDesc = grpc.ServiceDesc{
+	ServiceName: "mabed.fees.v1.Msg",
+	HandlerType: (*MsgServer)(nil),
+	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "ProposeFeeToken",
+			Handler:    _Msg_ProposeFeeToken_Handler,
+		},
+		{
+			MethodName: "ReviewFeeToken",
+			Handler:    _Msg_ReviewFeeToken_Handler,
+		},
+	},
+	Streams:  []grpc.StreamDesc{},
+	Metadata: "mabed/fees/v1/fees.proto",
+}
+
 // QueryClient is the client API for Query service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://godoc.org/google.golang.org/grpc#ClientConn.NewStream.
 type QueryClient interface {
 	Params(ctx context.Context, in *QueryParamsRequest, opts ...grpc.CallOption) (*QueryParamsResponse, error)
+	FeeProposal(ctx context.Context, in *QueryFeeProposalRequest, opts ...grpc.CallOption) (*QueryFeeProposalResponse, error)
+	FeeProposals(ctx context.Context, in *QueryFeeProposalsRequest, opts ...grpc.CallOption) (*QueryFeeProposalsResponse, error)
 }
 
 type queryClient struct {
@@ -328,9 +992,29 @@ func (c *queryClient) Params(ctx context.Context, in *QueryParamsRequest, opts .
 	return out, nil
 }
 
+func (c *queryClient) FeeProposal(ctx context.Context, in *QueryFeeProposalRequest, opts ...grpc.CallOption) (*QueryFeeProposalResponse, error) {
+	out := new(QueryFeeProposalResponse)
+	err := c.cc.Invoke(ctx, "/mabed.fees.v1.Query/FeeProposal", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *queryClient) FeeProposals(ctx context.Context, in *QueryFeeProposalsRequest, opts ...grpc.CallOption) (*QueryFeeProposalsResponse, error) {
+	out := new(QueryFeeProposalsResponse)
+	err := c.cc.Invoke(ctx, "/mabed.fees.v1.Query/FeeProposals", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // QueryServer is the server API for Query service.
 type QueryServer interface {
 	Params(context.Context, *QueryParamsRequest) (*QueryParamsResponse, error)
+	FeeProposal(context.Context, *QueryFeeProposalRequest) (*QueryFeeProposalResponse, error)
+	FeeProposals(context.Context, *QueryFeeProposalsRequest) (*QueryFeeProposalsResponse, error)
 }
 
 // UnimplementedQueryServer can be embedded to have forward compatible implementations.
@@ -339,6 +1023,12 @@ type UnimplementedQueryServer struct {
 
 func (*UnimplementedQueryServer) Params(ctx context.Context, req *QueryParamsRequest) (*QueryParamsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Params not implemented")
+}
+func (*UnimplementedQueryServer) FeeProposal(ctx context.Context, req *QueryFeeProposalRequest) (*QueryFeeProposalResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method FeeProposal not implemented")
+}
+func (*UnimplementedQueryServer) FeeProposals(ctx context.Context, req *QueryFeeProposalsRequest) (*QueryFeeProposalsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method FeeProposals not implemented")
 }
 
 func RegisterQueryServer(s grpc1.Server, srv QueryServer) {
@@ -363,6 +1053,42 @@ func _Query_Params_Handler(srv interface{}, ctx context.Context, dec func(interf
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Query_FeeProposal_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(QueryFeeProposalRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(QueryServer).FeeProposal(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/mabed.fees.v1.Query/FeeProposal",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(QueryServer).FeeProposal(ctx, req.(*QueryFeeProposalRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Query_FeeProposals_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(QueryFeeProposalsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(QueryServer).FeeProposals(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/mabed.fees.v1.Query/FeeProposals",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(QueryServer).FeeProposals(ctx, req.(*QueryFeeProposalsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 var Query_serviceDesc = _Query_serviceDesc
 var _Query_serviceDesc = grpc.ServiceDesc{
 	ServiceName: "mabed.fees.v1.Query",
@@ -371,6 +1097,14 @@ var _Query_serviceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Params",
 			Handler:    _Query_Params_Handler,
+		},
+		{
+			MethodName: "FeeProposal",
+			Handler:    _Query_FeeProposal_Handler,
+		},
+		{
+			MethodName: "FeeProposals",
+			Handler:    _Query_FeeProposals_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
@@ -414,6 +1148,72 @@ func (m *FeeToken) MarshalToSizedBuffer(dAtA []byte) (int, error) {
 	return len(dAtA) - i, nil
 }
 
+func (m *FeeProposal) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *FeeProposal) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *FeeProposal) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if len(m.Reviewer) > 0 {
+		i -= len(m.Reviewer)
+		copy(dAtA[i:], m.Reviewer)
+		i = encodeVarintFees(dAtA, i, uint64(len(m.Reviewer)))
+		i--
+		dAtA[i] = 0x3a
+	}
+	if m.ReviewedAt != 0 {
+		i = encodeVarintFees(dAtA, i, uint64(m.ReviewedAt))
+		i--
+		dAtA[i] = 0x30
+	}
+	if m.CreatedAt != 0 {
+		i = encodeVarintFees(dAtA, i, uint64(m.CreatedAt))
+		i--
+		dAtA[i] = 0x28
+	}
+	if m.Status != 0 {
+		i = encodeVarintFees(dAtA, i, uint64(m.Status))
+		i--
+		dAtA[i] = 0x20
+	}
+	if len(m.PriceUmbd) > 0 {
+		i -= len(m.PriceUmbd)
+		copy(dAtA[i:], m.PriceUmbd)
+		i = encodeVarintFees(dAtA, i, uint64(len(m.PriceUmbd)))
+		i--
+		dAtA[i] = 0x1a
+	}
+	if len(m.Proposer) > 0 {
+		i -= len(m.Proposer)
+		copy(dAtA[i:], m.Proposer)
+		i = encodeVarintFees(dAtA, i, uint64(len(m.Proposer)))
+		i--
+		dAtA[i] = 0x12
+	}
+	if len(m.Denom) > 0 {
+		i -= len(m.Denom)
+		copy(dAtA[i:], m.Denom)
+		i = encodeVarintFees(dAtA, i, uint64(len(m.Denom)))
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
 func (m *Params) Marshal() (dAtA []byte, err error) {
 	size := m.Size()
 	dAtA = make([]byte, size)
@@ -434,6 +1234,13 @@ func (m *Params) MarshalToSizedBuffer(dAtA []byte) (int, error) {
 	_ = i
 	var l int
 	_ = l
+	if len(m.Operator) > 0 {
+		i -= len(m.Operator)
+		copy(dAtA[i:], m.Operator)
+		i = encodeVarintFees(dAtA, i, uint64(len(m.Operator)))
+		i--
+		dAtA[i] = 0x1a
+	}
 	if len(m.MaxFeeUmbd) > 0 {
 		i -= len(m.MaxFeeUmbd)
 		copy(dAtA[i:], m.MaxFeeUmbd)
@@ -478,6 +1285,20 @@ func (m *GenesisState) MarshalToSizedBuffer(dAtA []byte) (int, error) {
 	_ = i
 	var l int
 	_ = l
+	if len(m.Proposals) > 0 {
+		for iNdEx := len(m.Proposals) - 1; iNdEx >= 0; iNdEx-- {
+			{
+				size, err := m.Proposals[iNdEx].MarshalToSizedBuffer(dAtA[:i])
+				if err != nil {
+					return 0, err
+				}
+				i -= size
+				i = encodeVarintFees(dAtA, i, uint64(size))
+			}
+			i--
+			dAtA[i] = 0x12
+		}
+	}
 	{
 		size, err := m.Params.MarshalToSizedBuffer(dAtA[:i])
 		if err != nil {
@@ -488,6 +1309,143 @@ func (m *GenesisState) MarshalToSizedBuffer(dAtA []byte) (int, error) {
 	}
 	i--
 	dAtA[i] = 0xa
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgProposeFeeToken) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgProposeFeeToken) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgProposeFeeToken) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if len(m.PriceUmbd) > 0 {
+		i -= len(m.PriceUmbd)
+		copy(dAtA[i:], m.PriceUmbd)
+		i = encodeVarintFees(dAtA, i, uint64(len(m.PriceUmbd)))
+		i--
+		dAtA[i] = 0x1a
+	}
+	if len(m.Denom) > 0 {
+		i -= len(m.Denom)
+		copy(dAtA[i:], m.Denom)
+		i = encodeVarintFees(dAtA, i, uint64(len(m.Denom)))
+		i--
+		dAtA[i] = 0x12
+	}
+	if len(m.Proposer) > 0 {
+		i -= len(m.Proposer)
+		copy(dAtA[i:], m.Proposer)
+		i = encodeVarintFees(dAtA, i, uint64(len(m.Proposer)))
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgProposeFeeTokenResponse) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgProposeFeeTokenResponse) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgProposeFeeTokenResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgReviewFeeToken) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgReviewFeeToken) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgReviewFeeToken) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if m.Approve {
+		i--
+		if m.Approve {
+			dAtA[i] = 1
+		} else {
+			dAtA[i] = 0
+		}
+		i--
+		dAtA[i] = 0x18
+	}
+	if len(m.Denom) > 0 {
+		i -= len(m.Denom)
+		copy(dAtA[i:], m.Denom)
+		i = encodeVarintFees(dAtA, i, uint64(len(m.Denom)))
+		i--
+		dAtA[i] = 0x12
+	}
+	if len(m.Authority) > 0 {
+		i -= len(m.Authority)
+		copy(dAtA[i:], m.Authority)
+		i = encodeVarintFees(dAtA, i, uint64(len(m.Authority)))
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgReviewFeeTokenResponse) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgReviewFeeTokenResponse) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgReviewFeeTokenResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
 	return len(dAtA) - i, nil
 }
 
@@ -547,6 +1505,134 @@ func (m *QueryParamsResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
 	return len(dAtA) - i, nil
 }
 
+func (m *QueryFeeProposalRequest) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *QueryFeeProposalRequest) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *QueryFeeProposalRequest) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if len(m.Denom) > 0 {
+		i -= len(m.Denom)
+		copy(dAtA[i:], m.Denom)
+		i = encodeVarintFees(dAtA, i, uint64(len(m.Denom)))
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
+func (m *QueryFeeProposalResponse) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *QueryFeeProposalResponse) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *QueryFeeProposalResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	{
+		size, err := m.Proposal.MarshalToSizedBuffer(dAtA[:i])
+		if err != nil {
+			return 0, err
+		}
+		i -= size
+		i = encodeVarintFees(dAtA, i, uint64(size))
+	}
+	i--
+	dAtA[i] = 0xa
+	return len(dAtA) - i, nil
+}
+
+func (m *QueryFeeProposalsRequest) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *QueryFeeProposalsRequest) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *QueryFeeProposalsRequest) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if m.Status != 0 {
+		i = encodeVarintFees(dAtA, i, uint64(m.Status))
+		i--
+		dAtA[i] = 0x8
+	}
+	return len(dAtA) - i, nil
+}
+
+func (m *QueryFeeProposalsResponse) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *QueryFeeProposalsResponse) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *QueryFeeProposalsResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if len(m.Proposals) > 0 {
+		for iNdEx := len(m.Proposals) - 1; iNdEx >= 0; iNdEx-- {
+			{
+				size, err := m.Proposals[iNdEx].MarshalToSizedBuffer(dAtA[:i])
+				if err != nil {
+					return 0, err
+				}
+				i -= size
+				i = encodeVarintFees(dAtA, i, uint64(size))
+			}
+			i--
+			dAtA[i] = 0xa
+		}
+	}
+	return len(dAtA) - i, nil
+}
+
 func encodeVarintFees(dAtA []byte, offset int, v uint64) int {
 	offset -= sovFees(v)
 	base := offset
@@ -575,6 +1661,40 @@ func (m *FeeToken) Size() (n int) {
 	return n
 }
 
+func (m *FeeProposal) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = len(m.Denom)
+	if l > 0 {
+		n += 1 + l + sovFees(uint64(l))
+	}
+	l = len(m.Proposer)
+	if l > 0 {
+		n += 1 + l + sovFees(uint64(l))
+	}
+	l = len(m.PriceUmbd)
+	if l > 0 {
+		n += 1 + l + sovFees(uint64(l))
+	}
+	if m.Status != 0 {
+		n += 1 + sovFees(uint64(m.Status))
+	}
+	if m.CreatedAt != 0 {
+		n += 1 + sovFees(uint64(m.CreatedAt))
+	}
+	if m.ReviewedAt != 0 {
+		n += 1 + sovFees(uint64(m.ReviewedAt))
+	}
+	l = len(m.Reviewer)
+	if l > 0 {
+		n += 1 + l + sovFees(uint64(l))
+	}
+	return n
+}
+
 func (m *Params) Size() (n int) {
 	if m == nil {
 		return 0
@@ -591,6 +1711,10 @@ func (m *Params) Size() (n int) {
 	if l > 0 {
 		n += 1 + l + sovFees(uint64(l))
 	}
+	l = len(m.Operator)
+	if l > 0 {
+		n += 1 + l + sovFees(uint64(l))
+	}
 	return n
 }
 
@@ -602,6 +1726,71 @@ func (m *GenesisState) Size() (n int) {
 	_ = l
 	l = m.Params.Size()
 	n += 1 + l + sovFees(uint64(l))
+	if len(m.Proposals) > 0 {
+		for _, e := range m.Proposals {
+			l = e.Size()
+			n += 1 + l + sovFees(uint64(l))
+		}
+	}
+	return n
+}
+
+func (m *MsgProposeFeeToken) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = len(m.Proposer)
+	if l > 0 {
+		n += 1 + l + sovFees(uint64(l))
+	}
+	l = len(m.Denom)
+	if l > 0 {
+		n += 1 + l + sovFees(uint64(l))
+	}
+	l = len(m.PriceUmbd)
+	if l > 0 {
+		n += 1 + l + sovFees(uint64(l))
+	}
+	return n
+}
+
+func (m *MsgProposeFeeTokenResponse) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	return n
+}
+
+func (m *MsgReviewFeeToken) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = len(m.Authority)
+	if l > 0 {
+		n += 1 + l + sovFees(uint64(l))
+	}
+	l = len(m.Denom)
+	if l > 0 {
+		n += 1 + l + sovFees(uint64(l))
+	}
+	if m.Approve {
+		n += 2
+	}
+	return n
+}
+
+func (m *MsgReviewFeeTokenResponse) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
 	return n
 }
 
@@ -622,6 +1811,57 @@ func (m *QueryParamsResponse) Size() (n int) {
 	_ = l
 	l = m.Params.Size()
 	n += 1 + l + sovFees(uint64(l))
+	return n
+}
+
+func (m *QueryFeeProposalRequest) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = len(m.Denom)
+	if l > 0 {
+		n += 1 + l + sovFees(uint64(l))
+	}
+	return n
+}
+
+func (m *QueryFeeProposalResponse) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = m.Proposal.Size()
+	n += 1 + l + sovFees(uint64(l))
+	return n
+}
+
+func (m *QueryFeeProposalsRequest) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	if m.Status != 0 {
+		n += 1 + sovFees(uint64(m.Status))
+	}
+	return n
+}
+
+func (m *QueryFeeProposalsResponse) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	if len(m.Proposals) > 0 {
+		for _, e := range m.Proposals {
+			l = e.Size()
+			n += 1 + l + sovFees(uint64(l))
+		}
+	}
 	return n
 }
 
@@ -745,6 +1985,245 @@ func (m *FeeToken) Unmarshal(dAtA []byte) error {
 	}
 	return nil
 }
+func (m *FeeProposal) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowFees
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: FeeProposal: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: FeeProposal: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Denom", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowFees
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthFees
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthFees
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Denom = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 2:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Proposer", wireType)
+			}
+			var byteLen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowFees
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				byteLen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if byteLen < 0 {
+				return ErrInvalidLengthFees
+			}
+			postIndex := iNdEx + byteLen
+			if postIndex < 0 {
+				return ErrInvalidLengthFees
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Proposer = append(m.Proposer[:0], dAtA[iNdEx:postIndex]...)
+			if m.Proposer == nil {
+				m.Proposer = []byte{}
+			}
+			iNdEx = postIndex
+		case 3:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field PriceUmbd", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowFees
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthFees
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthFees
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.PriceUmbd = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 4:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Status", wireType)
+			}
+			m.Status = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowFees
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.Status |= FeeProposalStatus(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		case 5:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field CreatedAt", wireType)
+			}
+			m.CreatedAt = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowFees
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.CreatedAt |= int64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		case 6:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field ReviewedAt", wireType)
+			}
+			m.ReviewedAt = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowFees
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.ReviewedAt |= int64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		case 7:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Reviewer", wireType)
+			}
+			var byteLen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowFees
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				byteLen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if byteLen < 0 {
+				return ErrInvalidLengthFees
+			}
+			postIndex := iNdEx + byteLen
+			if postIndex < 0 {
+				return ErrInvalidLengthFees
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Reviewer = append(m.Reviewer[:0], dAtA[iNdEx:postIndex]...)
+			if m.Reviewer == nil {
+				m.Reviewer = []byte{}
+			}
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipFees(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthFees
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
 func (m *Params) Unmarshal(dAtA []byte) error {
 	l := len(dAtA)
 	iNdEx := 0
@@ -840,6 +2319,38 @@ func (m *Params) Unmarshal(dAtA []byte) error {
 			}
 			m.MaxFeeUmbd = string(dAtA[iNdEx:postIndex])
 			iNdEx = postIndex
+		case 3:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Operator", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowFees
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthFees
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthFees
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Operator = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
 		default:
 			iNdEx = preIndex
 			skippy, err := skipFees(dAtA[iNdEx:])
@@ -923,6 +2434,424 @@ func (m *GenesisState) Unmarshal(dAtA []byte) error {
 				return err
 			}
 			iNdEx = postIndex
+		case 2:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Proposals", wireType)
+			}
+			var msglen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowFees
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				msglen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if msglen < 0 {
+				return ErrInvalidLengthFees
+			}
+			postIndex := iNdEx + msglen
+			if postIndex < 0 {
+				return ErrInvalidLengthFees
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Proposals = append(m.Proposals, FeeProposal{})
+			if err := m.Proposals[len(m.Proposals)-1].Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
+				return err
+			}
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipFees(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthFees
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgProposeFeeToken) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowFees
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgProposeFeeToken: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgProposeFeeToken: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Proposer", wireType)
+			}
+			var byteLen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowFees
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				byteLen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if byteLen < 0 {
+				return ErrInvalidLengthFees
+			}
+			postIndex := iNdEx + byteLen
+			if postIndex < 0 {
+				return ErrInvalidLengthFees
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Proposer = append(m.Proposer[:0], dAtA[iNdEx:postIndex]...)
+			if m.Proposer == nil {
+				m.Proposer = []byte{}
+			}
+			iNdEx = postIndex
+		case 2:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Denom", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowFees
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthFees
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthFees
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Denom = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 3:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field PriceUmbd", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowFees
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthFees
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthFees
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.PriceUmbd = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipFees(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthFees
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgProposeFeeTokenResponse) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowFees
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgProposeFeeTokenResponse: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgProposeFeeTokenResponse: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		default:
+			iNdEx = preIndex
+			skippy, err := skipFees(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthFees
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgReviewFeeToken) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowFees
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgReviewFeeToken: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgReviewFeeToken: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Authority", wireType)
+			}
+			var byteLen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowFees
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				byteLen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if byteLen < 0 {
+				return ErrInvalidLengthFees
+			}
+			postIndex := iNdEx + byteLen
+			if postIndex < 0 {
+				return ErrInvalidLengthFees
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Authority = append(m.Authority[:0], dAtA[iNdEx:postIndex]...)
+			if m.Authority == nil {
+				m.Authority = []byte{}
+			}
+			iNdEx = postIndex
+		case 2:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Denom", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowFees
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthFees
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthFees
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Denom = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 3:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Approve", wireType)
+			}
+			var v int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowFees
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				v |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			m.Approve = bool(v != 0)
+		default:
+			iNdEx = preIndex
+			skippy, err := skipFees(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthFees
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgReviewFeeTokenResponse) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowFees
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgReviewFeeTokenResponse: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgReviewFeeTokenResponse: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
 		default:
 			iNdEx = preIndex
 			skippy, err := skipFees(dAtA[iNdEx:])
@@ -1053,6 +2982,324 @@ func (m *QueryParamsResponse) Unmarshal(dAtA []byte) error {
 				return io.ErrUnexpectedEOF
 			}
 			if err := m.Params.Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
+				return err
+			}
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipFees(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthFees
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *QueryFeeProposalRequest) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowFees
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: QueryFeeProposalRequest: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: QueryFeeProposalRequest: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Denom", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowFees
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthFees
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthFees
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Denom = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipFees(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthFees
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *QueryFeeProposalResponse) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowFees
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: QueryFeeProposalResponse: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: QueryFeeProposalResponse: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Proposal", wireType)
+			}
+			var msglen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowFees
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				msglen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if msglen < 0 {
+				return ErrInvalidLengthFees
+			}
+			postIndex := iNdEx + msglen
+			if postIndex < 0 {
+				return ErrInvalidLengthFees
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			if err := m.Proposal.Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
+				return err
+			}
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipFees(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthFees
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *QueryFeeProposalsRequest) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowFees
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: QueryFeeProposalsRequest: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: QueryFeeProposalsRequest: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Status", wireType)
+			}
+			m.Status = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowFees
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.Status |= FeeProposalStatus(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		default:
+			iNdEx = preIndex
+			skippy, err := skipFees(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthFees
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *QueryFeeProposalsResponse) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowFees
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: QueryFeeProposalsResponse: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: QueryFeeProposalsResponse: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Proposals", wireType)
+			}
+			var msglen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowFees
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				msglen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if msglen < 0 {
+				return ErrInvalidLengthFees
+			}
+			postIndex := iNdEx + msglen
+			if postIndex < 0 {
+				return ErrInvalidLengthFees
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Proposals = append(m.Proposals, FeeProposal{})
+			if err := m.Proposals[len(m.Proposals)-1].Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
 				return err
 			}
 			iNdEx = postIndex

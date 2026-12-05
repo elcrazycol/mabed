@@ -347,12 +347,6 @@ func NewSimApp(
 		app.BankKeeper,
 		authority,
 	)
-	app.FeesKeeper = feeskeeper.NewKeeper(
-		appCodec,
-		runtime.NewKVStoreService(keys[feestypes.StoreKey]),
-		app.BankKeeper,
-		authority,
-	)
 	app.AppsKeeper = appskeeper.NewKeeper(
 		appCodec,
 		runtime.NewKVStoreService(keys[appstypes.StoreKey]),
@@ -363,6 +357,13 @@ func NewSimApp(
 		runtime.NewKVStoreService(keys[tokenfactorytypes.StoreKey]),
 		app.BankKeeper,
 		app.AppsKeeper,
+		authority,
+	)
+	app.FeesKeeper = feeskeeper.NewKeeper(
+		appCodec,
+		runtime.NewKVStoreService(keys[feestypes.StoreKey]),
+		app.BankKeeper,
+		app.TokenFactoryKeeper,
 		authority,
 	)
 	// Freezes are enforced by the bank keeper on every send.

@@ -35,6 +35,14 @@ export function Layout() {
             </NavLink>
             <span className="tab tab--disabled">Токены</span>
             <span className="tab tab--disabled">Коллекции</span>
+            <NavLink
+              to="/operator"
+              className={({ isActive }) =>
+                `tab ${isActive ? "tab--active" : ""}`
+              }
+            >
+              Оператор
+            </NavLink>
           </nav>
 
           <div className="topbar__right">

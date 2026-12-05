@@ -86,7 +86,7 @@ log "app counters after two assets:"
   | grep '^{' | jq -c '.app | {denom_count, class_count}'
 
 log "freezing the app (operator)"
-CODE="$(wait_code "$BIN" tx apps set-status "$APP_ID" frozen --from alice "${txflags[@]}")"
+CODE="$(wait_code "$BIN" tx apps set-status "$APP_ID" frozen --from sdk-dev "${txflags[@]}")"
 [ "$CODE" = "0" ] || fail "freeze failed: $CODE"
 
 log "token creation inside a frozen app must fail with 1605"
@@ -97,7 +97,7 @@ CODE="$(wait_code "$BIN" tx tokenfactory create-denom "beans2$SUFFIX" \
 log "frozen app rejected with 1605"
 
 log "unfreezing the app"
-CODE="$(wait_code "$BIN" tx apps set-status "$APP_ID" active --from alice "${txflags[@]}")"
+CODE="$(wait_code "$BIN" tx apps set-status "$APP_ID" active --from sdk-dev "${txflags[@]}")"
 [ "$CODE" = "0" ] || fail "unfreeze failed: $CODE"
 
 log "token creation after unfreeze"

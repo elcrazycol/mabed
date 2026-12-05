@@ -26,13 +26,16 @@ The key is the public `sdk-dev` key created by the devnet script.
 - Create a token from the app screen (name, symbol, decimals, denom).
 - Create an NFT collection and mint NFTs into it.
 - Token detail: total supply, mint, burn, freeze and unfreeze accounts.
+- Fee allowlist: token admin proposes a price, operator approves it, then the
+  token can pay gas.
+- Operator console: fee proposals, history, app freeze/unfreeze.
 - `make dashboard` binds to <http://127.0.0.1:5173>.
 
 ## Next
 
-- Freeze/unfreeze an app (operator key).
 - Token and collection list tabs in the top bar.
 - Raw transaction playground.
+- Token detail: change admin, update metadata.
 - Freeze/unfreeze an app (operator key).
 - Raw transaction playground.
 

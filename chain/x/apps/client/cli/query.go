@@ -20,7 +20,7 @@ func GetQueryCmd() *cobra.Command {
 		SuggestionsMinimumDistance: 2,
 		RunE:                       client.ValidateCmd,
 	}
-	cmd.AddCommand(CmdQueryApp(), CmdQueryAppsByOwner(), CmdQueryParams())
+	cmd.AddCommand(CmdQueryApp(), CmdQueryAppsByOwner(), CmdQueryApps(), CmdQueryParams())
 	return cmd
 }
 
@@ -60,6 +60,38 @@ func CmdQueryAppsByOwner() *cobra.Command {
 				return err
 			}
 			res, err := types.NewQueryClient(clientCtx).AppsByOwner(context.Background(), &types.QueryAppsByOwnerRequest{Owner: owner})
+			if err != nil {
+				return err
+			}
+			return clientCtx.PrintProto(res)
+		},
+	}
+	flags.AddQueryFlagsToCmd(cmd)
+	return cmd
+}
+
+func CmdQueryApps() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:   "list [active|frozen]",
+		Short: "List all app namespaces",
+		Args:  cobra.MaximumNArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			clientCtx, err := client.GetClientQueryContext(cmd)
+			if err != nil {
+				return err
+			}
+			status := types.APP_STATUS_UNSPECIFIED
+			if len(args) == 1 {
+				switch args[0] {
+				case "active":
+					status = types.APP_STATUS_ACTIVE
+				case "frozen":
+					status = types.APP_STATUS_FROZEN
+				default:
+					return types.ErrInvalidStatus.Wrap("use active or frozen")
+				}
+			}
+			res, err := types.NewQueryClient(clientCtx).Apps(context.Background(), &types.QueryAppsRequest{Status: status})
 			if err != nil {
 				return err
 			}

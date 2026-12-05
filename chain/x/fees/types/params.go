@@ -2,18 +2,25 @@ package types
 
 import (
 	"cosmossdk.io/math"
+	sdk "github.com/cosmos/cosmos-sdk/types"
 )
 
 func DefaultParams() Params {
 	return Params{
 		FeeTokens:  []FeeToken{},
 		MaxFeeUmbd: DefaultMaxFeeUmbd,
+		Operator:   "",
 	}
 }
 
 func (p Params) Validate() error {
 	if _, err := math.LegacyNewDecFromStr(p.MaxFeeUmbd); err != nil {
 		return ErrInvalidFeeTable.Wrapf("max_fee_umbd: %v", err)
+	}
+	if p.Operator != "" {
+		if _, err := sdk.AccAddressFromBech32(p.Operator); err != nil {
+			return ErrInvalidFeeTable.Wrapf("operator: %v", err)
+		}
 	}
 	seen := make(map[string]struct{}, len(p.FeeTokens))
 	for _, token := range p.FeeTokens {
