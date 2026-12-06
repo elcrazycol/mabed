@@ -9,6 +9,7 @@ import {
   Bip39,
   EnglishMnemonic,
   Secp256k1,
+  ripemd160,
   Slip10,
   Slip10Curve,
   sha256,
@@ -34,7 +35,10 @@ import {
 
 import {
   MsgCreateAccount,
+  MsgSetGuardians,
   QueryClientImpl as AccountsQueryClient,
+  type Account as AccountInfo,
+  type Guardians as GuardianPolicy,
 } from "./gen/mabed/accounts/v1/accounts.ts";
 import {
   EscrowStatus,
@@ -93,6 +97,7 @@ export const DEFAULT_RPC = "http://127.0.0.1:26657";
 
 export const TYPE_URL = {
   createAccount: "/mabed.accounts.v1.MsgCreateAccount",
+  setGuardians: "/mabed.accounts.v1.MsgSetGuardians",
   transfer: "/mabed.payments.v1.MsgTransfer",
   createIntent: "/mabed.payments.v1.MsgCreateIntent",
   payIntent: "/mabed.payments.v1.MsgPayIntent",
@@ -128,6 +133,10 @@ export function mabedRegistry(): Registry {
   registry.register(
     TYPE_URL.createAccount,
     MsgCreateAccount as unknown as GeneratedType,
+  );
+  registry.register(
+    TYPE_URL.setGuardians,
+    MsgSetGuardians as unknown as GeneratedType,
   );
   registry.register(TYPE_URL.transfer, MsgTransfer as unknown as GeneratedType);
   registry.register(TYPE_URL.createIntent, MsgCreateIntent as unknown as GeneratedType);
@@ -270,6 +279,27 @@ export async function createAccount(
   return ctx.client.signAndBroadcast(
     ctx.address,
     [{ typeUrl: TYPE_URL.createAccount, value: msg }],
+    fee,
+  );
+}
+
+/**
+ * Replaces the account's guardian policy. The authority is the account itself,
+ * so the active key must sign the transaction.
+ */
+export async function setGuardians(
+  ctx: MabedContext,
+  guardians: GuardianPolicy,
+  fee: StdFee = defaultFee(),
+): Promise<DeliverTxResponse> {
+  const msg = {
+    authority: fromBech32(ctx.address).data,
+    account: fromBech32(ctx.address).data,
+    guardians,
+  };
+  return ctx.client.signAndBroadcast(
+    ctx.address,
+    [{ typeUrl: TYPE_URL.setGuardians, value: msg }],
     fee,
   );
 }
@@ -1025,6 +1055,11 @@ export function addressFromBytes(bytes: Uint8Array, prefix = "mbd"): string {
   return toBech32(prefix, bytes);
 }
 
+/** Converts a compressed secp256k1 public key to its account address. */
+export function addressFromPubkey(pubkey: Uint8Array, prefix = "mbd"): string {
+  return toBech32(prefix, ripemd160(sha256(pubkey)));
+}
+
 /**
  * Module account address, matching cosmos-sdk's authtypes.NewModuleAddress:
  * the first 20 bytes of SHA256(moduleName), not the pubkey hash.
@@ -1035,6 +1070,7 @@ export function moduleAddress(moduleName: string, prefix = "mbd"): string {
 }
 
 // Public types used by the dashboard and other clients.
+export type { Account as AccountInfo, Guardians as GuardianPolicy } from "./gen/mabed/accounts/v1/accounts.ts";
 export type { App as AppInfo, Params as AppParams } from "./gen/mabed/apps/v1/apps.ts";
 export type { Name as NameInfo } from "./gen/mabed/names/v1/names.ts";
 export type { DenomInfo as TokenInfo } from "./gen/mabed/tokenfactory/v1/tokenfactory.ts";
