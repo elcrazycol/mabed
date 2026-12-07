@@ -9,6 +9,7 @@ import {
   Bip39,
   EnglishMnemonic,
   Secp256k1,
+  Secp256k1Signature,
   ripemd160,
   Slip10,
   Slip10Curve,
@@ -19,7 +20,10 @@ import { fromBech32, toBech32, toHex } from "@cosmjs/encoding";
 import {
   DirectSecp256k1HdWallet,
   Registry,
+  type AccountData,
+  type DirectSignResponse,
   type GeneratedType,
+  type OfflineDirectSigner,
 } from "@cosmjs/proto-signing";
 import {
   QueryClient as StargateQueryClient,
@@ -34,7 +38,10 @@ import {
 } from "@cosmjs/stargate";
 
 import {
+  MsgCancelRecovery,
   MsgCreateAccount,
+  MsgExecuteRecovery,
+  MsgInitiateRecovery,
   MsgSetGuardians,
   QueryClientImpl as AccountsQueryClient,
   type Account as AccountInfo,
@@ -98,6 +105,9 @@ export const DEFAULT_RPC = "http://127.0.0.1:26657";
 export const TYPE_URL = {
   createAccount: "/mabed.accounts.v1.MsgCreateAccount",
   setGuardians: "/mabed.accounts.v1.MsgSetGuardians",
+  initiateRecovery: "/mabed.accounts.v1.MsgInitiateRecovery",
+  executeRecovery: "/mabed.accounts.v1.MsgExecuteRecovery",
+  cancelRecovery: "/mabed.accounts.v1.MsgCancelRecovery",
   transfer: "/mabed.payments.v1.MsgTransfer",
   createIntent: "/mabed.payments.v1.MsgCreateIntent",
   payIntent: "/mabed.payments.v1.MsgPayIntent",
@@ -137,6 +147,18 @@ export function mabedRegistry(): Registry {
   registry.register(
     TYPE_URL.setGuardians,
     MsgSetGuardians as unknown as GeneratedType,
+  );
+  registry.register(
+    TYPE_URL.initiateRecovery,
+    MsgInitiateRecovery as unknown as GeneratedType,
+  );
+  registry.register(
+    TYPE_URL.executeRecovery,
+    MsgExecuteRecovery as unknown as GeneratedType,
+  );
+  registry.register(
+    TYPE_URL.cancelRecovery,
+    MsgCancelRecovery as unknown as GeneratedType,
   );
   registry.register(TYPE_URL.transfer, MsgTransfer as unknown as GeneratedType);
   registry.register(TYPE_URL.createIntent, MsgCreateIntent as unknown as GeneratedType);
@@ -181,6 +203,12 @@ export interface ConnectOptions {
   rpc?: string;
   mnemonic: string;
   prefix?: string;
+  /**
+   * Sign as this address instead of the one derived from the mnemonic. Used
+   * after on-chain key rotation, where the account address stays stable but
+   * the active key changes.
+   */
+  signingAddress?: string;
 }
 
 /** Connects a signing client with Mabed message types registered. */
@@ -189,12 +217,38 @@ export async function connectMabed(options: ConnectOptions): Promise<MabedContex
     prefix: options.prefix ?? "mbd",
   });
   const [account] = await wallet.getAccounts();
+  const signingAddress = options.signingAddress ?? account.address;
+  let signer: OfflineDirectSigner = wallet;
+  if (signingAddress !== account.address) {
+    const signerAccount: AccountData = {
+      address: signingAddress,
+      algo: account.algo,
+      pubkey: account.pubkey,
+    };
+    signer = {
+      getAccounts: async () => [signerAccount],
+      signDirect: async (
+        _signerAddress: string,
+        signDoc,
+      ): Promise<DirectSignResponse> => {
+        // The account lives at signingAddress, but the transaction is signed by
+        // the current (rotated) key derived from the mnemonic.
+        const signed = await wallet.signDirect(account.address, signDoc);
+        return { signed: signed.signed, signature: signed.signature };
+      },
+    };
+  }
   const client = await SigningStargateClient.connectWithSigner(
     options.rpc ?? DEFAULT_RPC,
-    wallet,
+    signer,
     { registry: mabedRegistry() },
   );
-  return { wallet, client, address: account.address, mnemonic: options.mnemonic };
+  return {
+    wallet,
+    client,
+    address: signingAddress,
+    mnemonic: options.mnemonic,
+  };
 }
 
 /** Compressed secp256k1 public key for the standard Cosmos derivation path. */
@@ -300,6 +354,140 @@ export async function setGuardians(
   return ctx.client.signAndBroadcast(
     ctx.address,
     [{ typeUrl: TYPE_URL.setGuardians, value: msg }],
+    fee,
+  );
+}
+
+/** Canonical bytes a guardian signs to approve a recovery (matches x/accounts). */
+export function recoverySignBytes(
+  account: string,
+  newPubkey: Uint8Array,
+  recoveryId: Uint8Array,
+): Uint8Array {
+  const prefix = new TextEncoder().encode("mabed/accounts/v1/recovery");
+  const fields = [fromBech32(account).data, newPubkey, recoveryId];
+  const size =
+    prefix.length +
+    fields.reduce((total, field) => total + 4 + field.length, 0);
+  const out = new Uint8Array(size);
+  let offset = 0;
+  out.set(prefix, offset);
+  offset += prefix.length;
+  for (const field of fields) {
+    new DataView(out.buffer).setUint32(offset, field.length, false);
+    offset += 4;
+    out.set(field, offset);
+    offset += field.length;
+  }
+  return out;
+}
+
+export interface RecoveryApprovalInput {
+  guardianPubkey: Uint8Array;
+  signature: Uint8Array;
+}
+
+/** Signs a recovery request with the wallet's active key. */
+export async function signRecoveryApproval(
+  mnemonic: string,
+  account: string,
+  newPubkey: Uint8Array,
+  recoveryId: Uint8Array,
+): Promise<RecoveryApprovalInput> {
+  const seed = await Bip39.mnemonicToSeed(new EnglishMnemonic(mnemonic));
+  const { privkey } = Slip10.derivePath(
+    Slip10Curve.Secp256k1,
+    seed,
+    stringToPath("m/44'/118'/0'/0/0"),
+  );
+  const { pubkey } = Secp256k1.makeKeypair(privkey);
+  const hash = sha256(recoverySignBytes(account, newPubkey, recoveryId));
+  const signature = Secp256k1.createSignature(hash, privkey);
+  return {
+    guardianPubkey: Secp256k1.compressPubkey(pubkey),
+    signature: new Secp256k1Signature(signature.r(), signature.s()).toFixedLength(),
+  };
+}
+
+/** Verifies a guardian approval without touching the chain. */
+export function verifyRecoveryApproval(
+  account: string,
+  newPubkey: Uint8Array,
+  recoveryId: Uint8Array,
+  approval: RecoveryApprovalInput,
+): boolean {
+  try {
+    const hash = sha256(recoverySignBytes(account, newPubkey, recoveryId));
+    return Secp256k1.verifySignature(
+      Secp256k1Signature.fromFixedLength(approval.signature),
+      hash,
+      approval.guardianPubkey,
+    );
+  } catch {
+    return false;
+  }
+}
+
+export interface InitiateRecoveryOptions {
+  account: string;
+  newPubkey: Uint8Array;
+  recoveryId: Uint8Array;
+  approvals: RecoveryApprovalInput[];
+  fee?: StdFee;
+}
+
+/** Starts a guardian-approved key rotation. The sender pays the fee. */
+export async function initiateRecovery(
+  ctx: MabedContext,
+  options: InitiateRecoveryOptions,
+): Promise<DeliverTxResponse> {
+  const msg = {
+    sender: fromBech32(ctx.address).data,
+    account: fromBech32(options.account).data,
+    newPubkey: options.newPubkey,
+    recoveryId: options.recoveryId,
+    approvals: options.approvals.map((approval) => ({
+      guardianPubkey: approval.guardianPubkey,
+      signature: approval.signature,
+    })),
+  };
+  return ctx.client.signAndBroadcast(
+    ctx.address,
+    [{ typeUrl: TYPE_URL.initiateRecovery, value: msg }],
+    options.fee ?? defaultFee(),
+  );
+}
+
+/** Executes a pending recovery after its timelock. */
+export async function executeRecovery(
+  ctx: MabedContext,
+  account: string,
+  fee: StdFee = defaultFee(),
+): Promise<DeliverTxResponse> {
+  const msg = {
+    sender: fromBech32(ctx.address).data,
+    account: fromBech32(account).data,
+  };
+  return ctx.client.signAndBroadcast(
+    ctx.address,
+    [{ typeUrl: TYPE_URL.executeRecovery, value: msg }],
+    fee,
+  );
+}
+
+/** Cancels a pending recovery as the account authority. */
+export async function cancelRecovery(
+  ctx: MabedContext,
+  account: string,
+  fee: StdFee = defaultFee(),
+): Promise<DeliverTxResponse> {
+  const msg = {
+    authority: fromBech32(ctx.address).data,
+    account: fromBech32(account).data,
+  };
+  return ctx.client.signAndBroadcast(
+    ctx.address,
+    [{ typeUrl: TYPE_URL.cancelRecovery, value: msg }],
     fee,
   );
 }
