@@ -19,6 +19,19 @@ and signed indexer webhooks.
 pnpm add @mabed/sdk
 ```
 
+### CosmJS and `@scure/base`
+
+CosmJS 0.39 calls `bech32.decode(..., Infinity)`, which `@scure/base` 2.4
+rejects. Pin the last compatible release in your app until CosmJS fixes the
+call:
+
+```json
+{
+  "pnpm": { "overrides": { "@scure/base": "2.0.0" } },
+  "overrides": { "@scure/base": "2.0.0" }
+}
+```
+
 ## Quick start
 
 ```ts
