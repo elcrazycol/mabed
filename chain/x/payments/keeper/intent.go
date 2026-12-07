@@ -155,6 +155,7 @@ func (k Keeper) CreateIntent(
 	amount sdk.Coins,
 	memo, metadata, orderID, appID string,
 	ttlSeconds uint64,
+	instant bool,
 ) (types.PaymentIntent, error) {
 	params := k.GetParams(ctx)
 	if err := (&types.MsgCreateIntent{
@@ -166,6 +167,7 @@ func (k Keeper) CreateIntent(
 		OrderId:    orderID,
 		AppId:      appID,
 		TtlSeconds: ttlSeconds,
+		Instant:    instant,
 	}).ValidateBasic(); err != nil {
 		return types.PaymentIntent{}, err
 	}
@@ -191,6 +193,7 @@ func (k Keeper) CreateIntent(
 		Metadata:  metadata,
 		OrderId:   orderID,
 		AppId:     appID,
+		Instant:   instant,
 		Status:    types.INTENT_STATUS_OPEN,
 		CreatedAt: now,
 		ExpiresAt: now + int64(ttlSeconds),
@@ -209,6 +212,7 @@ func (k Keeper) CreateIntent(
 		sdk.NewAttribute("memo", memo),
 		sdk.NewAttribute("metadata", metadata),
 		sdk.NewAttribute("expires_at", fmt.Sprintf("%d", intent.ExpiresAt)),
+		sdk.NewAttribute("instant", fmt.Sprintf("%t", intent.Instant)),
 	))
 	return intent, nil
 }
@@ -236,6 +240,51 @@ func (k Keeper) PayIntent(ctx sdk.Context, payer sdk.AccAddress, intentID string
 	if !coins.Equal(intent.Amount) {
 		return 0, types.ErrAmountMismatch.Wrapf("expected %s", intent.Amount.String())
 	}
+
+	if intent.Instant {
+		// Route through the payments module and release in the same transaction.
+		// The final balances are direct, while the indexer keeps the internal
+		// module hops out of user-facing transfer history.
+		if err := k.bankKeeper.SendCoins(ctx, payer, k.moduleAddress, coins); err != nil {
+			return 0, err
+		}
+		if err := k.bankKeeper.SendCoins(ctx, k.moduleAddress, intent.Payee, coins); err != nil {
+			return 0, err
+		}
+		intent.Status = types.INTENT_STATUS_SETTLED
+		intent.Payer = payer
+		intent.PaidAt = now
+		intent.SettledAt = now
+		if err := k.putIntent(ctx, &intent); err != nil {
+			return 0, err
+		}
+		height := uint64(ctx.BlockHeight())
+		ctx.EventManager().EmitEvent(intentEvent(
+			"mabed.payments.v1.intent_paid",
+			sdk.NewAttribute("intent_id", intent.IntentId),
+			sdk.NewAttribute("payer", payer.String()),
+			sdk.NewAttribute("payee", intent.Payee.String()),
+			sdk.NewAttribute("amount", coins.String()),
+			sdk.NewAttribute("order_id", intent.OrderId),
+			sdk.NewAttribute("app_id", intent.AppId),
+			sdk.NewAttribute("memo", intent.Memo),
+			sdk.NewAttribute("metadata", intent.Metadata),
+			sdk.NewAttribute("height", fmt.Sprintf("%d", height)),
+			sdk.NewAttribute("instant", "true"),
+		))
+		ctx.EventManager().EmitEvent(intentEvent(
+			"mabed.payments.v1.intent_settled",
+			sdk.NewAttribute("intent_id", intent.IntentId),
+			sdk.NewAttribute("payee", intent.Payee.String()),
+			sdk.NewAttribute("payer", payer.String()),
+			sdk.NewAttribute("amount", coins.String()),
+			sdk.NewAttribute("order_id", intent.OrderId),
+			sdk.NewAttribute("app_id", intent.AppId),
+			sdk.NewAttribute("instant", "true"),
+		))
+		return height, nil
+	}
+
 	if err := k.bankKeeper.SendCoins(ctx, payer, k.moduleAddress, coins); err != nil {
 		return 0, err
 	}

@@ -743,6 +743,8 @@ export interface CreateIntentOptions {
   ttlSeconds?: number;
   /** Restricts payment to a single address. */
   payer?: string;
+  /** Releases the payment to the payee immediately instead of holding it. */
+  instant?: boolean;
   fee?: StdFee;
 }
 
@@ -760,6 +762,7 @@ export async function createIntent(
     orderId: options.orderId,
     appId: options.appId ?? "",
     ttlSeconds: options.ttlSeconds ?? 3600,
+    instant: options.instant ?? false,
   };
   const response = await ctx.client.signAndBroadcast(
     ctx.address,
@@ -776,7 +779,10 @@ export interface PayIntentOptions {
   fee?: StdFee;
 }
 
-/** Pays an intent. Funds are held by the module until the payee settles or refunds. */
+/**
+ * Pays an intent. Instant intents release the funds to the payee immediately;
+ * regular intents are held by the module until the payee settles or refunds.
+ */
 export async function payIntent(
   ctx: MabedContext,
   options: PayIntentOptions,

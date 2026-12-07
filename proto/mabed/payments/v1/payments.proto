@@ -80,6 +80,9 @@ message PaymentIntent {
   int64 paid_at = 12;
   int64 settled_at = 13;
   int64 refunded_at = 14;
+  // instant means the payment is released to the payee immediately instead of
+  // being held by the module until a separate settle.
+  bool instant = 15;
 }
 
 message MsgCreateIntent {
@@ -94,6 +97,8 @@ message MsgCreateIntent {
   string order_id = 6;
   string app_id = 7;
   uint64 ttl_seconds = 8;
+  // instant settles the payment to the payee as soon as it is paid.
+  bool instant = 9;
 }
 
 message MsgCreateIntentResponse {

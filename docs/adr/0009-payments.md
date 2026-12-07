@@ -24,18 +24,21 @@ three sets of boilerplate, genesis handlers and CLI plumbing for one domain.
 1. Extend `x/payments` instead of adding `x/escrow` and `x/mandate`. The module
    already owns transfers and order-id idempotency; intents, escrows and
    mandates are more states of the same domain.
-2. Funds for open intents and funded escrows sit in the **payments module
-   account**. Settlement and refund are keeper sends from that account, so the
-   merchant cannot spend a payment before confirming it and a failed delivery
-   can always be returned.
+2. Intents can be **instant** or **held**. Instant intents move funds through
+   the payments module and release them to the payee in the same transaction;
+   they are the consumer default and never show as a user-facing transfer.
+   Held intents and funded escrows keep the money in the **payments module
+   account** until settlement or refund, so a merchant cannot spend a payment
+   before confirming it and a failed delivery can always be returned.
 3. IDs are **deterministic**: `sha256(payee || order_id)` for an intent,
    `sha256(payer || order_id)` for an escrow, `sha256(owner || order_id)` for a
    mandate, truncated to 16 bytes and prefixed (`pi_`, `es_`, `mn_`). Repeating
    a create with the same order id returns the existing object instead of
    duplicating it or double-charging.
-4. **Intent**: `OPEN → PAID → SETTLED | REFUNDED`, plus `EXPIRED` and
-   `CANCELLED`. Paying requires the exact amount; the payee settles or refunds
-   a paid intent; an unpaid intent expires at `expires_at`.
+4. **Intent**: instant intents go `OPEN → SETTLED` when paid; held intents go
+   `OPEN → PAID → SETTLED | REFUNDED`, plus `EXPIRED` and `CANCELLED`.
+   Paying requires the exact amount; held intents are settled or refunded by
+   the payee; an unpaid intent expires at `expires_at`.
 5. **Escrow**: `FUNDED → RELEASED | REFUNDED | EXPIRED`. The payer releases.
    The payee may refund at any time; the payer may refund after expiry. At
    `expires_at` the block handler returns the money automatically.
@@ -60,15 +63,15 @@ Positive:
 
 - One module, one genesis, one set of errors; the state machines are readable
   and testable.
-- A retried request cannot double-charge, and a paid intent can be refunded
-  before the merchant settles.
+- A retried request cannot double-charge. Instant invoices need no second
+  confirmation step; held intents can still be refunded before settlement.
 - Merchants get a real checkout primitive without a contract or an oracle.
 - No VM, no scheduler, no off-chain signer: the chain enforces the limits.
 
 Negative:
 
-- Custody: while an intent is paid or an escrow is funded, the module account
-  holds user money. This is a legal and operational responsibility, called out
+- Custody remains for held intents, funded escrows and mandates; instant
+  invoices avoid it. This is a legal and operational responsibility, called out
   in the plan's risk table.
 - A mandate is pull-based. Merchants must trigger charges; true push
   subscriptions would need an epoch/scheduler and are deliberately out of

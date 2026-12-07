@@ -37,6 +37,7 @@ func (s msgServer) CreateIntent(goCtx context.Context, msg *types.MsgCreateInten
 		msg.OrderId,
 		msg.AppId,
 		msg.TtlSeconds,
+		msg.Instant,
 	)
 	if err != nil {
 		return nil, err

@@ -260,6 +260,11 @@ export interface PaymentIntent {
   paidAt: number;
   settledAt: number;
   refundedAt: number;
+  /**
+   * instant means the payment is released to the payee immediately instead of
+   * being held by the module until a separate settle.
+   */
+  instant: boolean;
 }
 
 export interface MsgCreateIntent {
@@ -272,6 +277,8 @@ export interface MsgCreateIntent {
   orderId: string;
   appId: string;
   ttlSeconds: number;
+  /** instant settles the payment to the payee as soon as it is paid. */
+  instant: boolean;
 }
 
 export interface MsgCreateIntentResponse {
@@ -1007,6 +1014,7 @@ function createBasePaymentIntent(): PaymentIntent {
     paidAt: 0,
     settledAt: 0,
     refundedAt: 0,
+    instant: false,
   };
 }
 
@@ -1053,6 +1061,9 @@ export const PaymentIntent = {
     }
     if (message.refundedAt !== 0) {
       writer.uint32(112).int64(message.refundedAt);
+    }
+    if (message.instant !== false) {
+      writer.uint32(120).bool(message.instant);
     }
     return writer;
   },
@@ -1162,6 +1173,13 @@ export const PaymentIntent = {
 
           message.refundedAt = longToNumber(reader.int64() as Long);
           continue;
+        case 15:
+          if (tag !== 120) {
+            break;
+          }
+
+          message.instant = reader.bool();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -1187,6 +1205,7 @@ export const PaymentIntent = {
       paidAt: isSet(object.paidAt) ? globalThis.Number(object.paidAt) : 0,
       settledAt: isSet(object.settledAt) ? globalThis.Number(object.settledAt) : 0,
       refundedAt: isSet(object.refundedAt) ? globalThis.Number(object.refundedAt) : 0,
+      instant: isSet(object.instant) ? globalThis.Boolean(object.instant) : false,
     };
   },
 
@@ -1234,6 +1253,9 @@ export const PaymentIntent = {
     if (message.refundedAt !== 0) {
       obj.refundedAt = Math.round(message.refundedAt);
     }
+    if (message.instant !== false) {
+      obj.instant = message.instant;
+    }
     return obj;
   },
 
@@ -1256,6 +1278,7 @@ export const PaymentIntent = {
     message.paidAt = object.paidAt ?? 0;
     message.settledAt = object.settledAt ?? 0;
     message.refundedAt = object.refundedAt ?? 0;
+    message.instant = object.instant ?? false;
     return message;
   },
 };
@@ -1270,6 +1293,7 @@ function createBaseMsgCreateIntent(): MsgCreateIntent {
     orderId: "",
     appId: "",
     ttlSeconds: 0,
+    instant: false,
   };
 }
 
@@ -1298,6 +1322,9 @@ export const MsgCreateIntent = {
     }
     if (message.ttlSeconds !== 0) {
       writer.uint32(64).uint64(message.ttlSeconds);
+    }
+    if (message.instant !== false) {
+      writer.uint32(72).bool(message.instant);
     }
     return writer;
   },
@@ -1365,6 +1392,13 @@ export const MsgCreateIntent = {
 
           message.ttlSeconds = longToNumber(reader.uint64() as Long);
           continue;
+        case 9:
+          if (tag !== 72) {
+            break;
+          }
+
+          message.instant = reader.bool();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -1384,6 +1418,7 @@ export const MsgCreateIntent = {
       orderId: isSet(object.orderId) ? globalThis.String(object.orderId) : "",
       appId: isSet(object.appId) ? globalThis.String(object.appId) : "",
       ttlSeconds: isSet(object.ttlSeconds) ? globalThis.Number(object.ttlSeconds) : 0,
+      instant: isSet(object.instant) ? globalThis.Boolean(object.instant) : false,
     };
   },
 
@@ -1413,6 +1448,9 @@ export const MsgCreateIntent = {
     if (message.ttlSeconds !== 0) {
       obj.ttlSeconds = Math.round(message.ttlSeconds);
     }
+    if (message.instant !== false) {
+      obj.instant = message.instant;
+    }
     return obj;
   },
 
@@ -1429,6 +1467,7 @@ export const MsgCreateIntent = {
     message.orderId = object.orderId ?? "";
     message.appId = object.appId ?? "";
     message.ttlSeconds = object.ttlSeconds ?? 0;
+    message.instant = object.instant ?? false;
     return message;
   },
 };
