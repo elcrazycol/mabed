@@ -1,14 +1,49 @@
 {
   "name": "@mabed/sdk",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
+  "description": "TypeScript SDK for the Mabed chain: payments, intents, escrow, mandates, names, tokens, NFTs and webhooks.",
+  "license": "MIT",
   "type": "module",
-  "description": "TypeScript SDK for the Mabed chain.",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "mabed",
+    "cosmos",
+    "sdk",
+    "payments",
+    "intents",
+    "webhooks",
+    "web3"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
+    "build": "tsup && node scripts/fix-types.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test src/*.test.ts",
+    "prepublishOnly": "pnpm typecheck && pnpm test && pnpm build",
+    "pack:check": "pnpm build && pnpm pack",
     "transfer": "tsx --env-file-if-exists=.env examples/transfer.ts",
     "checkout": "tsx --env-file-if-exists=.env examples/checkout.ts",
     "gen": "./scripts/gen-proto.sh",
-    "typecheck": "tsc --noEmit",
     "token-demo": "tsx --env-file-if-exists=.env examples/token.ts",
     "nft-demo": "tsx --env-file-if-exists=.env examples/nft.ts",
     "app-demo": "tsx --env-file-if-exists=.env examples/app.ts",
@@ -21,18 +56,14 @@
     "@cosmjs/proto-signing": "^0.39.0",
     "@cosmjs/stargate": "^0.39.0",
     "@cosmjs/tendermint-rpc": "^0.39.0",
-    "long": "^5.3.2",
     "protobufjs": "^7.6.6"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
+    "long": "^5.3.2",
     "ts-proto": "1.181.2",
+    "tsup": "^8.5.1",
     "tsx": "^4.23.15",
     "typescript": "^5.9.0"
-  },
-  "main": "./src/index.ts",
-  "types": "./src/index.ts",
-  "exports": {
-    ".": "./src/index.ts"
   }
 }

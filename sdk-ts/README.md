@@ -1,46 +1,249 @@
 # @mabed/sdk
 
-Typed TypeScript client for Mabed. It registers the chain's custom messages on
-top of CosmJS, so you can keep using `SigningStargateClient`.
+Typed TypeScript client for the Mabed chain. It registers the chain's custom
+messages on top of [CosmJS](https://github.com/cosmos/cosmjs), so you can keep
+using `SigningStargateClient` and the wallet primitives you already know.
+
+The SDK covers accounts and `@names`, payments with idempotent order ids,
+instant intents, escrow, subscription mandates, tokens, NFTs, apps, recovery,
+and signed indexer webhooks.
+
+- Node 18+, Bun, Deno, browsers and edge runtimes (ESM).
+- Amount helpers for the chain's six-decimal assets.
+- Webhook signature verification via WebCrypto.
+- Wallet deep-link builders for payments and subscriptions.
+
+## Install
+
+```bash
+pnpm add @mabed/sdk
+```
 
 ## Quick start
 
-```bash
-pnpm install
-pnpm gen        # regenerate src/gen from ../proto (protoc required)
-```
-
 ```ts
-import { connectMabed, createAccount, transfer } from "@mabed/sdk";
+import { connectMabed, transfer, waitForTx } from "@mabed/sdk";
 
 const ctx = await connectMabed({
   rpc: "http://127.0.0.1:26657",
-  mnemonic: "your twelve words",
+  mnemonic: process.env.MABED_MNEMONIC!,
 });
 
-// Signup: creates the protocol account for this key. Idempotent from the
-// caller's point of view: a second call returns code 1101 ("already exists").
-const signup = await createAccount(ctx);
-if (signup.code !== 0 && signup.code !== 1101) {
-  throw new Error(signup.rawLog);
-}
-
-// Pay with an order id. The same id cannot be used twice by the same sender.
-const payment = await transfer(ctx, {
+// `orderId` is an idempotency key: the same sender cannot pay it twice.
+const result = await transfer(ctx, {
   to: "mbd1...",
-  amount: "2500",
-  memo: "flat white",
+  amount: "8900000", // 8.9 MBD in base units
+  memo: "order 42",
   orderId: "order-42",
 });
-console.log(payment.code, payment.transactionHash);
+if (result.code !== 0) throw new Error(result.rawLog);
+
+await waitForTx(ctx.client, result.transactionHash);
+ctx.client.disconnect();
 ```
 
-## Token factory
+`connectMabed` accepts `rpc`, `mnemonic` (or a custom `signer`), and an optional
+`signingAddress`. The last one lets a rotated recovery key keep signing as the
+stable account address.
+
+## Amounts
+
+The chain uses integer base units (`umbd`, six decimals).
 
 ```ts
-import { connectMabed, createToken, mintToken, freezeToken } from "@mabed/sdk";
+import { formatUnits, parseUnits } from "@mabed/sdk";
 
-const ctx = await connectMabed({ rpc, mnemonic });
+formatUnits("8900000"); // "8.9"
+parseUnits("8.9"); // "8900000"
+```
+
+## Payments
+
+### Instant checkout
+
+A merchant creates an intent signed by its own key; the customer pays it from
+the wallet. Instant intents release funds to the payee in the same block.
+
+```ts
+import { buildIntentUri, createIntent } from "@mabed/sdk";
+
+const { intentId, response } = await createIntent(merchant, {
+  amount: parseUnits("12.90"),
+  orderId: `shop-${order.id}`,
+  memo: `Order ${order.number}`,
+  metadata: JSON.stringify({ items: order.items.length }),
+  instant: true,
+  ttlSeconds: 15 * 60,
+});
+if (response.code !== 0) throw new Error(response.rawLog);
+
+// Put this in a QR code or a button.
+const link = buildIntentUri(intentId); // mbd:pay?intent=pi_...
+```
+
+### Held intents and escrow
+
+Drop `instant: true` to hold funds in the module until the payee settles or
+refunds. Escrow is payer-funded and released by the payer:
+
+```ts
+import { createEscrow, releaseEscrow, refundEscrow } from "@mabed/sdk";
+
+const { escrowId } = await createEscrow(customer, {
+  payee: merchant.address,
+  amount: parseUnits("50"),
+  orderId: "rent-2026-12",
+});
+
+await releaseEscrow(customer, escrowId);
+// or, from the payee side:
+await refundEscrow(merchant, escrowId, "cancelled");
+```
+
+### Reading state
+
+Queries do not need a key:
+
+```ts
+import { connectMabedQueries } from "@mabed/sdk";
+
+const queries = await connectMabedQueries(rpc);
+const { intent } = await queries.payments.Intent({ intentId });
+console.log(intent?.status, intent?.amount);
+
+queries.disconnect();
+```
+
+## Subscriptions
+
+A mandate lets a payee pull funds up to a limit per period. Only the owner can
+create or revoke it; only the payee can charge it. Charges are idempotent by
+`orderId`.
+
+```ts
+import { createMandate, chargeMandate, revokeMandate } from "@mabed/sdk";
+
+const { mandateId } = await createMandate(customer, {
+  payee: merchant.address,
+  limitPerPeriod: parseUnits("39"),
+  periodSeconds: 30 * 24 * 60 * 60,
+  orderId: "club-anna",
+  memo: "BITE Club",
+});
+
+// Later, on the merchant side:
+await chargeMandate(merchant, {
+  mandateId,
+  amount: parseUnits("39"),
+  orderId: `club-${mandateId}-2026-12`,
+});
+
+// The customer can stop it at any time:
+await revokeMandate(customer, mandateId);
+```
+
+Hand the subscription to the wallet with a link:
+
+```ts
+import { buildSubscribeUri } from "@mabed/sdk";
+
+buildSubscribeUri({
+  payee: merchant.address,
+  limitPerPeriod: "39",
+  orderId: "club-anna",
+  memo: "BITE Club",
+});
+// mbd:subscribe?payee=...&limit=39&period=2592000&order=club-anna
+```
+
+## Webhooks
+
+The indexer can sign and deliver payment events to an HTTP endpoint, with
+retries, delivery logs and a test endpoint. Register one with the indexer
+client:
+
+```ts
+import { connectIndexer } from "@mabed/sdk";
+
+const indexer = connectIndexer("http://127.0.0.1:8088");
+const { webhook, secret } = await indexer.createWebhook({
+  url: "https://shop.example/api/webhooks/mabed",
+  events: ["payment.intent.paid", "payment.mandate.charged"],
+});
+console.log(webhook.id, secret);
+```
+
+Verify the raw body before parsing it:
+
+```ts
+import {
+  parseWebhookEvent,
+  verifyWebhookSignature,
+} from "@mabed/sdk";
+
+export async function POST(request: Request) {
+  const body = await request.text();
+  const valid = await verifyWebhookSignature({
+    secret: process.env.MABED_WEBHOOK_SECRET!,
+    timestamp: request.headers.get("x-mabed-timestamp") ?? "",
+    signature: request.headers.get("x-mabed-signature") ?? "",
+    body,
+  });
+  if (!valid) return new Response("bad signature", { status: 400 });
+
+  const event = parseWebhookEvent(body);
+  if (event.type === "payment.intent.paid") {
+    await markOrderPaid(event.data.order_id, event.data.amount);
+  }
+  return new Response("ok");
+}
+```
+
+Relevant headers: `X-Mabed-Event`, `X-Mabed-Event-Id`, `X-Mabed-Delivery`,
+`X-Mabed-Timestamp`, `X-Mabed-Signature` (`sha256=` HMAC over
+`<timestamp>.<raw body>`). Reply `2xx` quickly; the indexer retries failures.
+
+Events: `payment.intent.*`, `payment.escrow.*`, `payment.mandate.*` and
+`payment.transfer`. See `WEBHOOK_EVENT_TYPES` for the exact list.
+
+## Accounts, names and recovery
+
+```ts
+import {
+  addressToBytes,
+  claimName,
+  createAccount,
+  resolveName,
+  setGuardians,
+} from "@mabed/sdk";
+
+await createAccount(ctx); // idempotent; code 1101 means it already exists
+await claimName(ctx, "anna");
+const anna = await resolveName(queries, "anna");
+
+await setGuardians(ctx, {
+  keys: ["mbd1...", "mbd1...", "mbd1..."].map(addressToBytes),
+  threshold: 2,
+  timelockSeconds: 172800,
+});
+```
+
+Recovery is a two-step flow: guardians sign
+`RecoverySignBytes(account, newPubkey, recoveryId)`, the request is initiated,
+then executed after the timelock. Helpers: `signRecoveryApproval`,
+`verifyRecoveryApproval`, `initiateRecovery`, `executeRecovery`,
+`cancelRecovery`.
+
+## Tokens, NFTs and apps
+
+```ts
+import {
+  createApp,
+  createNftCollection,
+  createToken,
+  mintNft,
+  mintToken,
+} from "@mabed/sdk";
 
 const { denom } = await createToken(ctx, {
   subdenom: "coffee",
@@ -48,117 +251,47 @@ const { denom } = await createToken(ctx, {
   symbol: "COFFEE",
   decimals: 6,
 });
-
 await mintToken(ctx, { denom, amount: "1000000", recipient: ctx.address });
-await freezeToken(ctx, { denom, account: "mbd1...", frozen: true });
-```
-
-## NFT factory
-
-```ts
-import { connectMabed, createNftCollection, mintNft, transferNft } from "@mabed/sdk";
-
-const ctx = await connectMabed({ rpc, mnemonic });
 
 const { classId } = await createNftCollection(ctx, {
-  subdenom: "tickets",
-  name: "Event Tickets",
-  symbol: "TIX",
+  subdenom: "passes",
+  name: "Mabed Passes",
+  symbol: "PASS",
+  uri: "ipfs://...",
 });
-
-await mintNft(ctx, { classId, nftId: "ticket-1", recipient: ctx.address });
-await transferNft(ctx, { classId, nftId: "ticket-1", recipient: "mbd1..." });
-```
-
-## Names
-
-```ts
-import { claimName, releaseName, resolveName, nameOf } from "@mabed/sdk";
-
-const queries = await connectMabedQueries(rpc);
-
-await claimName(ctx, "@anna");
-const record = await resolveName(queries, "anna");
-const mine = await nameOf(queries, ctx.address);
-console.log(record?.name, record?.owner, mine?.name);
-```
-
-Names are on-chain (`x/names`), one per account, lowercase Latin, 3–20
-characters. `@` is optional on input and is never stored.
-
-## Indexer and webhooks
-
-```ts
-import { connectIndexer } from "@mabed/sdk";
-
-const indexer = connectIndexer("http://127.0.0.1:8088");
-await indexer.payments({ address: "mbd1..." });
-const stop = indexer.subscribe(
-  { types: ["payment.*"], address: "mbd1..." },
-  (event) => console.log(event.type, event.data),
-);
-```
-
-See `docs/indexer.md` for the REST surface, WebSocket filters and the HMAC
-webhook signature.
-
-## App namespaces
-
-```ts
-import { connectMabed, createApp, createToken } from "@mabed/sdk";
-
-const ctx = await connectMabed({ rpc, mnemonic });
+await mintNft(ctx, {
+  classId,
+  nftId: "1",
+  recipient: ctx.address,
+  uri: "ipfs://...",
+});
 
 const { appId } = await createApp(ctx, {
-  slug: "coffee",
-  name: "Coffee App",
-});
-
-await createToken(ctx, {
-  subdenom: "beans",
-  name: "Beans",
-  symbol: "BEAN",
-  appId, // links the token to the app and its quota
+  slug: "bite",
+  name: "BITE",
+  description: "Food court",
 });
 ```
 
-## What is covered
-
-- `connectMabed` — wallet + signing client with the Mabed registry.
-- `createAccount` — protocol account creation (requires a fee or a sponsor).
-- `transfer` — payment with memo and idempotent `orderId`.
-- `createToken`, `mintToken`, `burnToken`, `freezeToken`, `denomFor`.
-- `createNftCollection`, `mintNft`, `transferNft`, `burnNft`, `classIdFor`.
-- `createApp`, `updateApp`, `setAppStatus`, `appIdFor`.
-- `claimName`, `releaseName`, `resolveName`, `nameOf` — on-chain `@names`.
-- `connectIndexer` — history, balances, payment objects, webhooks, `subscribe`.
-- `waitForTx` — wait until a transaction is indexed.
-- `addressFromMnemonic`, `pubkeyFromMnemonic`, `addressFromBytes`, `moduleAddress`.
-
-## Not yet
-
-- **Signing as a rotated account.** CosmJS signs with the wallet's own address,
-  so the SDK covers the normal case (sender == wallet). Signing with a new key
-  on behalf of an old account is supported by the chain and the CLI
-  (`--from newkey --account mbd1...`), but not yet by this SDK.
-- **P-256 passkey signatures.** v0.1 uses secp256k1; the passkey is a local
-  unlock in the wallet. The on-chain verifier is Phase 6.
-
-## Devnet
-
-The examples use public, valueless keys:
+## Local development
 
 ```bash
-make dev            # repository root, terminal 1
-pnpm checkout       # signup, pay, receipt, duplicate rejected
-pnpm token-demo     # create, mint, transfer, freeze, unfreeze, burn
-pnpm nft-demo       # create collection, mint, transfer, burn
-pnpm app-demo       # create app, link token and collection
-pnpm transfer       # plain bank send through the same registry
+pnpm install
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm gen   # regenerate src/gen from ../proto (protoc required)
 ```
 
-## Note on `@scure/base`
+Examples run against a local devnet and indexer:
 
-`pnpm-workspace.yaml` pins `@scure/base` to `2.0.0`. CosmJS 0.39 passes
-`Infinity` as a bech32 limit, which newer `@scure/base` releases reject. Remove
-the pin once CosmJS fixes it.
+```bash
+make dev        # terminal 1
+make indexer    # terminal 2
+cd sdk-ts && pnpm payment-flow
+cd sdk-ts && pnpm webhook-demo
+```
+
+## License
+
+MIT
