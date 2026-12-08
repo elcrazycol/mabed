@@ -27,7 +27,7 @@ import {
   type EscrowInfo,
   type IntentInfo,
   type MandateInfo,
-} from "@mabed/sdk";
+} from "mabed-sdk";
 
 import {
   IconAlert,

@@ -11,7 +11,7 @@ import {
   type IndexerStatus,
   type WebhookDelivery,
   type WebhookEndpoint,
-} from "@mabed/sdk";
+} from "mabed-sdk";
 
 import {
   IconAlert,

@@ -13,7 +13,7 @@ import {
   type AppInfo,
   type NftCollectionInfo,
   type NftRecordInfo,
-} from "@mabed/sdk";
+} from "mabed-sdk";
 
 import {
   IconAlert,

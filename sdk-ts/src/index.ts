@@ -1,5 +1,5 @@
 /**
- * @mabed/sdk — a thin, typed client for the Mabed chain.
+ * mabed-sdk — a thin, typed client for the Mabed chain.
  *
  * It registers the custom message types on top of CosmJS, so a developer can
  * create a protocol account and send a payment with an order id from the same

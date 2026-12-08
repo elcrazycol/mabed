@@ -14,7 +14,7 @@ importers:
       '@cosmjs/encoding':
         specifier: ^0.39.0
         version: 0.39.0
-      '@mabed/sdk':
+      mabed-sdk:
         specifier: workspace:*
         version: link:../sdk-ts
       react:

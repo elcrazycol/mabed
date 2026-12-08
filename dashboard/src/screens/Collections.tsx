@@ -4,7 +4,7 @@ import {
   addressToBytes,
   type AppInfo,
   type NftCollectionInfo,
-} from "@mabed/sdk";
+} from "mabed-sdk";
 
 import {
   IconChevronRight,

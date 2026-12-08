@@ -22,10 +22,10 @@ jobs:
           cache-dependency-path: pnpm-lock.yaml
           registry-url: "https://registry.npmjs.org"
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @mabed/sdk typecheck
-      - run: pnpm --filter @mabed/sdk test
-      - run: pnpm --filter @mabed/sdk build
+      - run: pnpm --filter mabed-sdk typecheck
+      - run: pnpm --filter mabed-sdk test
+      - run: pnpm --filter mabed-sdk build
       - name: Publish
-        run: pnpm --filter @mabed/sdk publish --access public --no-git-checks --provenance
+        run: pnpm --filter mabed-sdk publish --access public --no-git-checks --provenance
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

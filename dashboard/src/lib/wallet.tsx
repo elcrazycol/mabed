@@ -13,7 +13,7 @@ import {
   connectMabedQueries,
   type MabedContext,
   type MabedQueries,
-} from "@mabed/sdk";
+} from "mabed-sdk";
 
 import { humanizeError } from "./errors";
 

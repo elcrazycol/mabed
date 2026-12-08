@@ -172,7 +172,7 @@ payment events.
 ## SDK
 
 ```ts
-import { connectIndexer } from "@mabed/sdk";
+import { connectIndexer } from "mabed-sdk";
 
 const indexer = connectIndexer();
 await indexer.payments({ address: "mbd1..." });

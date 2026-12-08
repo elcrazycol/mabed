@@ -12,7 +12,7 @@ import {
   createApp,
   type AppInfo,
   type AppParams,
-} from "@mabed/sdk";
+} from "mabed-sdk";
 
 import {
   IconAlert,

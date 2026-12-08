@@ -14,7 +14,7 @@ import {
   type AppParams,
   type NftCollectionInfo,
   type TokenInfo,
-} from "@mabed/sdk";
+} from "mabed-sdk";
 
 import {
   IconAlert,

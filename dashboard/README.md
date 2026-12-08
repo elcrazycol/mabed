@@ -61,5 +61,5 @@ and managing personal subscriptions move to the PWA wallet in phase 5. The
 
 - The devnet must allow browser CORS on RPC; `scripts/devnet.sh` sets
   `cors_allowed_origins = ["*"]`.
-- The dashboard imports `@mabed/sdk` from the workspace (`sdk-ts`), so
+- The dashboard imports `mabed-sdk` from the workspace (`sdk-ts`), so
   `pnpm install` must run at the repository root.

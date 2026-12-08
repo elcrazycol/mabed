@@ -1,5 +1,5 @@
 {
-  "name": "@mabed/sdk",
+  "name": "mabed-sdk",
   "version": "0.1.0",
   "description": "TypeScript SDK for the Mabed chain: payments, intents, escrow, mandates, names, tokens, NFTs and webhooks.",
   "license": "MIT",

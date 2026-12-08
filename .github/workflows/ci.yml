@@ -60,9 +60,9 @@ jobs:
           cache: pnpm
           cache-dependency-path: pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @mabed/sdk typecheck
-      - run: pnpm --filter @mabed/sdk test
-      - run: pnpm --filter @mabed/sdk build
+      - run: pnpm --filter mabed-sdk typecheck
+      - run: pnpm --filter mabed-sdk test
+      - run: pnpm --filter mabed-sdk build
       - run: pnpm --filter @mabed/dashboard typecheck
       - run: pnpm --filter @mabed/dashboard build
 

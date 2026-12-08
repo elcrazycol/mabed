@@ -65,7 +65,7 @@ make dev-down
 ```
 
 The wallet lives in a **separate repository** (`../mabed-wallet`) and depends on
-`@mabed/sdk`. It is not part of the chain repository.
+`mabed-sdk`. It is not part of the chain repository.
 
 The developer dashboard:
 

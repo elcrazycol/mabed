@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { mintNft, type NftCollectionInfo } from "@mabed/sdk";
+import { mintNft, type NftCollectionInfo } from "mabed-sdk";
 
 import { IconAlert } from "./icons";
 import { Button, Field, Modal } from "./ui";

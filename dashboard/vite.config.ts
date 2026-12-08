@@ -11,6 +11,6 @@ export default defineConfig({
   // The SDK is a workspace source package; let Vite transpile it instead of
   // pre-bundling it.
   optimizeDeps: {
-    exclude: ["@mabed/sdk"],
+    exclude: ["mabed-sdk"],
   },
 });

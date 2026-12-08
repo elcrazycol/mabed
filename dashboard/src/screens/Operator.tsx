@@ -7,7 +7,7 @@ import {
   type AppParams,
   type FeeProposalInfo,
   type FeesParams,
-} from "@mabed/sdk";
+} from "mabed-sdk";
 
 import {
   IconAlert,

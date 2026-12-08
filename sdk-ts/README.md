@@ -1,4 +1,8 @@
-# @mabed/sdk
+# mabed-sdk
+
+> Temporary unscoped name. The package will move to `@mabedd/sdk` once the
+> scoped npm account is available. The API is unchanged; only the import name
+> changes.
 
 Typed TypeScript client for the Mabed chain. It registers the chain's custom
 messages on top of [CosmJS](https://github.com/cosmos/cosmjs), so you can keep
@@ -16,7 +20,7 @@ and signed indexer webhooks.
 ## Install
 
 ```bash
-pnpm add @mabed/sdk
+pnpm add mabed-sdk
 ```
 
 ### CosmJS and `@scure/base`
@@ -35,7 +39,7 @@ call:
 ## Quick start
 
 ```ts
-import { connectMabed, transfer, waitForTx } from "@mabed/sdk";
+import { connectMabed, transfer, waitForTx } from "mabed-sdk";
 
 const ctx = await connectMabed({
   rpc: "http://127.0.0.1:26657",
@@ -64,7 +68,7 @@ stable account address.
 The chain uses integer base units (`umbd`, six decimals).
 
 ```ts
-import { formatUnits, parseUnits } from "@mabed/sdk";
+import { formatUnits, parseUnits } from "mabed-sdk";
 
 formatUnits("8900000"); // "8.9"
 parseUnits("8.9"); // "8900000"
@@ -78,7 +82,7 @@ A merchant creates an intent signed by its own key; the customer pays it from
 the wallet. Instant intents release funds to the payee in the same block.
 
 ```ts
-import { buildIntentUri, createIntent } from "@mabed/sdk";
+import { buildIntentUri, createIntent } from "mabed-sdk";
 
 const { intentId, response } = await createIntent(merchant, {
   amount: parseUnits("12.90"),
@@ -100,7 +104,7 @@ Drop `instant: true` to hold funds in the module until the payee settles or
 refunds. Escrow is payer-funded and released by the payer:
 
 ```ts
-import { createEscrow, releaseEscrow, refundEscrow } from "@mabed/sdk";
+import { createEscrow, releaseEscrow, refundEscrow } from "mabed-sdk";
 
 const { escrowId } = await createEscrow(customer, {
   payee: merchant.address,
@@ -118,7 +122,7 @@ await refundEscrow(merchant, escrowId, "cancelled");
 Queries do not need a key:
 
 ```ts
-import { connectMabedQueries } from "@mabed/sdk";
+import { connectMabedQueries } from "mabed-sdk";
 
 const queries = await connectMabedQueries(rpc);
 const { intent } = await queries.payments.Intent({ intentId });
@@ -134,7 +138,7 @@ create or revoke it; only the payee can charge it. Charges are idempotent by
 `orderId`.
 
 ```ts
-import { createMandate, chargeMandate, revokeMandate } from "@mabed/sdk";
+import { createMandate, chargeMandate, revokeMandate } from "mabed-sdk";
 
 const { mandateId } = await createMandate(customer, {
   payee: merchant.address,
@@ -158,7 +162,7 @@ await revokeMandate(customer, mandateId);
 Hand the subscription to the wallet with a link:
 
 ```ts
-import { buildSubscribeUri } from "@mabed/sdk";
+import { buildSubscribeUri } from "mabed-sdk";
 
 buildSubscribeUri({
   payee: merchant.address,
@@ -176,7 +180,7 @@ retries, delivery logs and a test endpoint. Register one with the indexer
 client:
 
 ```ts
-import { connectIndexer } from "@mabed/sdk";
+import { connectIndexer } from "mabed-sdk";
 
 const indexer = connectIndexer("http://127.0.0.1:8088");
 const { webhook, secret } = await indexer.createWebhook({
@@ -192,7 +196,7 @@ Verify the raw body before parsing it:
 import {
   parseWebhookEvent,
   verifyWebhookSignature,
-} from "@mabed/sdk";
+} from "mabed-sdk";
 
 export async function POST(request: Request) {
   const body = await request.text();
@@ -228,7 +232,7 @@ import {
   createAccount,
   resolveName,
   setGuardians,
-} from "@mabed/sdk";
+} from "mabed-sdk";
 
 await createAccount(ctx); // idempotent; code 1101 means it already exists
 await claimName(ctx, "anna");
@@ -256,7 +260,7 @@ import {
   createToken,
   mintNft,
   mintToken,
-} from "@mabed/sdk";
+} from "mabed-sdk";
 
 const { denom } = await createToken(ctx, {
   subdenom: "coffee",
