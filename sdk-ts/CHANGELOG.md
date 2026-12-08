@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.1
+
+- Standard Cosmos messages are now available in the default registry.
+- Fee granters: set `feeGranter` on the context or via `setFeeGranter`; every
+  wrapper applies it through `feeFor`.
+- `loadFeeGrants`, `usableFeeGrant` and `grantFeeAllowance` for sponsored fees.
+- `DEFAULT_FEE_AMOUNT` and `DEFAULT_GAS_LIMIT` helpers.
+
 ## 0.1.0
 
 - First public package: ESM `dist` plus declarations, exports and semver

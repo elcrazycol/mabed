@@ -215,6 +215,10 @@ DoD — в фазе 4 (события уже эмитятся).
 - [x] Мини-игра SIX (`mabed-game`, :3003): платный бросок, выплата 5,5×,
       результат из `SHA-256(txHash:nonce)`, публичная история, проверка
       честности и админка с повторной выплатой.
+- [x] Комиссии и газ: фиксированная комиссия 0,001 MBD и лимит 300 000 gas,
+      строка комиссии в Send/Pay/Request/Subscription, sponsored-режим через
+      `x/feegrant` с `feeGranter`, faucet выдаёт 1 MBD + BasicAllowance на
+      30 дней, devnet требует `0.003333umbd` за газ. SDK 0.1.1 с fee grants.
 - [ ] Нативное Android-приложение на Kotlin/Compose (после PWA).
 - [x] Публикация SDK как отдельного npm-пакета: `mabed-sdk@0.1.0`
       (unscoped, пока нет входа в `@mabedd`). `dist` + `.d.ts`, exports,

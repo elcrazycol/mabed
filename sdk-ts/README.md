@@ -74,6 +74,38 @@ formatUnits("8900000"); // "8.9"
 parseUnits("8.9"); // "8900000"
 ```
 
+## Fees and sponsorship
+
+Every write transaction carries a fixed fee of `0.001 MBD` and a gas limit of
+`300000`. Use `feeFor(ctx)` if you build transactions manually.
+
+A sponsor can pay fees through `x/feegrant`:
+
+```ts
+import {
+  connectMabedQueries,
+  grantFeeAllowance,
+  loadFeeGrants,
+  setFeeGranter,
+  usableFeeGrant,
+  defaultFee,
+} from "mabed-sdk";
+
+const grants = await loadFeeGrants(queries, customerAddress);
+const grant = usableFeeGrant(grants, defaultFee().amount[0].amount);
+if (grant) setFeeGranter(ctx, grant.granter); // the sponsor pays the fee
+
+// A sponsor can create an allowance:
+await grantFeeAllowance(sponsorCtx, {
+  grantee: customerAddress,
+  spendLimit: "100000",
+  expiresAt: Math.floor(Date.now() / 1000) + 30 * 24 * 3600,
+});
+```
+
+Passing `feeGranter` to `connectMabed` applies the grant to every transaction
+from that context. The fee amount is unchanged; only the payer changes.
+
 ## Payments
 
 ### Instant checkout

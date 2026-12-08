@@ -115,7 +115,7 @@ cmd_start() {
   need_bin
   [ -f "$MABED_HOME/config/genesis.json" ] || die "devnet not initialised (run: make init)"
   exec "$BIN" start --home "$MABED_HOME" \
-    --minimum-gas-prices "0$DENOM" --api.enable
+    --minimum-gas-prices "0.003333$DENOM" --api.enable
 }
 
 cmd_stop() {

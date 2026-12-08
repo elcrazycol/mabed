@@ -18,6 +18,7 @@ import (
 	"github.com/cosmos/cosmos-sdk/client/tx"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	banktypes "github.com/cosmos/cosmos-sdk/x/bank/types"
+	feegranttypes "github.com/cosmos/cosmos-sdk/x/feegrant"
 )
 
 // FaucetCmd runs a tiny development faucet that signs bank sends with the
@@ -56,21 +57,34 @@ func faucetServeCmd() *cobra.Command {
 			}
 			cooldown, _ := cmd.Flags().GetDuration("cooldown")
 			listen, _ := cmd.Flags().GetString("listen")
+			apiURL, _ := cmd.Flags().GetString("api-url")
+			grantRaw, _ := cmd.Flags().GetString("grant-limit")
+			grantDays, _ := cmd.Flags().GetInt("grant-days")
+			var grantLimit sdk.Coins
+			if strings.TrimSpace(grantRaw) != "" {
+				grantLimit, err = sdk.ParseCoinsNormalized(grantRaw)
+				if err != nil {
+					return fmt.Errorf("invalid --grant-limit: %w", err)
+				}
+			}
 
 			baseFactory, err := tx.NewFactoryCLI(clientCtx, cmd.Flags())
 			if err != nil {
 				return err
 			}
-			baseFactory = baseFactory.WithGas(300000).WithFees(fee.String())
+			baseFactory = baseFactory.WithGas(400000).WithFees(fee.String())
 
 			f := &faucet{
-				ctx:       context.Background(),
-				clientCtx: clientCtx,
-				factory:   baseFactory,
-				amount:    amount,
-				cooldown:  cooldown,
-				lastAddr:  make(map[string]time.Time),
-				lastIP:    make(map[string]time.Time),
+				ctx:         context.Background(),
+				clientCtx:   clientCtx,
+				factory:     baseFactory,
+				amount:      amount,
+				cooldown:    cooldown,
+				apiURL:      strings.TrimRight(apiURL, "/"),
+				grantLimit:  grantLimit,
+				grantExpiry: time.Duration(grantDays) * 24 * time.Hour,
+				lastAddr:    make(map[string]time.Time),
+				lastIP:      make(map[string]time.Time),
 			}
 
 			mux := http.NewServeMux()
@@ -82,6 +96,7 @@ func faucetServeCmd() *cobra.Command {
 
 			log.Printf("faucet listening on http://%s (from %s, amount %s, cooldown %s)",
 				listen, clientCtx.GetFromAddress(), amount, cooldown)
+			log.Printf("fee grants: spend limit %q, api %s", grantLimit.String(), apiURL)
 			server := &http.Server{
 				Addr:              listen,
 				Handler:           corsFaucet(mux),
@@ -91,8 +106,11 @@ func faucetServeCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().String("listen", "127.0.0.1:8090", "HTTP listen address")
+	cmd.Flags().String("api-url", "http://127.0.0.1:1317", "REST API used to check existing fee grants")
 	cmd.Flags().String("amount", "1000000umbd", "coins sent per request")
-	cmd.Flags().String("fee", "1000umbd", "transaction fee")
+	cmd.Flags().String("grant-limit", "100000umbd", "fee allowance per address (empty disables)")
+	cmd.Flags().Int("grant-days", 30, "fee allowance lifetime in days")
+	cmd.Flags().String("fee", "3000umbd", "transaction fee")
 	cmd.Flags().Duration("cooldown", time.Minute, "per-address and per-IP cooldown")
 	flags.AddTxFlagsToCmd(cmd)
 	return cmd
@@ -104,6 +122,10 @@ type faucet struct {
 	factory   tx.Factory
 	amount    sdk.Coins
 	cooldown  time.Duration
+
+	apiURL      string
+	grantLimit  sdk.Coins
+	grantExpiry time.Duration
 
 	mu       sync.Mutex
 	lastAddr map[string]time.Time
@@ -155,17 +177,25 @@ func (f *faucet) handle(w http.ResponseWriter, r *http.Request) {
 	f.lastIP[ip] = time.Now()
 	f.mu.Unlock()
 
-	res, err := f.send(to)
+	res, granted, err := f.send(to)
 	if err != nil {
 		writeFaucetJSON(w, http.StatusInternalServerError, map[string]any{"error": err.Error()})
 		return
 	}
+	var grant any
+	if granted {
+		grant = map[string]any{
+			"spend_limit": f.grantLimit.String(),
+			"days":        int(f.grantExpiry.Hours() / 24),
+		}
+	}
 	writeFaucetJSON(w, http.StatusOK, map[string]any{
-		"address": address,
-		"amount":  f.amount.String(),
-		"tx_hash": res.TxHash,
-		"code":    res.Code,
-		"height":  res.Height,
+		"address":   address,
+		"amount":    f.amount.String(),
+		"tx_hash":   res.TxHash,
+		"code":      res.Code,
+		"height":    res.Height,
+		"fee_grant": grant,
 	})
 }
 
@@ -180,36 +210,94 @@ func (f *faucet) cooldownLeft(last time.Time) time.Duration {
 	return left
 }
 
-func (f *faucet) send(to sdk.AccAddress) (*sdk.TxResponse, error) {
+func (f *faucet) send(to sdk.AccAddress) (*sdk.TxResponse, bool, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 
 	from := f.clientCtx.GetFromAddress()
-	msg := banktypes.NewMsgSend(from, to, f.amount)
+	msgs := []sdk.Msg{banktypes.NewMsgSend(from, to, f.amount)}
+	granted := false
+	if !f.hasGrant(to) {
+		var expiration *time.Time
+		if f.grantExpiry > 0 {
+			exp := time.Now().Add(f.grantExpiry)
+			expiration = &exp
+		}
+		allowance := &feegranttypes.BasicAllowance{
+			SpendLimit: f.grantLimit,
+			Expiration: expiration,
+		}
+		grant, err := feegranttypes.NewMsgGrantAllowance(allowance, from, to)
+		if err != nil {
+			return nil, false, err
+		}
+		msgs = append(msgs, grant)
+		granted = true
+	}
 	num, seq, err := f.clientCtx.AccountRetriever.GetAccountNumberSequence(f.clientCtx, from)
 	if err != nil {
-		return nil, fmt.Errorf("account %s: %w", from, err)
+		return nil, false, fmt.Errorf("account %s: %w", from, err)
 	}
 	factory := f.factory.WithAccountNumber(num).WithSequence(seq)
-	builder, err := factory.BuildUnsignedTx(msg)
+	builder, err := factory.BuildUnsignedTx(msgs...)
 	if err != nil {
-		return nil, err
+		return nil, false, err
 	}
 	if err := tx.Sign(f.ctx, factory, f.clientCtx.FromName, builder, true); err != nil {
-		return nil, err
+		return nil, false, err
 	}
 	txBytes, err := f.clientCtx.TxConfig.TxEncoder()(builder.GetTx())
 	if err != nil {
-		return nil, err
+		return nil, false, err
 	}
 	res, err := f.clientCtx.BroadcastTx(txBytes)
 	if err != nil {
-		return nil, err
+		return nil, false, err
 	}
 	if res.Code != 0 {
-		return nil, fmt.Errorf("tx rejected: code %d: %s", res.Code, res.RawLog)
+		return nil, false, fmt.Errorf("tx rejected: code %d: %s", res.Code, res.RawLog)
 	}
-	return res, nil
+	return res, granted, nil
+}
+
+// hasGrant reports whether the faucet already granted a fee allowance to the
+// address. On any query failure it returns true: sending funds without a grant
+// is better than failing the whole faucet request on a duplicate grant.
+func (f *faucet) hasGrant(to sdk.AccAddress) bool {
+	if f.apiURL == "" || f.grantLimit == nil || f.grantLimit.IsZero() {
+		return true
+	}
+	url := fmt.Sprintf("%s/cosmos/feegrant/v1beta1/allowances/%s", f.apiURL, to.String())
+	client := http.Client{Timeout: 3 * time.Second}
+	resp, err := client.Get(url)
+	if err != nil {
+		log.Printf("feegrant query %s: %v", url, err)
+		return true
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode == http.StatusNotFound {
+		return false
+	}
+	if resp.StatusCode != http.StatusOK {
+		log.Printf("feegrant query %s: HTTP %d", url, resp.StatusCode)
+		return true
+	}
+	var body struct {
+		Allowances []struct {
+			Granter string `json:"granter"`
+		} `json:"allowances"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&body); err != nil {
+		return true
+	}
+	granter := f.clientCtx.GetFromAddress().String()
+	for _, allowance := range body.Allowances {
+		if allowance.Granter == granter {
+			return true
+		}
+	}
+	log.Printf("feegrant query %s: no grant from %s, granting", url, granter)
+	return false
 }
 
 func clientIP(r *http.Request) string {

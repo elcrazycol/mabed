@@ -1,6 +1,6 @@
 {
   "name": "mabed-sdk",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "TypeScript SDK for the Mabed chain: payments, intents, escrow, mandates, names, tokens, NFTs and webhooks.",
   "license": "MIT",
   "type": "module",
@@ -57,6 +57,7 @@
     "@cosmjs/proto-signing": "^0.39.0",
     "@cosmjs/stargate": "^0.39.0",
     "@cosmjs/tendermint-rpc": "^0.39.0",
+    "cosmjs-types": "^0.11.0",
     "protobufjs": "^7.6.6"
   },
   "devDependencies": {

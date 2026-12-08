@@ -63,6 +63,9 @@ importers:
       '@cosmjs/tendermint-rpc':
         specifier: ^0.39.0
         version: 0.39.0
+      cosmjs-types:
+        specifier: ^0.11.0
+        version: 0.11.0
       protobufjs:
         specifier: ^7.6.6
         version: 7.6.6

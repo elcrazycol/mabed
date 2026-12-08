@@ -30,7 +30,9 @@ import {
   SigningStargateClient,
   coin,
   createProtobufRpcClient,
+  defaultRegistryTypes,
   setupBankExtension,
+  setupFeegrantExtension,
   type BankExtension,
   type DeliverTxResponse,
   type IndexedTx,
@@ -98,6 +100,8 @@ import {
 import { QueryClientImpl as TokenFactoryQueryClient } from "./gen/mabed/tokenfactory/v1/tokenfactory.ts";
 import { QueryClientImpl as NftFactoryQueryClient } from "./gen/mabed/nftfactory/v1/nftfactory.ts";
 import { connectComet } from "@cosmjs/tendermint-rpc";
+import { BasicAllowance } from "cosmjs-types/cosmos/feegrant/v1beta1/feegrant";
+import { Any } from "cosmjs-types/google/protobuf/any";
 
 export const DENOM = "umbd";
 export const DEFAULT_RPC = "http://127.0.0.1:26657";
@@ -139,7 +143,7 @@ export const TYPE_URL = {
 
 /** Registers Mabed messages on a CosmJS registry. */
 export function mabedRegistry(): Registry {
-  const registry = new Registry();
+  const registry = new Registry(defaultRegistryTypes);
   registry.register(
     TYPE_URL.createAccount,
     MsgCreateAccount as unknown as GeneratedType,
@@ -197,6 +201,8 @@ export interface MabedContext {
   address: string;
   /** Kept to derive the compressed public key for account creation. */
   mnemonic: string;
+  /** Optional fee granter used for all transactions from this context. */
+  feeGranter?: string;
 }
 
 export interface ConnectOptions {
@@ -209,6 +215,8 @@ export interface ConnectOptions {
    * the active key changes.
    */
   signingAddress?: string;
+  /** Optional fee granter applied to every transaction. */
+  feeGranter?: string;
 }
 
 /** Connects a signing client with Mabed message types registered. */
@@ -248,7 +256,13 @@ export async function connectMabed(options: ConnectOptions): Promise<MabedContex
     client,
     address: signingAddress,
     mnemonic: options.mnemonic,
+    feeGranter: options.feeGranter,
   };
+}
+
+/** Sets or clears the fee granter used by `feeFor` for this context. */
+export function setFeeGranter(ctx: MabedContext, granter?: string): void {
+  ctx.feeGranter = granter;
 }
 
 /** Compressed secp256k1 public key for the standard Cosmos derivation path. */
@@ -273,16 +287,29 @@ export async function addressFromMnemonic(
   return account.address;
 }
 
+/** Default gas limit. */
+export const DEFAULT_GAS_LIMIT = "300000";
+
+/** Default fee: a fixed, predictable 0.001 MBD worth of umbd. */
+export const DEFAULT_FEE_AMOUNT = "1000";
+
 /** Default fee: a fixed, predictable 0.001 MBD worth of umbd. */
 export function defaultFee(): StdFee {
-  return { amount: [coin(1000, DENOM)], gas: "300000" };
+  return { amount: [coin(DEFAULT_FEE_AMOUNT, DENOM)], gas: DEFAULT_GAS_LIMIT };
+}
+
+/** Applies the context's fee granter, unless the caller set one explicitly. */
+export function feeFor(ctx: MabedContext, fee?: StdFee): StdFee {
+  const base = fee ?? defaultFee();
+  if (!ctx.feeGranter || base.granter) return base;
+  return { ...base, granter: ctx.feeGranter };
 }
 
 /** Claims a globally unique @name for the signing account. */
 export async function claimName(
   ctx: MabedContext,
   name: string,
-  fee: StdFee = defaultFee(),
+  fee?: StdFee,
 ): Promise<DeliverTxResponse> {
   return ctx.client.signAndBroadcast(
     ctx.address,
@@ -292,7 +319,7 @@ export async function claimName(
         value: { owner: fromBech32(ctx.address).data, name },
       },
     ],
-    fee,
+    feeFor(ctx, fee),
   );
 }
 
@@ -300,7 +327,7 @@ export async function claimName(
 export async function releaseName(
   ctx: MabedContext,
   name: string,
-  fee: StdFee = defaultFee(),
+  fee?: StdFee,
 ): Promise<DeliverTxResponse> {
   return ctx.client.signAndBroadcast(
     ctx.address,
@@ -310,7 +337,7 @@ export async function releaseName(
         value: { owner: fromBech32(ctx.address).data, name },
       },
     ],
-    fee,
+    feeFor(ctx, fee),
   );
 }
 
@@ -322,7 +349,7 @@ export async function releaseName(
  */
 export async function createAccount(
   ctx: MabedContext,
-  fee: StdFee = defaultFee(),
+  fee?: StdFee,
 ): Promise<DeliverTxResponse> {
   const pubkey = await pubkeyFromMnemonic(ctx.mnemonic);
   const msg = {
@@ -333,7 +360,7 @@ export async function createAccount(
   return ctx.client.signAndBroadcast(
     ctx.address,
     [{ typeUrl: TYPE_URL.createAccount, value: msg }],
-    fee,
+    feeFor(ctx, fee),
   );
 }
 
@@ -344,7 +371,7 @@ export async function createAccount(
 export async function setGuardians(
   ctx: MabedContext,
   guardians: GuardianPolicy,
-  fee: StdFee = defaultFee(),
+  fee?: StdFee,
 ): Promise<DeliverTxResponse> {
   const msg = {
     authority: fromBech32(ctx.address).data,
@@ -354,7 +381,7 @@ export async function setGuardians(
   return ctx.client.signAndBroadcast(
     ctx.address,
     [{ typeUrl: TYPE_URL.setGuardians, value: msg }],
-    fee,
+    feeFor(ctx, fee),
   );
 }
 
@@ -454,7 +481,7 @@ export async function initiateRecovery(
   return ctx.client.signAndBroadcast(
     ctx.address,
     [{ typeUrl: TYPE_URL.initiateRecovery, value: msg }],
-    options.fee ?? defaultFee(),
+    feeFor(ctx, options.fee),
   );
 }
 
@@ -462,7 +489,7 @@ export async function initiateRecovery(
 export async function executeRecovery(
   ctx: MabedContext,
   account: string,
-  fee: StdFee = defaultFee(),
+  fee?: StdFee,
 ): Promise<DeliverTxResponse> {
   const msg = {
     sender: fromBech32(ctx.address).data,
@@ -471,7 +498,7 @@ export async function executeRecovery(
   return ctx.client.signAndBroadcast(
     ctx.address,
     [{ typeUrl: TYPE_URL.executeRecovery, value: msg }],
-    fee,
+    feeFor(ctx, fee),
   );
 }
 
@@ -479,7 +506,7 @@ export async function executeRecovery(
 export async function cancelRecovery(
   ctx: MabedContext,
   account: string,
-  fee: StdFee = defaultFee(),
+  fee?: StdFee,
 ): Promise<DeliverTxResponse> {
   const msg = {
     authority: fromBech32(ctx.address).data,
@@ -488,7 +515,7 @@ export async function cancelRecovery(
   return ctx.client.signAndBroadcast(
     ctx.address,
     [{ typeUrl: TYPE_URL.cancelRecovery, value: msg }],
-    fee,
+    feeFor(ctx, fee),
   );
 }
 
@@ -522,7 +549,7 @@ export async function transfer(
   return ctx.client.signAndBroadcast(
     ctx.address,
     [{ typeUrl: TYPE_URL.transfer, value: msg }],
-    options.fee ?? defaultFee(),
+    feeFor(ctx, options.fee),
   );
 }
 
@@ -593,7 +620,7 @@ export async function createToken(
   const response = await ctx.client.signAndBroadcast(
     ctx.address,
     [{ typeUrl: TYPE_URL.createDenom, value: msg }],
-    options.fee ?? defaultFee(),
+    feeFor(ctx, options.fee),
   );
   return { denom: denomFor(ctx.address, options.subdenom), response };
 }
@@ -619,7 +646,7 @@ export async function mintToken(
   return ctx.client.signAndBroadcast(
     ctx.address,
     [{ typeUrl: TYPE_URL.mint, value: msg }],
-    options.fee ?? defaultFee(),
+    feeFor(ctx, options.fee),
   );
 }
 
@@ -644,7 +671,7 @@ export async function burnToken(
   return ctx.client.signAndBroadcast(
     ctx.address,
     [{ typeUrl: TYPE_URL.burn, value: msg }],
-    options.fee ?? defaultFee(),
+    feeFor(ctx, options.fee),
   );
 }
 
@@ -669,7 +696,7 @@ export async function freezeToken(
   return ctx.client.signAndBroadcast(
     ctx.address,
     [{ typeUrl: TYPE_URL.freeze, value: msg }],
-    options.fee ?? defaultFee(),
+    feeFor(ctx, options.fee),
   );
 }
 
@@ -715,7 +742,7 @@ export async function createNftCollection(
   const response = await ctx.client.signAndBroadcast(
     ctx.address,
     [{ typeUrl: TYPE_URL.createClass, value: msg }],
-    options.fee ?? defaultFee(),
+    feeFor(ctx, options.fee),
   );
   return { classId: classIdFor(ctx.address, options.subdenom), response };
 }
@@ -745,7 +772,7 @@ export async function mintNft(
   return ctx.client.signAndBroadcast(
     ctx.address,
     [{ typeUrl: TYPE_URL.mintNft, value: msg }],
-    options.fee ?? defaultFee(),
+    feeFor(ctx, options.fee),
   );
 }
 
@@ -770,7 +797,7 @@ export async function transferNft(
   return ctx.client.signAndBroadcast(
     ctx.address,
     [{ typeUrl: TYPE_URL.transferNft, value: msg }],
-    options.fee ?? defaultFee(),
+    feeFor(ctx, options.fee),
   );
 }
 
@@ -793,7 +820,7 @@ export async function burnNft(
   return ctx.client.signAndBroadcast(
     ctx.address,
     [{ typeUrl: TYPE_URL.burnNft, value: msg }],
-    options.fee ?? defaultFee(),
+    feeFor(ctx, options.fee),
   );
 }
 
@@ -829,7 +856,7 @@ export async function createApp(
   const response = await ctx.client.signAndBroadcast(
     ctx.address,
     [{ typeUrl: TYPE_URL.createApp, value: msg }],
-    options.fee ?? defaultFee(),
+    feeFor(ctx, options.fee),
   );
   return { appId: appIdFor(ctx.address, options.slug), response };
 }
@@ -856,7 +883,7 @@ export async function updateApp(
   return ctx.client.signAndBroadcast(
     ctx.address,
     [{ typeUrl: TYPE_URL.updateApp, value: msg }],
-    options.fee ?? defaultFee(),
+    feeFor(ctx, options.fee),
   );
 }
 
@@ -882,7 +909,7 @@ export async function setAppStatus(
   return ctx.client.signAndBroadcast(
     ctx.address,
     [{ typeUrl: TYPE_URL.setAppStatus, value: msg }],
-    options.fee ?? defaultFee(),
+    feeFor(ctx, options.fee),
   );
 }
 
@@ -955,7 +982,7 @@ export async function createIntent(
   const response = await ctx.client.signAndBroadcast(
     ctx.address,
     [{ typeUrl: TYPE_URL.createIntent, value: msg }],
-    options.fee ?? defaultFee(),
+    feeFor(ctx, options.fee),
   );
   return { intentId: intentIdFor(ctx.address, options.orderId), response };
 }
@@ -983,7 +1010,7 @@ export async function payIntent(
   return ctx.client.signAndBroadcast(
     ctx.address,
     [{ typeUrl: TYPE_URL.payIntent, value: msg }],
-    options.fee ?? defaultFee(),
+    feeFor(ctx, options.fee),
   );
 }
 
@@ -991,13 +1018,13 @@ export async function payIntent(
 export async function settleIntent(
   ctx: MabedContext,
   intentId: string,
-  fee: StdFee = defaultFee(),
+  fee?: StdFee,
 ): Promise<DeliverTxResponse> {
   const msg = { payee: fromBech32(ctx.address).data, intentId };
   return ctx.client.signAndBroadcast(
     ctx.address,
     [{ typeUrl: TYPE_URL.settleIntent, value: msg }],
-    fee,
+    feeFor(ctx, fee),
   );
 }
 
@@ -1006,13 +1033,13 @@ export async function refundIntent(
   ctx: MabedContext,
   intentId: string,
   reason = "",
-  fee: StdFee = defaultFee(),
+  fee?: StdFee,
 ): Promise<DeliverTxResponse> {
   const msg = { payee: fromBech32(ctx.address).data, intentId, reason };
   return ctx.client.signAndBroadcast(
     ctx.address,
     [{ typeUrl: TYPE_URL.refundIntent, value: msg }],
-    fee,
+    feeFor(ctx, fee),
   );
 }
 
@@ -1020,13 +1047,13 @@ export async function refundIntent(
 export async function cancelIntent(
   ctx: MabedContext,
   intentId: string,
-  fee: StdFee = defaultFee(),
+  fee?: StdFee,
 ): Promise<DeliverTxResponse> {
   const msg = { payee: fromBech32(ctx.address).data, intentId };
   return ctx.client.signAndBroadcast(
     ctx.address,
     [{ typeUrl: TYPE_URL.cancelIntent, value: msg }],
-    fee,
+    feeFor(ctx, fee),
   );
 }
 
@@ -1060,7 +1087,7 @@ export async function createEscrow(
   const response = await ctx.client.signAndBroadcast(
     ctx.address,
     [{ typeUrl: TYPE_URL.createEscrow, value: msg }],
-    options.fee ?? defaultFee(),
+    feeFor(ctx, options.fee),
   );
   return { escrowId: escrowIdFor(ctx.address, options.orderId), response };
 }
@@ -1069,13 +1096,13 @@ export async function createEscrow(
 export async function releaseEscrow(
   ctx: MabedContext,
   escrowId: string,
-  fee: StdFee = defaultFee(),
+  fee?: StdFee,
 ): Promise<DeliverTxResponse> {
   const msg = { payer: fromBech32(ctx.address).data, escrowId };
   return ctx.client.signAndBroadcast(
     ctx.address,
     [{ typeUrl: TYPE_URL.releaseEscrow, value: msg }],
-    fee,
+    feeFor(ctx, fee),
   );
 }
 
@@ -1084,13 +1111,13 @@ export async function refundEscrow(
   ctx: MabedContext,
   escrowId: string,
   reason = "",
-  fee: StdFee = defaultFee(),
+  fee?: StdFee,
 ): Promise<DeliverTxResponse> {
   const msg = { sender: fromBech32(ctx.address).data, escrowId, reason };
   return ctx.client.signAndBroadcast(
     ctx.address,
     [{ typeUrl: TYPE_URL.refundEscrow, value: msg }],
-    fee,
+    feeFor(ctx, fee),
   );
 }
 
@@ -1132,7 +1159,7 @@ export async function createMandate(
   const response = await ctx.client.signAndBroadcast(
     ctx.address,
     [{ typeUrl: TYPE_URL.createMandate, value: msg }],
-    options.fee ?? defaultFee(),
+    feeFor(ctx, options.fee),
   );
   return { mandateId: mandateIdFor(ctx.address, options.orderId), response };
 }
@@ -1151,7 +1178,7 @@ export async function chargeMandate(
   return ctx.client.signAndBroadcast(
     ctx.address,
     [{ typeUrl: TYPE_URL.chargeMandate, value: msg }],
-    options.fee ?? defaultFee(),
+    feeFor(ctx, options.fee),
   );
 }
 
@@ -1159,13 +1186,13 @@ export async function chargeMandate(
 export async function revokeMandate(
   ctx: MabedContext,
   mandateId: string,
-  fee: StdFee = defaultFee(),
+  fee?: StdFee,
 ): Promise<DeliverTxResponse> {
   const msg = { owner: fromBech32(ctx.address).data, mandateId };
   return ctx.client.signAndBroadcast(
     ctx.address,
     [{ typeUrl: TYPE_URL.revokeMandate, value: msg }],
-    fee,
+    feeFor(ctx, fee),
   );
 }
 
@@ -1184,6 +1211,8 @@ export interface MabedQueries {
   payments: PaymentsQueryClient;
   /** Bank balances and total supply. */
   bank: BankExtension["bank"];
+  /** Fee grants created by a sponsor. */
+  feegrant: ReturnType<typeof setupFeegrantExtension>["feegrant"];
   disconnect(): void;
 }
 
@@ -1196,6 +1225,7 @@ export async function connectMabedQueries(rpc = DEFAULT_RPC): Promise<MabedQueri
   const queryClient = StargateQueryClient.withExtensions(
     cometClient,
     setupBankExtension,
+    setupFeegrantExtension,
   );
   const rpcClient = createProtobufRpcClient(queryClient);
   return {
@@ -1207,8 +1237,107 @@ export async function connectMabedQueries(rpc = DEFAULT_RPC): Promise<MabedQueri
     names: new NamesQueryClient(rpcClient),
     payments: new PaymentsQueryClient(rpcClient),
     bank: queryClient.bank,
+    feegrant: queryClient.feegrant,
     disconnect: () => cometClient.disconnect(),
   };
+}
+
+/**
+ * One fee allowance granted by a sponsor. Only BasicAllowance is decoded in
+ * detail; other allowance types are returned with their type URL.
+ */
+export interface FeeGrantInfo {
+  granter: string;
+  grantee: string;
+  typeUrl: string;
+  spendLimit?: { denom: string; amount: string }[];
+  /** Unix milliseconds. */
+  expiration?: number;
+}
+
+/** Lists fee grants where `grantee` may charge fees to a sponsor. */
+export async function loadFeeGrants(
+  queries: MabedQueries,
+  grantee: string,
+): Promise<FeeGrantInfo[]> {
+  const response = await queries.feegrant.allowances(grantee);
+  return response.allowances.map((grant) => {
+    const typeUrl = grant.allowance?.typeUrl ?? "";
+    let spendLimit: FeeGrantInfo["spendLimit"];
+    let expiration: number | undefined;
+    if (typeUrl === "/cosmos.feegrant.v1beta1.BasicAllowance" && grant.allowance) {
+      const basic = BasicAllowance.decode(grant.allowance.value);
+      spendLimit = basic.spendLimit.map((value) => ({
+        denom: value.denom,
+        amount: String(value.amount),
+      }));
+      if (basic.expiration) {
+        expiration =
+          Number(basic.expiration.seconds) * 1000 +
+          Math.floor(Number(basic.expiration.nanos) / 1_000_000);
+      }
+    }
+    return {
+      granter: grant.granter,
+      grantee: grant.grantee,
+      typeUrl,
+      spendLimit,
+      expiration,
+    };
+  });
+}
+
+/** Returns the first grant that is unexpired and can cover `feeAmount`. */
+export function usableFeeGrant(
+  grants: FeeGrantInfo[],
+  feeAmount: string,
+  denom = DENOM,
+): FeeGrantInfo | undefined {
+  const now = Date.now();
+  return grants.find((grant) => {
+    if (grant.expiration !== undefined && grant.expiration <= now) return false;
+    const limit = grant.spendLimit?.find((coin) => coin.denom === denom);
+    if (!grant.spendLimit || grant.spendLimit.length === 0) return true;
+    return Boolean(limit && BigInt(limit.amount) >= BigInt(feeAmount));
+  });
+}
+
+export interface GrantFeeAllowanceOptions {
+  grantee: string;
+  /** Total spend limit in base units. */
+  spendLimit: string;
+  denom?: string;
+  /** Unix seconds. */
+  expiresAt?: number;
+  fee?: StdFee;
+}
+
+/** Grants a BasicAllowance so another account can pay this account's fees. */
+export async function grantFeeAllowance(
+  ctx: MabedContext,
+  options: GrantFeeAllowanceOptions,
+): Promise<DeliverTxResponse> {
+  const allowance = Any.fromPartial({
+    typeUrl: "/cosmos.feegrant.v1beta1.BasicAllowance",
+    value: BasicAllowance.encode({
+      spendLimit: [
+        { denom: options.denom ?? DENOM, amount: options.spendLimit },
+      ],
+      expiration: options.expiresAt
+        ? { seconds: BigInt(options.expiresAt), nanos: 0 }
+        : undefined,
+    }).finish(),
+  });
+  const msg = {
+    granter: ctx.address,
+    grantee: options.grantee,
+    allowance,
+  };
+  return ctx.client.signAndBroadcast(
+    ctx.address,
+    [{ typeUrl: "/cosmos.feegrant.v1beta1.MsgGrantAllowance", value: msg }],
+    feeFor(ctx, options.fee),
+  );
 }
 
 /** Resolves @name to its on-chain record, or undefined when it is free. */
@@ -1294,7 +1423,7 @@ export async function proposeFeeToken(
   return ctx.client.signAndBroadcast(
     ctx.address,
     [{ typeUrl: TYPE_URL.proposeFeeToken, value: msg }],
-    options.fee ?? defaultFee(),
+    feeFor(ctx, options.fee),
   );
 }
 
@@ -1317,7 +1446,7 @@ export async function reviewFeeToken(
   return ctx.client.signAndBroadcast(
     ctx.address,
     [{ typeUrl: TYPE_URL.reviewFeeToken, value: msg }],
-    options.fee ?? defaultFee(),
+    feeFor(ctx, options.fee),
   );
 }
 
