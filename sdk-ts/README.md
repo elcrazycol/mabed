@@ -74,10 +74,44 @@ formatUnits("8900000"); // "8.9"
 parseUnits("8.9"); // "8900000"
 ```
 
-## Fees and sponsorship
+## Fees and gas
 
-Every write transaction carries a fixed fee of `0.001 MBD` and a gas limit of
-`300000`. Use `feeFor(ctx)` if you build transactions manually.
+Transactions estimate gas by simulating themselves. The SDK adds a 35% buffer
+plus 5000 gas, converts the limit at the node's gas price and returns the real
+fee:
+
+```ts
+import { estimateTransfer } from "mabed-sdk";
+
+const quote = await estimateTransfer(ctx, {
+  to: recipient,
+  amount: "1000000",
+});
+quote.gasUsed;   // gas reported by the simulation
+quote.gasLimit;  // buffered limit used for the transaction
+quote.feeAmount; // fee in base units of quote.feeDenom
+```
+
+`connectMabed` enables automatic fees by default. Every wrapper simulates its
+own message and falls back to a predictable fee if simulation is unavailable.
+The gas price comes from `ctx.gasPrice` when set, otherwise from
+`DEFAULT_GAS_PRICE_UMBD` (`0.003333` per gas). `loadMinGasPrice(queries)` reads
+the node's configured price when the node exposes it.
+
+### Fee assets
+
+`umbd` always pays fees. A chain can allow more assets through `x/fees`;
+`loadFeeParams(queries)` returns the allowlist and prices. Pass an asset to
+`connectMabed` or call `setFeeAsset`:
+
+```ts
+setFeeAsset(ctx, { denom: "uCOFFEE", priceUmbd: "0.5", decimals: 6 });
+```
+
+The estimate is rounded up in the chosen asset, and the fee is capped by the
+chain's `max_fee_umbd` policy. Sponsored fees stay in the grant's denom.
+
+### Sponsorship
 
 A sponsor can pay fees through `x/feegrant`:
 
@@ -104,7 +138,9 @@ await grantFeeAllowance(sponsorCtx, {
 ```
 
 Passing `feeGranter` to `connectMabed` applies the grant to every transaction
-from that context. The fee amount is unchanged; only the payer changes.
+from that context. If the allowance has expired or run out, the broadcast is
+retried once with the signer's own balance and the granter is cleared from the
+context. The fee amount is unchanged; only the payer changes.
 
 ## Payments
 

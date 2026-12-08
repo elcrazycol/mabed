@@ -22,6 +22,7 @@ import {
   Registry,
   type AccountData,
   type DirectSignResponse,
+  type EncodeObject,
   type GeneratedType,
   type OfflineDirectSigner,
 } from "@cosmjs/proto-signing";
@@ -101,6 +102,7 @@ import { QueryClientImpl as TokenFactoryQueryClient } from "./gen/mabed/tokenfac
 import { QueryClientImpl as NftFactoryQueryClient } from "./gen/mabed/nftfactory/v1/nftfactory.ts";
 import { connectComet } from "@cosmjs/tendermint-rpc";
 import { BasicAllowance } from "cosmjs-types/cosmos/feegrant/v1beta1/feegrant";
+import { ServiceClientImpl as NodeQueryClient } from "cosmjs-types/cosmos/base/node/v1beta1/query";
 import { Any } from "cosmjs-types/google/protobuf/any";
 
 export const DENOM = "umbd";
@@ -203,6 +205,12 @@ export interface MabedContext {
   mnemonic: string;
   /** Optional fee granter used for all transactions from this context. */
   feeGranter?: string;
+  /** Asset used to pay fees; defaults to umbd. */
+  feeAsset?: FeeAsset;
+  /** Node minimum gas price in base units per gas, e.g. 0.003333. */
+  gasPrice?: string;
+  /** Estimate gas and use the result for transactions without an explicit fee. */
+  autoFee?: boolean;
 }
 
 export interface ConnectOptions {
@@ -217,6 +225,12 @@ export interface ConnectOptions {
   signingAddress?: string;
   /** Optional fee granter applied to every transaction. */
   feeGranter?: string;
+  /** Asset used to pay fees; defaults to umbd. */
+  feeAsset?: FeeAsset;
+  /** Node minimum gas price in base units per gas, e.g. 0.003333. */
+  gasPrice?: string;
+  /** Estimate gas and use the result for transactions without an explicit fee. */
+  autoFee?: boolean;
 }
 
 /** Connects a signing client with Mabed message types registered. */
@@ -257,12 +271,25 @@ export async function connectMabed(options: ConnectOptions): Promise<MabedContex
     address: signingAddress,
     mnemonic: options.mnemonic,
     feeGranter: options.feeGranter,
+    feeAsset: options.feeAsset,
+    gasPrice: options.gasPrice,
+    autoFee: options.autoFee ?? true,
   };
 }
 
 /** Sets or clears the fee granter used by `feeFor` for this context. */
 export function setFeeGranter(ctx: MabedContext, granter?: string): void {
   ctx.feeGranter = granter;
+}
+
+/** Selects the asset used to pay fees for this context. */
+export function setFeeAsset(ctx: MabedContext, asset?: FeeAsset): void {
+  ctx.feeAsset = asset;
+}
+
+/** Overrides the gas price derived from the node configuration. */
+export function setGasPrice(ctx: MabedContext, price?: string): void {
+  ctx.gasPrice = price;
 }
 
 /** Compressed secp256k1 public key for the standard Cosmos derivation path. */
@@ -287,6 +314,14 @@ export async function addressFromMnemonic(
   return account.address;
 }
 
+export interface FeeAsset {
+  denom: string;
+  /** Price in umbd per whole token unit. umbd is always 1. */
+  priceUmbd?: string;
+  /** Display decimals for the denom. */
+  decimals?: number;
+}
+
 /** Default gas limit. */
 export const DEFAULT_GAS_LIMIT = "300000";
 
@@ -298,11 +333,149 @@ export function defaultFee(): StdFee {
   return { amount: [coin(DEFAULT_FEE_AMOUNT, DENOM)], gas: DEFAULT_GAS_LIMIT };
 }
 
+/** Default fee for a context's gas price and fee asset. */
+export function defaultFeeFor(ctx?: MabedContext): StdFee {
+  const gasLimit = Number(DEFAULT_GAS_LIMIT);
+  const gasPrice = ctx?.gasPrice ?? DEFAULT_GAS_PRICE_UMBD;
+  const feeUmbd = Math.max(1, Math.ceil(Number(gasPrice) * gasLimit));
+  const asset = ctx?.feeGranter ? undefined : ctx?.feeAsset;
+  const denom = asset?.denom ?? DENOM;
+  const amount =
+    denom === DENOM ? String(feeUmbd) : tokenFeeAmount(feeUmbd, asset);
+  return { amount: [coin(amount, denom)], gas: DEFAULT_GAS_LIMIT };
+}
+
 /** Applies the context's fee granter, unless the caller set one explicitly. */
 export function feeFor(ctx: MabedContext, fee?: StdFee): StdFee {
   const base = fee ?? defaultFee();
   if (!ctx.feeGranter || base.granter) return base;
   return { ...base, granter: ctx.feeGranter };
+}
+
+/** Network gas price used to turn a gas limit into a fee, in umbd per gas. */
+export const DEFAULT_GAS_PRICE_UMBD = "0.003333";
+
+export interface FeeEstimate {
+  fee: StdFee;
+  gasUsed: number;
+  gasLimit: number;
+  feeAmount: string;
+  feeDenom: string;
+  /** False when simulation failed and the default fee was used. */
+  estimated: boolean;
+}
+
+/**
+ * Simulates messages and turns the gas estimate into a fee. The gas limit gets
+ * a 35% buffer plus 5k gas, and the fee is rounded up to whole base units.
+ */
+export async function estimateFee(
+  ctx: MabedContext,
+  messages: readonly EncodeObject[],
+  options?: { memo?: string; gasPrice?: string; feeAsset?: FeeAsset },
+): Promise<FeeEstimate> {
+  const gasUsed = await ctx.client.simulate(
+    ctx.address,
+    messages as EncodeObject[],
+    options?.memo ?? "",
+  );
+  const gasLimit = Math.max(100_000, Math.ceil(gasUsed * 1.35) + 5_000);
+  const gasPrice =
+    options?.gasPrice ?? ctx.gasPrice ?? DEFAULT_GAS_PRICE_UMBD;
+  const feeUmbd = Math.max(1, Math.ceil(Number(gasPrice) * gasLimit));
+  // A fee grant is denominated in one asset, usually umbd; sponsored fees must
+  // stay in that asset or the chain rejects the allowance.
+  const asset = ctx.feeGranter
+    ? undefined
+    : options?.feeAsset ?? ctx.feeAsset;
+  const feeDenom = asset?.denom ?? DENOM;
+  const feeAmount =
+    feeDenom === DENOM ? String(feeUmbd) : tokenFeeAmount(feeUmbd, asset);
+  const fee: StdFee = {
+    amount: [coin(feeAmount, feeDenom)],
+    gas: String(gasLimit),
+  };
+  return {
+    fee,
+    gasUsed,
+    gasLimit,
+    feeAmount,
+    feeDenom,
+    estimated: true,
+  };
+}
+
+/**
+ * Converts an umbd fee into a token amount. `priceUmbd` is the value of one
+ * whole token unit, so the result is rounded up in the token's base units.
+ */
+function tokenFeeAmount(feeUmbd: number, asset?: FeeAsset): string {
+  const price = Number(asset?.priceUmbd ?? "0");
+  const decimals = asset?.decimals ?? 6;
+  if (!Number.isFinite(price) || price <= 0) return String(feeUmbd);
+  return Math.max(
+    1,
+    Math.ceil((feeUmbd / price) * 10 ** decimals),
+  ).toString();
+}
+
+function isFeeGrantFailure(error: unknown): boolean {
+  const message =
+    error instanceof Error
+      ? `${error.message} ${(error as { rawLog?: string }).rawLog ?? ""}`
+      : String(error);
+  const lower = message.toLowerCase();
+  return (
+    lower.includes("feegrant") ||
+    lower.includes("fee grant") ||
+    lower.includes("fee allowance") ||
+    lower.includes("does not allow to pay fees") ||
+    lower.includes("allowance")
+  );
+}
+
+/**
+ * Broadcasts with the context fee granter, falling back to the user's balance
+ * when the grant has expired or run out. Without an explicit fee it estimates
+ * gas when `ctx.autoFee` is enabled.
+ */
+export async function broadcastTx(
+  ctx: MabedContext,
+  messages: readonly EncodeObject[],
+  fee?: StdFee,
+  memo = "",
+): Promise<DeliverTxResponse> {
+  let txFee = fee;
+  if (!txFee) {
+    if (ctx.autoFee) {
+      try {
+        txFee = (
+          await estimateFee(ctx, messages, {
+            memo,
+            feeAsset: ctx.feeAsset,
+            gasPrice: ctx.gasPrice,
+          })
+        ).fee;
+      } catch {
+        txFee = defaultFeeFor(ctx);
+      }
+    } else {
+      txFee = defaultFeeFor(ctx);
+    }
+  }
+
+  const send = async (withGranter: boolean) => {
+    const prepared = withGranter ? feeFor(ctx, txFee) : txFee;
+    return ctx.client.signAndBroadcast(ctx.address, messages, prepared, memo);
+  };
+
+  try {
+    return await send(Boolean(ctx.feeGranter));
+  } catch (error) {
+    if (!ctx.feeGranter || !isFeeGrantFailure(error)) throw error;
+    setFeeGranter(ctx);
+    return send(false);
+  }
 }
 
 /** Claims a globally unique @name for the signing account. */
@@ -311,16 +484,12 @@ export async function claimName(
   name: string,
   fee?: StdFee,
 ): Promise<DeliverTxResponse> {
-  return ctx.client.signAndBroadcast(
-    ctx.address,
-    [
+  return broadcastTx(ctx, [
       {
         typeUrl: TYPE_URL.claimName,
         value: { owner: fromBech32(ctx.address).data, name },
       },
-    ],
-    feeFor(ctx, fee),
-  );
+    ], fee);
 }
 
 /** Releases the signing account's current @name. */
@@ -329,16 +498,12 @@ export async function releaseName(
   name: string,
   fee?: StdFee,
 ): Promise<DeliverTxResponse> {
-  return ctx.client.signAndBroadcast(
-    ctx.address,
-    [
+  return broadcastTx(ctx, [
       {
         typeUrl: TYPE_URL.releaseName,
         value: { owner: fromBech32(ctx.address).data, name },
       },
-    ],
-    feeFor(ctx, fee),
-  );
+    ], fee);
 }
 
 /**
@@ -357,11 +522,7 @@ export async function createAccount(
     initialPubkey: pubkey,
     guardians: { keys: [], threshold: 0, timelockSeconds: 0 },
   };
-  return ctx.client.signAndBroadcast(
-    ctx.address,
-    [{ typeUrl: TYPE_URL.createAccount, value: msg }],
-    feeFor(ctx, fee),
-  );
+  return broadcastTx(ctx, [{ typeUrl: TYPE_URL.createAccount, value: msg }], fee);
 }
 
 /**
@@ -378,11 +539,7 @@ export async function setGuardians(
     account: fromBech32(ctx.address).data,
     guardians,
   };
-  return ctx.client.signAndBroadcast(
-    ctx.address,
-    [{ typeUrl: TYPE_URL.setGuardians, value: msg }],
-    feeFor(ctx, fee),
-  );
+  return broadcastTx(ctx, [{ typeUrl: TYPE_URL.setGuardians, value: msg }], fee);
 }
 
 /** Canonical bytes a guardian signs to approve a recovery (matches x/accounts). */
@@ -478,11 +635,7 @@ export async function initiateRecovery(
       signature: approval.signature,
     })),
   };
-  return ctx.client.signAndBroadcast(
-    ctx.address,
-    [{ typeUrl: TYPE_URL.initiateRecovery, value: msg }],
-    feeFor(ctx, options.fee),
-  );
+  return broadcastTx(ctx, [{ typeUrl: TYPE_URL.initiateRecovery, value: msg }], options.fee);
 }
 
 /** Executes a pending recovery after its timelock. */
@@ -495,11 +648,7 @@ export async function executeRecovery(
     sender: fromBech32(ctx.address).data,
     account: fromBech32(account).data,
   };
-  return ctx.client.signAndBroadcast(
-    ctx.address,
-    [{ typeUrl: TYPE_URL.executeRecovery, value: msg }],
-    feeFor(ctx, fee),
-  );
+  return broadcastTx(ctx, [{ typeUrl: TYPE_URL.executeRecovery, value: msg }], fee);
 }
 
 /** Cancels a pending recovery as the account authority. */
@@ -512,11 +661,7 @@ export async function cancelRecovery(
     authority: fromBech32(ctx.address).data,
     account: fromBech32(account).data,
   };
-  return ctx.client.signAndBroadcast(
-    ctx.address,
-    [{ typeUrl: TYPE_URL.cancelRecovery, value: msg }],
-    feeFor(ctx, fee),
-  );
+  return broadcastTx(ctx, [{ typeUrl: TYPE_URL.cancelRecovery, value: msg }], fee);
 }
 
 export interface TransferOptions {
@@ -546,11 +691,7 @@ export async function transfer(
     memo: options.memo ?? "",
     orderId: options.orderId ?? "",
   };
-  return ctx.client.signAndBroadcast(
-    ctx.address,
-    [{ typeUrl: TYPE_URL.transfer, value: msg }],
-    feeFor(ctx, options.fee),
-  );
+  return broadcastTx(ctx, [{ typeUrl: TYPE_URL.transfer, value: msg }], options.fee);
 }
 
 /** Waits until a transaction is indexed and returns it. */
@@ -573,6 +714,236 @@ export async function waitForTx(
 /** Formats a coin for human output. */
 export function formatCoin(amount: string, denom = DENOM): string {
   return `${amount} ${denom}`;
+}
+
+
+// ---------------------------------------------------------------------------
+// Fee estimates
+// ---------------------------------------------------------------------------
+
+export async function estimateTransfer(
+  ctx: MabedContext,
+  options: TransferOptions,
+): Promise<FeeEstimate> {
+  return estimateFee(
+    ctx,
+    [
+      {
+        typeUrl: TYPE_URL.transfer,
+        value: {
+          sender: fromBech32(ctx.address).data,
+          recipient: fromBech32(options.to).data,
+          amount: [{ denom: options.denom ?? DENOM, amount: options.amount }],
+          memo: options.memo ?? "",
+          orderId: options.orderId ?? "",
+        },
+      },
+    ],
+    { memo: options.memo },
+  );
+}
+
+export async function estimatePayIntent(
+  ctx: MabedContext,
+  options: PayIntentOptions,
+): Promise<FeeEstimate> {
+  return estimateFee(ctx, [
+    {
+      typeUrl: TYPE_URL.payIntent,
+      value: {
+        payer: fromBech32(ctx.address).data,
+        intentId: options.intentId,
+        amount: [{ denom: options.denom ?? DENOM, amount: options.amount }],
+      },
+    },
+  ]);
+}
+
+export async function estimateCreateIntent(
+  ctx: MabedContext,
+  options: CreateIntentOptions,
+): Promise<FeeEstimate> {
+  return estimateFee(
+    ctx,
+    [
+      {
+        typeUrl: TYPE_URL.createIntent,
+        value: {
+          payee: fromBech32(ctx.address).data,
+          payer: options.payer ? fromBech32(options.payer).data : new Uint8Array(),
+          amount: [{ denom: options.denom ?? DENOM, amount: options.amount }],
+          memo: options.memo ?? "",
+          metadata: options.metadata ?? "",
+          orderId: options.orderId,
+          appId: options.appId ?? "",
+          ttlSeconds: options.ttlSeconds ?? 3600,
+          instant: options.instant ?? false,
+        },
+      },
+    ],
+    { memo: options.memo },
+  );
+}
+
+export async function estimateCreateMandate(
+  ctx: MabedContext,
+  options: CreateMandateOptions,
+): Promise<FeeEstimate> {
+  return estimateFee(
+    ctx,
+    [
+      {
+        typeUrl: TYPE_URL.createMandate,
+        value: {
+          owner: fromBech32(ctx.address).data,
+          payee: fromBech32(options.payee).data,
+          denom: options.denom ?? DENOM,
+          limitPerPeriod: options.limitPerPeriod,
+          periodSeconds: options.periodSeconds ?? 30 * 24 * 60 * 60,
+          maxCharges: options.maxCharges ?? 0,
+          memo: options.memo ?? "",
+          appId: options.appId ?? "",
+          orderId: options.orderId,
+          expiresAt: options.expiresAt ?? 0,
+        },
+      },
+    ],
+    { memo: options.memo },
+  );
+}
+
+export async function estimateCreateAccount(
+  ctx: MabedContext,
+): Promise<FeeEstimate> {
+  const pubkey = await pubkeyFromMnemonic(ctx.mnemonic);
+  return estimateFee(ctx, [
+    {
+      typeUrl: TYPE_URL.createAccount,
+      value: {
+        creator: fromBech32(ctx.address).data,
+        initialPubkey: pubkey,
+        guardians: { keys: [], threshold: 0, timelockSeconds: 0 },
+      },
+    },
+  ]);
+}
+
+export async function estimateClaimName(
+  ctx: MabedContext,
+  name: string,
+): Promise<FeeEstimate> {
+  return estimateFee(ctx, [
+    {
+      typeUrl: TYPE_URL.claimName,
+      value: { owner: fromBech32(ctx.address).data, name },
+    },
+  ]);
+}
+
+export async function estimateSetGuardians(
+  ctx: MabedContext,
+  guardians: GuardianPolicy,
+): Promise<FeeEstimate> {
+  return estimateFee(ctx, [
+    {
+      typeUrl: TYPE_URL.setGuardians,
+      value: {
+        authority: fromBech32(ctx.address).data,
+        account: fromBech32(ctx.address).data,
+        guardians,
+      },
+    },
+  ]);
+}
+
+export async function estimateInitiateRecovery(
+  ctx: MabedContext,
+  options: InitiateRecoveryOptions,
+): Promise<FeeEstimate> {
+  return estimateFee(ctx, [
+    {
+      typeUrl: TYPE_URL.initiateRecovery,
+      value: {
+        sender: fromBech32(ctx.address).data,
+        account: fromBech32(options.account).data,
+        newPubkey: options.newPubkey,
+        recoveryId: options.recoveryId,
+        approvals: options.approvals.map((approval) => ({
+          guardianPubkey: approval.guardianPubkey,
+          signature: approval.signature,
+        })),
+      },
+    },
+  ]);
+}
+
+export async function estimateExecuteRecovery(
+  ctx: MabedContext,
+  account: string,
+): Promise<FeeEstimate> {
+  return estimateFee(ctx, [
+    {
+      typeUrl: TYPE_URL.executeRecovery,
+      value: {
+        sender: fromBech32(ctx.address).data,
+        account: fromBech32(account).data,
+      },
+    },
+  ]);
+}
+
+export async function estimateCancelRecovery(
+  ctx: MabedContext,
+  account: string,
+): Promise<FeeEstimate> {
+  return estimateFee(ctx, [
+    {
+      typeUrl: TYPE_URL.cancelRecovery,
+      value: {
+        authority: fromBech32(ctx.address).data,
+        account: fromBech32(account).data,
+      },
+    },
+  ]);
+}
+
+export async function estimateSettleIntent(
+  ctx: MabedContext,
+  intentId: string,
+): Promise<FeeEstimate> {
+  return estimateFee(ctx, [
+    { typeUrl: TYPE_URL.settleIntent, value: { payee: fromBech32(ctx.address).data, intentId } },
+  ]);
+}
+
+export async function estimateRefundIntent(
+  ctx: MabedContext,
+  intentId: string,
+): Promise<FeeEstimate> {
+  return estimateFee(ctx, [
+    { typeUrl: TYPE_URL.refundIntent, value: { payee: fromBech32(ctx.address).data, intentId, reason: "" } },
+  ]);
+}
+
+export async function estimateCancelIntent(
+  ctx: MabedContext,
+  intentId: string,
+): Promise<FeeEstimate> {
+  return estimateFee(ctx, [
+    { typeUrl: TYPE_URL.cancelIntent, value: { payee: fromBech32(ctx.address).data, intentId } },
+  ]);
+}
+
+export async function estimateRevokeMandate(
+  ctx: MabedContext,
+  mandateId: string,
+): Promise<FeeEstimate> {
+  return estimateFee(ctx, [
+    {
+      typeUrl: TYPE_URL.revokeMandate,
+      value: { owner: fromBech32(ctx.address).data, mandateId },
+    },
+  ]);
 }
 
 // ---------------------------------------------------------------------------
@@ -617,11 +988,7 @@ export async function createToken(
     admin: fromBech32(options.admin ?? ctx.address).data,
     appId: options.appId ?? "",
   };
-  const response = await ctx.client.signAndBroadcast(
-    ctx.address,
-    [{ typeUrl: TYPE_URL.createDenom, value: msg }],
-    feeFor(ctx, options.fee),
-  );
+  const response = await broadcastTx(ctx, [{ typeUrl: TYPE_URL.createDenom, value: msg }], options.fee);
   return { denom: denomFor(ctx.address, options.subdenom), response };
 }
 
@@ -643,11 +1010,7 @@ export async function mintToken(
     amount: { denom: options.denom, amount: options.amount },
     recipient: fromBech32(options.recipient).data,
   };
-  return ctx.client.signAndBroadcast(
-    ctx.address,
-    [{ typeUrl: TYPE_URL.mint, value: msg }],
-    feeFor(ctx, options.fee),
-  );
+  return broadcastTx(ctx, [{ typeUrl: TYPE_URL.mint, value: msg }], options.fee);
 }
 
 export interface BurnTokenOptions {
@@ -668,11 +1031,7 @@ export async function burnToken(
     amount: { denom: options.denom, amount: options.amount },
     from: fromBech32(options.from).data,
   };
-  return ctx.client.signAndBroadcast(
-    ctx.address,
-    [{ typeUrl: TYPE_URL.burn, value: msg }],
-    feeFor(ctx, options.fee),
-  );
+  return broadcastTx(ctx, [{ typeUrl: TYPE_URL.burn, value: msg }], options.fee);
 }
 
 export interface FreezeTokenOptions {
@@ -693,11 +1052,7 @@ export async function freezeToken(
     account: fromBech32(options.account).data,
     frozen: options.frozen,
   };
-  return ctx.client.signAndBroadcast(
-    ctx.address,
-    [{ typeUrl: TYPE_URL.freeze, value: msg }],
-    feeFor(ctx, options.fee),
-  );
+  return broadcastTx(ctx, [{ typeUrl: TYPE_URL.freeze, value: msg }], options.fee);
 }
 
 // ---------------------------------------------------------------------------
@@ -739,11 +1094,7 @@ export async function createNftCollection(
     admin: fromBech32(options.admin ?? ctx.address).data,
     appId: options.appId ?? "",
   };
-  const response = await ctx.client.signAndBroadcast(
-    ctx.address,
-    [{ typeUrl: TYPE_URL.createClass, value: msg }],
-    feeFor(ctx, options.fee),
-  );
+  const response = await broadcastTx(ctx, [{ typeUrl: TYPE_URL.createClass, value: msg }], options.fee);
   return { classId: classIdFor(ctx.address, options.subdenom), response };
 }
 
@@ -769,11 +1120,7 @@ export async function mintNft(
     uriHash: options.uriHash ?? "",
     recipient: fromBech32(options.recipient).data,
   };
-  return ctx.client.signAndBroadcast(
-    ctx.address,
-    [{ typeUrl: TYPE_URL.mintNft, value: msg }],
-    feeFor(ctx, options.fee),
-  );
+  return broadcastTx(ctx, [{ typeUrl: TYPE_URL.mintNft, value: msg }], options.fee);
 }
 
 export interface TransferNftOptions {
@@ -794,11 +1141,7 @@ export async function transferNft(
     nftId: options.nftId,
     recipient: fromBech32(options.recipient).data,
   };
-  return ctx.client.signAndBroadcast(
-    ctx.address,
-    [{ typeUrl: TYPE_URL.transferNft, value: msg }],
-    feeFor(ctx, options.fee),
-  );
+  return broadcastTx(ctx, [{ typeUrl: TYPE_URL.transferNft, value: msg }], options.fee);
 }
 
 export interface BurnNftOptions {
@@ -817,11 +1160,7 @@ export async function burnNft(
     classId: options.classId,
     nftId: options.nftId,
   };
-  return ctx.client.signAndBroadcast(
-    ctx.address,
-    [{ typeUrl: TYPE_URL.burnNft, value: msg }],
-    feeFor(ctx, options.fee),
-  );
+  return broadcastTx(ctx, [{ typeUrl: TYPE_URL.burnNft, value: msg }], options.fee);
 }
 
 // ---------------------------------------------------------------------------
@@ -853,11 +1192,7 @@ export async function createApp(
     description: options.description ?? "",
     uri: options.uri ?? "",
   };
-  const response = await ctx.client.signAndBroadcast(
-    ctx.address,
-    [{ typeUrl: TYPE_URL.createApp, value: msg }],
-    feeFor(ctx, options.fee),
-  );
+  const response = await broadcastTx(ctx, [{ typeUrl: TYPE_URL.createApp, value: msg }], options.fee);
   return { appId: appIdFor(ctx.address, options.slug), response };
 }
 
@@ -880,11 +1215,7 @@ export async function updateApp(
     description: options.description ?? "",
     uri: options.uri ?? "",
   };
-  return ctx.client.signAndBroadcast(
-    ctx.address,
-    [{ typeUrl: TYPE_URL.updateApp, value: msg }],
-    feeFor(ctx, options.fee),
-  );
+  return broadcastTx(ctx, [{ typeUrl: TYPE_URL.updateApp, value: msg }], options.fee);
 }
 
 export interface SetAppStatusOptions {
@@ -906,11 +1237,7 @@ export async function setAppStatus(
         ? AppStatus.APP_STATUS_ACTIVE
         : AppStatus.APP_STATUS_FROZEN,
   };
-  return ctx.client.signAndBroadcast(
-    ctx.address,
-    [{ typeUrl: TYPE_URL.setAppStatus, value: msg }],
-    feeFor(ctx, options.fee),
-  );
+  return broadcastTx(ctx, [{ typeUrl: TYPE_URL.setAppStatus, value: msg }], options.fee);
 }
 
 
@@ -979,11 +1306,7 @@ export async function createIntent(
     ttlSeconds: options.ttlSeconds ?? 3600,
     instant: options.instant ?? false,
   };
-  const response = await ctx.client.signAndBroadcast(
-    ctx.address,
-    [{ typeUrl: TYPE_URL.createIntent, value: msg }],
-    feeFor(ctx, options.fee),
-  );
+  const response = await broadcastTx(ctx, [{ typeUrl: TYPE_URL.createIntent, value: msg }], options.fee);
   return { intentId: intentIdFor(ctx.address, options.orderId), response };
 }
 
@@ -1007,11 +1330,7 @@ export async function payIntent(
     intentId: options.intentId,
     amount: [{ denom: options.denom ?? DENOM, amount: options.amount }],
   };
-  return ctx.client.signAndBroadcast(
-    ctx.address,
-    [{ typeUrl: TYPE_URL.payIntent, value: msg }],
-    feeFor(ctx, options.fee),
-  );
+  return broadcastTx(ctx, [{ typeUrl: TYPE_URL.payIntent, value: msg }], options.fee);
 }
 
 /** Releases a paid intent to the payee. */
@@ -1021,11 +1340,7 @@ export async function settleIntent(
   fee?: StdFee,
 ): Promise<DeliverTxResponse> {
   const msg = { payee: fromBech32(ctx.address).data, intentId };
-  return ctx.client.signAndBroadcast(
-    ctx.address,
-    [{ typeUrl: TYPE_URL.settleIntent, value: msg }],
-    feeFor(ctx, fee),
-  );
+  return broadcastTx(ctx, [{ typeUrl: TYPE_URL.settleIntent, value: msg }], fee);
 }
 
 /** Returns a paid intent to the payer. */
@@ -1036,11 +1351,7 @@ export async function refundIntent(
   fee?: StdFee,
 ): Promise<DeliverTxResponse> {
   const msg = { payee: fromBech32(ctx.address).data, intentId, reason };
-  return ctx.client.signAndBroadcast(
-    ctx.address,
-    [{ typeUrl: TYPE_URL.refundIntent, value: msg }],
-    feeFor(ctx, fee),
-  );
+  return broadcastTx(ctx, [{ typeUrl: TYPE_URL.refundIntent, value: msg }], fee);
 }
 
 /** Cancels an unpaid intent. */
@@ -1050,11 +1361,7 @@ export async function cancelIntent(
   fee?: StdFee,
 ): Promise<DeliverTxResponse> {
   const msg = { payee: fromBech32(ctx.address).data, intentId };
-  return ctx.client.signAndBroadcast(
-    ctx.address,
-    [{ typeUrl: TYPE_URL.cancelIntent, value: msg }],
-    feeFor(ctx, fee),
-  );
+  return broadcastTx(ctx, [{ typeUrl: TYPE_URL.cancelIntent, value: msg }], fee);
 }
 
 export interface CreateEscrowOptions {
@@ -1084,11 +1391,7 @@ export async function createEscrow(
     appId: options.appId ?? "",
     ttlSeconds: options.ttlSeconds ?? 86400,
   };
-  const response = await ctx.client.signAndBroadcast(
-    ctx.address,
-    [{ typeUrl: TYPE_URL.createEscrow, value: msg }],
-    feeFor(ctx, options.fee),
-  );
+  const response = await broadcastTx(ctx, [{ typeUrl: TYPE_URL.createEscrow, value: msg }], options.fee);
   return { escrowId: escrowIdFor(ctx.address, options.orderId), response };
 }
 
@@ -1099,11 +1402,7 @@ export async function releaseEscrow(
   fee?: StdFee,
 ): Promise<DeliverTxResponse> {
   const msg = { payer: fromBech32(ctx.address).data, escrowId };
-  return ctx.client.signAndBroadcast(
-    ctx.address,
-    [{ typeUrl: TYPE_URL.releaseEscrow, value: msg }],
-    feeFor(ctx, fee),
-  );
+  return broadcastTx(ctx, [{ typeUrl: TYPE_URL.releaseEscrow, value: msg }], fee);
 }
 
 /** Refunds escrow funds. The payee can always refund; the payer only after expiry. */
@@ -1114,11 +1413,7 @@ export async function refundEscrow(
   fee?: StdFee,
 ): Promise<DeliverTxResponse> {
   const msg = { sender: fromBech32(ctx.address).data, escrowId, reason };
-  return ctx.client.signAndBroadcast(
-    ctx.address,
-    [{ typeUrl: TYPE_URL.refundEscrow, value: msg }],
-    feeFor(ctx, fee),
-  );
+  return broadcastTx(ctx, [{ typeUrl: TYPE_URL.refundEscrow, value: msg }], fee);
 }
 
 export interface CreateMandateOptions {
@@ -1156,11 +1451,7 @@ export async function createMandate(
     orderId: options.orderId,
     expiresAt: options.expiresAt ?? 0,
   };
-  const response = await ctx.client.signAndBroadcast(
-    ctx.address,
-    [{ typeUrl: TYPE_URL.createMandate, value: msg }],
-    feeFor(ctx, options.fee),
-  );
+  const response = await broadcastTx(ctx, [{ typeUrl: TYPE_URL.createMandate, value: msg }], options.fee);
   return { mandateId: mandateIdFor(ctx.address, options.orderId), response };
 }
 
@@ -1175,11 +1466,7 @@ export async function chargeMandate(
     amount: options.amount,
     orderId: options.orderId,
   };
-  return ctx.client.signAndBroadcast(
-    ctx.address,
-    [{ typeUrl: TYPE_URL.chargeMandate, value: msg }],
-    feeFor(ctx, options.fee),
-  );
+  return broadcastTx(ctx, [{ typeUrl: TYPE_URL.chargeMandate, value: msg }], options.fee);
 }
 
 /** Revokes a mandate. Only the owner can revoke. */
@@ -1189,11 +1476,7 @@ export async function revokeMandate(
   fee?: StdFee,
 ): Promise<DeliverTxResponse> {
   const msg = { owner: fromBech32(ctx.address).data, mandateId };
-  return ctx.client.signAndBroadcast(
-    ctx.address,
-    [{ typeUrl: TYPE_URL.revokeMandate, value: msg }],
-    feeFor(ctx, fee),
-  );
+  return broadcastTx(ctx, [{ typeUrl: TYPE_URL.revokeMandate, value: msg }], fee);
 }
 
 // ---------------------------------------------------------------------------
@@ -1209,6 +1492,7 @@ export interface MabedQueries {
   fees: FeesQueryClient;
   names: NamesQueryClient;
   payments: PaymentsQueryClient;
+  node: NodeQueryClient;
   /** Bank balances and total supply. */
   bank: BankExtension["bank"];
   /** Fee grants created by a sponsor. */
@@ -1236,10 +1520,47 @@ export async function connectMabedQueries(rpc = DEFAULT_RPC): Promise<MabedQueri
     fees: new FeesQueryClient(rpcClient),
     names: new NamesQueryClient(rpcClient),
     payments: new PaymentsQueryClient(rpcClient),
+    node: new NodeQueryClient(rpcClient),
     bank: queryClient.bank,
     feegrant: queryClient.feegrant,
     disconnect: () => cometClient.disconnect(),
   };
+}
+
+/** Fee assets accepted by the chain, with prices in umbd per whole unit. */
+export interface FeeParamsInfo {
+  feeTokens: { denom: string; priceUmbd: string }[];
+  maxFeeUmbd: string;
+  operator?: string;
+}
+
+/** Reads the chain's fee-asset allowlist. umbd is always accepted. */
+export async function loadFeeParams(
+  queries: MabedQueries,
+): Promise<FeeParamsInfo> {
+  const response = await queries.fees.Params({});
+  const params = response.params;
+  return {
+    feeTokens: (params?.feeTokens ?? []).map((token) => ({
+      denom: token.denom,
+      priceUmbd: token.priceUmbd,
+    })),
+    maxFeeUmbd: params?.maxFeeUmbd ?? "0",
+    operator: params?.operator || undefined,
+  };
+}
+
+/** Reads the node's configured minimum gas price in base units per gas. */
+export async function loadMinGasPrice(
+  queries: MabedQueries,
+): Promise<string | undefined> {
+  const response = await queries.node.Config({});
+  const value = response.minimumGasPrice?.trim();
+  if (!value) return undefined;
+  const first = value.split(",")[0]?.trim() ?? "";
+  const match = first.match(/^([0-9]+(?:\.[0-9]+)?)([a-zA-Z][a-zA-Z0-9/:._-]*)$/);
+  if (!match) return undefined;
+  return match[1];
 }
 
 /**
@@ -1333,11 +1654,7 @@ export async function grantFeeAllowance(
     grantee: options.grantee,
     allowance,
   };
-  return ctx.client.signAndBroadcast(
-    ctx.address,
-    [{ typeUrl: "/cosmos.feegrant.v1beta1.MsgGrantAllowance", value: msg }],
-    feeFor(ctx, options.fee),
-  );
+  return broadcastTx(ctx, [{ typeUrl: "/cosmos.feegrant.v1beta1.MsgGrantAllowance", value: msg }], options.fee);
 }
 
 /** Resolves @name to its on-chain record, or undefined when it is free. */
@@ -1420,11 +1737,7 @@ export async function proposeFeeToken(
     denom: options.denom,
     priceUmbd: options.priceUmbd,
   };
-  return ctx.client.signAndBroadcast(
-    ctx.address,
-    [{ typeUrl: TYPE_URL.proposeFeeToken, value: msg }],
-    feeFor(ctx, options.fee),
-  );
+  return broadcastTx(ctx, [{ typeUrl: TYPE_URL.proposeFeeToken, value: msg }], options.fee);
 }
 
 export interface ReviewFeeTokenOptions {
@@ -1443,11 +1756,7 @@ export async function reviewFeeToken(
     denom: options.denom,
     approve: options.approve,
   };
-  return ctx.client.signAndBroadcast(
-    ctx.address,
-    [{ typeUrl: TYPE_URL.reviewFeeToken, value: msg }],
-    feeFor(ctx, options.fee),
-  );
+  return broadcastTx(ctx, [{ typeUrl: TYPE_URL.reviewFeeToken, value: msg }], options.fee);
 }
 
 export type { FeeProposal as FeeProposalInfo, Params as FeesParams } from "./gen/mabed/fees/v1/fees.ts";

@@ -7,6 +7,13 @@
   wrapper applies it through `feeFor`.
 - `loadFeeGrants`, `usableFeeGrant` and `grantFeeAllowance` for sponsored fees.
 - `DEFAULT_FEE_AMOUNT` and `DEFAULT_GAS_LIMIT` helpers.
+- Dynamic fees: every write simulates its own gas, applies a buffer and charges
+  the real fee. `estimateFee` and per-action `estimate*` helpers expose the
+  quote before signing.
+- Node gas price via `loadMinGasPrice`, fee assets via `loadFeeParams`,
+  `setFeeAsset` and `FeeAsset`, with token amounts rounded up in the asset.
+- Automatic fallback from an expired or exhausted fee grant to the signer's
+  own balance.
 
 ## 0.1.0
 
