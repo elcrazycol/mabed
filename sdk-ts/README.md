@@ -1,7 +1,7 @@
 # mabed-sdk
 
-> Temporary unscoped name. The package will move to `@mabedd/sdk` once the
-> scoped npm account is available. The API is unchanged; only the import name
+> Published as `mabed-sdk@0.1.0`. The package will move to `@mabedd/sdk` once
+> the scoped npm account is available. The API is unchanged; only the import name
 > changes.
 
 Typed TypeScript client for the Mabed chain. It registers the chain's custom
