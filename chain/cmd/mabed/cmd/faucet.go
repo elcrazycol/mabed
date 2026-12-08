@@ -93,6 +93,7 @@ func faucetServeCmd() *cobra.Command {
 			})
 			mux.HandleFunc("GET /faucet", f.handle)
 			mux.HandleFunc("POST /faucet", f.handle)
+			mux.HandleFunc("POST /sponsor", f.sponsor)
 
 			log.Printf("faucet listening on http://%s (from %s, amount %s, cooldown %s)",
 				listen, clientCtx.GetFromAddress(), amount, cooldown)
@@ -199,6 +200,77 @@ func (f *faucet) handle(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// sponsor grants a fee allowance without sending funds. It is used by the
+// wallet's "request a sponsor" action on a devnet.
+func (f *faucet) sponsor(w http.ResponseWriter, r *http.Request) {
+	var body faucetRequest
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&body); err != nil {
+		writeFaucetJSON(w, http.StatusBadRequest, map[string]any{"error": "invalid json"})
+		return
+	}
+	address := strings.TrimSpace(body.Address)
+	to, err := sdk.AccAddressFromBech32(address)
+	if err != nil {
+		writeFaucetJSON(w, http.StatusBadRequest, map[string]any{"error": "invalid bech32 address"})
+		return
+	}
+	if f.grantLimit == nil || f.grantLimit.IsZero() {
+		writeFaucetJSON(w, http.StatusBadRequest, map[string]any{"error": "fee grants are disabled"})
+		return
+	}
+	if f.hasGrant(to) {
+		writeFaucetJSON(w, http.StatusOK, map[string]any{
+			"address":   address,
+			"exists":    true,
+			"fee_grant": f.grantInfo(),
+		})
+		return
+	}
+
+	ip := clientIP(r)
+	f.mu.Lock()
+	if wait := f.cooldownLeft(f.lastAddr[address]); wait > 0 {
+		f.mu.Unlock()
+		w.Header().Set("Retry-After", fmt.Sprintf("%d", int(wait.Seconds())+1))
+		writeFaucetJSON(w, http.StatusTooManyRequests, map[string]any{
+			"error": "address cooldown", "retry_after_seconds": int(wait.Seconds()) + 1,
+		})
+		return
+	}
+	if wait := f.cooldownLeft(f.lastIP[ip]); wait > 0 {
+		f.mu.Unlock()
+		w.Header().Set("Retry-After", fmt.Sprintf("%d", int(wait.Seconds())+1))
+		writeFaucetJSON(w, http.StatusTooManyRequests, map[string]any{
+			"error": "ip cooldown", "retry_after_seconds": int(wait.Seconds()) + 1,
+		})
+		return
+	}
+	f.lastAddr[address] = time.Now()
+	f.lastIP[ip] = time.Now()
+	f.mu.Unlock()
+
+	res, err := f.grant(to)
+	if err != nil {
+		writeFaucetJSON(w, http.StatusInternalServerError, map[string]any{"error": err.Error()})
+		return
+	}
+	writeFaucetJSON(w, http.StatusOK, map[string]any{
+		"address":   address,
+		"fee_grant": f.grantInfo(),
+		"tx_hash":   res.TxHash,
+		"code":      res.Code,
+		"height":    res.Height,
+	})
+}
+
+func (f *faucet) grantInfo() map[string]any {
+	return map[string]any{
+		"spend_limit": f.grantLimit.String(),
+		"days":        int(f.grantExpiry.Hours() / 24),
+		"expires_at":  time.Now().Add(f.grantExpiry).UTC().Format(time.RFC3339),
+	}
+}
+
 func (f *faucet) cooldownLeft(last time.Time) time.Duration {
 	if last.IsZero() {
 		return 0
@@ -218,46 +290,67 @@ func (f *faucet) send(to sdk.AccAddress) (*sdk.TxResponse, bool, error) {
 	msgs := []sdk.Msg{banktypes.NewMsgSend(from, to, f.amount)}
 	granted := false
 	if !f.hasGrant(to) {
-		var expiration *time.Time
-		if f.grantExpiry > 0 {
-			exp := time.Now().Add(f.grantExpiry)
-			expiration = &exp
-		}
-		allowance := &feegranttypes.BasicAllowance{
-			SpendLimit: f.grantLimit,
-			Expiration: expiration,
-		}
-		grant, err := feegranttypes.NewMsgGrantAllowance(allowance, from, to)
+		grant, err := f.allowanceMsg(from, to)
 		if err != nil {
 			return nil, false, err
 		}
 		msgs = append(msgs, grant)
 		granted = true
 	}
+	res, err := f.broadcastLocked(msgs)
+	return res, granted, err
+}
+
+func (f *faucet) grant(to sdk.AccAddress) (*sdk.TxResponse, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	from := f.clientCtx.GetFromAddress()
+	grant, err := f.allowanceMsg(from, to)
+	if err != nil {
+		return nil, err
+	}
+	return f.broadcastLocked([]sdk.Msg{grant})
+}
+
+func (f *faucet) allowanceMsg(from, to sdk.AccAddress) (sdk.Msg, error) {
+	var expiration *time.Time
+	if f.grantExpiry > 0 {
+		exp := time.Now().Add(f.grantExpiry)
+		expiration = &exp
+	}
+	allowance := &feegranttypes.BasicAllowance{
+		SpendLimit: f.grantLimit,
+		Expiration: expiration,
+	}
+	return feegranttypes.NewMsgGrantAllowance(allowance, from, to)
+}
+
+func (f *faucet) broadcastLocked(msgs []sdk.Msg) (*sdk.TxResponse, error) {
+	from := f.clientCtx.GetFromAddress()
 	num, seq, err := f.clientCtx.AccountRetriever.GetAccountNumberSequence(f.clientCtx, from)
 	if err != nil {
-		return nil, false, fmt.Errorf("account %s: %w", from, err)
+		return nil, fmt.Errorf("account %s: %w", from, err)
 	}
 	factory := f.factory.WithAccountNumber(num).WithSequence(seq)
 	builder, err := factory.BuildUnsignedTx(msgs...)
 	if err != nil {
-		return nil, false, err
+		return nil, err
 	}
 	if err := tx.Sign(f.ctx, factory, f.clientCtx.FromName, builder, true); err != nil {
-		return nil, false, err
+		return nil, err
 	}
 	txBytes, err := f.clientCtx.TxConfig.TxEncoder()(builder.GetTx())
 	if err != nil {
-		return nil, false, err
+		return nil, err
 	}
 	res, err := f.clientCtx.BroadcastTx(txBytes)
 	if err != nil {
-		return nil, false, err
+		return nil, err
 	}
 	if res.Code != 0 {
-		return nil, false, fmt.Errorf("tx rejected: code %d: %s", res.Code, res.RawLog)
+		return nil, fmt.Errorf("tx rejected: code %d: %s", res.Code, res.RawLog)
 	}
-	return res, granted, nil
+	return res, nil
 }
 
 // hasGrant reports whether the faucet already granted a fee allowance to the
