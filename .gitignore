@@ -12,6 +12,11 @@ dist/
 .devnet/
 .tmp/
 
+# Local testnet rehearsals and founder homes (never commit keys)
+testnet/.rehearsal/
+testnet/.rehearsal-docker/
+testnet/founders/
+
 # Env & secrets
 .env
 .env.*

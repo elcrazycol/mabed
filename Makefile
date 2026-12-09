@@ -2,14 +2,27 @@ SHELL := /bin/bash
 CHAIN_DIR := chain
 BIN := $(CHAIN_DIR)/build/mabed
 DENOM := umbd
+VERSION ?= 0.2.0
+COMMIT := $(shell git rev-parse --short HEAD 2>/dev/null || echo unknown)
+LDFLAGS := -X github.com/cosmos/cosmos-sdk/version.Name=mabed \
+           -X github.com/cosmos/cosmos-sdk/version.AppName=mabed \
+           -X github.com/cosmos/cosmos-sdk/version.Version=$(VERSION) \
+           -X github.com/cosmos/cosmos-sdk/version.Commit=$(COMMIT)
 
-.PHONY: help build dev init start stop status reset test vet fmt tidy clean proto dashboard demo-transfer payments-demo payment-flow recovery-demo checkout-demo token-demo nft-demo app-demo indexer indexer-db webhook-demo faucet dev-docker dev-down
+.PHONY: help build release dev init start stop status reset test vet fmt tidy clean proto dashboard demo-transfer payments-demo payment-flow recovery-demo checkout-demo token-demo nft-demo app-demo indexer indexer-db webhook-demo faucet dev-docker dev-down testnet-rehearse
 
 help: ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-10s\033[0m %s\n", $$1, $$2}'
 
 build: ## Build the mabed binary
-	cd $(CHAIN_DIR) && go build -o build/mabed ./cmd/mabed
+	cd $(CHAIN_DIR) && go build -trimpath -ldflags "$(LDFLAGS)" -o build/mabed ./cmd/mabed
+
+release: ## Build linux binaries and checksums into dist/
+	mkdir -p dist
+	cd $(CHAIN_DIR) && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "$(LDFLAGS)" -o ../dist/mabed-linux-amd64 ./cmd/mabed
+	cd $(CHAIN_DIR) && GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -ldflags "$(LDFLAGS)" -o ../dist/mabed-linux-arm64 ./cmd/mabed
+	cd dist && (command -v sha256sum >/dev/null && sha256sum mabed-linux-* || shasum -a 256 mabed-linux-*) > SHA256SUMS
+	@echo "dist/: $(VERSION) $(COMMIT)"
 
 dev: build init start ## Build, initialise and run a single-node devnet (foreground)
 
@@ -60,6 +73,9 @@ webhook-demo: ## Register a webhook and receive a signed payment event
 
 faucet: ## Serve the devnet faucet on http://127.0.0.1:8090
 	cd $(CHAIN_DIR) && ./build/mabed faucet serve --from sdk-dev --home ../.devnet/node0 --keyring-backend test --chain-id mabed-devnet-1 --node tcp://127.0.0.1:26657 --listen 127.0.0.1:8090
+
+testnet-rehearse: ## Run five validators in Docker against the public genesis flow
+	./testnet/scripts/rehearse-docker.sh
 
 dev-docker: ## Run node + faucet + indexer + postgres in one compose
 	docker compose -f devnet/docker-compose.yml up --build

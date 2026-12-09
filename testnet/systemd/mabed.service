@@ -1,0 +1,25 @@
+[Unit]
+Description=Mabed testnet node
+Documentation=https://github.com/mabed/mabed
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=mabed
+Group=mabed
+Home=/var/lib/mabed
+ExecStart=/usr/local/bin/mabed start --home /var/lib/mabed
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=60
+LimitNOFILE=65535
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/mabed
+Environment=HOME=/var/lib/mabed
+
+[Install]
+WantedBy=multi-user.target

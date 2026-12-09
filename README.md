@@ -31,6 +31,7 @@ sdk-ts/          TypeScript SDK, generated from proto
 ../mabed-wallet/ PWA wallet (separate repository; not part of the chain)
 dashboard/       Developer dashboard (tokens, NFTs, apps, webhooks)
 devnet/          Local multi-node devnet assets
+testnet/         Public testnet genesis ceremony, VPS install, node join
 docs/            Plan, ADRs, protocol parameters
 scripts/         Devnet and proto tooling
 ```
@@ -85,6 +86,16 @@ make status          # block height
 make stop            # stop the node
 make reset           # wipe devnet state
 make test            # Go tests, including the passkey spike
+```
+
+## Public testnet
+
+`testnet/` contains the genesis ceremony, the systemd/VPS installer and the
+join scripts for `mabed-testnet-1`. See [`testnet/README.md`](testnet/README.md).
+
+```bash
+make release                                  # linux binaries + checksums
+./testnet/scripts/rehearse-docker.sh          # five validators locally
 ```
 
 ## Documents
