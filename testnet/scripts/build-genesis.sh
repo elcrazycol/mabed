@@ -59,7 +59,10 @@ if [ -n "${OPERATOR_ADDR:-}" ]; then
 fi
 
 log "collecting gentxs"
-"$BIN" genesis collect-gentxs --home "$BUILD" >/dev/null
+if ! "$BIN" genesis collect-gentxs --home "$BUILD" >/dev/null 2>"$BUILD/collect-gentxs.log"; then
+  cat "$BUILD/collect-gentxs.log" >&2
+  die "collect-gentxs failed"
+fi
 
 log "applying public testnet parameters"
 jq \

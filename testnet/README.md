@@ -25,6 +25,20 @@ protected like mainnet keys.
 All values live in [`params.env`](params.env). Changing them after the genesis
 is published requires a coordinated upgrade.
 
+## Current network
+
+The bootstrap validator is live. It is a single validator for now; more
+validators join through `create-validator`.
+
+| | |
+| --- | --- |
+| Moniker | `mabed-1` |
+| Node ID | `4762c78799ad86661d2503fb8b27167fedec8e3f` |
+| Seed | `4762c78799ad86661d2503fb8b27167fedec8e3f@87.232.123.210:26656` |
+| Genesis sha256 | `310eae611322508c6a93c7b5f0cc88e1f55f28b09ee55bd1b96eda170d5f1c33` |
+
+The published genesis is in [`genesis/`](genesis/).
+
 ## Roles
 
 - **Coordinator** produces the final genesis from founders' gentxs. One person.

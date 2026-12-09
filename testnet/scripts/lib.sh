@@ -8,6 +8,9 @@ ROOT_DIR="$(cd "$TESTNET_DIR/.." && pwd)"
 source "$TESTNET_DIR/params.env"
 
 BIN="${BIN:-$ROOT_DIR/chain/build/mabed}"
+if [ ! -x "$BIN" ] && [ -x /usr/local/bin/mabed ]; then
+  BIN=/usr/local/bin/mabed
+fi
 KEYRING="${KEYRING:-test}"
 
 log() { printf '\033[36m[testnet]\033[0m %s\n' "$*" >&2; }

@@ -272,8 +272,10 @@ P-256-паскеи вынесены в фазу 6, Android — после PWA.
 - [x] Установочный кит для VPS: systemd-юнит с `ProtectSystem`, создание
       пользователя `mabed`, `install-node.sh`, `finalize-founder.sh`,
       `create-validator.sh` и `make release` с версией и commit в бинаре.
-- [ ] Публичный genesis: chain-id, denom, параметры модулей, минимальный газ,
-      лимиты memo и квоты — отдельно от devnet.
+- [x] Публичный genesis собран отдельно от devnet: chain-id, denom, параметры
+      модулей, минимальный газ, лимиты memo и квоты. Первый валидатор `mabed-1`
+      работает на VPS, seed опубликован в `testnet/params.env`, genesis и его
+      sha256 лежат в `testnet/genesis/`.
 - [ ] 5 валидаторов на разных машинах и провайдерах, минимум 2 оператора;
       сговор одного VPS не должен останавливать сеть.
 - [ ] Публичные seed-ноды и persistent peers, `addrbook`, state sync и

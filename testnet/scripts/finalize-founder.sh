@@ -53,7 +53,10 @@ as_mabed() {
 log "stopping the service before replacing the genesis"
 systemctl stop mabed 2>/dev/null || true
 
-as_mabed env GENESIS_FILE="$GENESIS_SRC" BIND_ADDR=0.0.0.0 \
+# /root is not readable by the mabed user, so stage the genesis in its home.
+install -m 0644 -o mabed -g mabed "$GENESIS_SRC" "$HOME_DIR/genesis.json"
+cd /
+as_mabed env GENESIS_FILE="$HOME_DIR/genesis.json" BIND_ADDR=0.0.0.0 \
   bash "$INSTALL_DIR/scripts/join-node.sh" "$MONIKER" "$HOME_DIR"
 
 install -m 0644 "$TESTNET_DIR/systemd/mabed.service" /etc/systemd/system/mabed.service

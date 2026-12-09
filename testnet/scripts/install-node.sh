@@ -51,6 +51,10 @@ install -d "$INSTALL_DIR/scripts" "$INSTALL_DIR/systemd"
 cp "$SCRIPT_DIR"/*.sh "$INSTALL_DIR/scripts/"
 cp "$TESTNET_DIR/params.env" "$INSTALL_DIR/"
 cp "$TESTNET_DIR/systemd/mabed.service" "$INSTALL_DIR/systemd/"
+if [ -d "$TESTNET_DIR/genesis" ]; then
+  install -d "$INSTALL_DIR/genesis"
+  cp "$TESTNET_DIR/genesis/"* "$INSTALL_DIR/genesis/"
+fi
 
 as_mabed() {
   runuser -u mabed -- env \
@@ -68,6 +72,7 @@ install_service() {
 
 if [ "${FOUNDER:-0}" = "1" ]; then
   log "initialising the founding validator as mabed"
+  cd /
   as_mabed bash "$INSTALL_DIR/scripts/init-founder.sh" "$MONIKER" "$HOME_DIR"
   install_service
   cat <<EOF
@@ -88,6 +93,7 @@ EOF
 fi
 
 log "joining $CHAIN_ID as a full node"
+cd /
 as_mabed env BIND_ADDR=0.0.0.0 \
   bash "$INSTALL_DIR/scripts/join-node.sh" "$MONIKER" "$HOME_DIR"
 

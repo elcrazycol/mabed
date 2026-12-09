@@ -25,6 +25,7 @@ fi
 
 log "initialising $MONIKER in $HOME_DIR"
 mkdir -p "$HOME_DIR"
+cd "$HOME_DIR"
 "$BIN" init "$MONIKER" --chain-id "$CHAIN_ID" --home "$HOME_DIR" >/dev/null
 patch_denom "$HOME_DIR/config/genesis.json"
 
@@ -48,10 +49,14 @@ log "funding $ACCOUNT with $FOUNDER_BALANCE"
   --keyring-backend "$KEYRING" --home "$HOME_DIR" >/dev/null
 
 log "creating gentx for $GENTX_STAKE"
-"$BIN" genesis gentx validator "$GENTX_STAKE" \
-  --chain-id "$CHAIN_ID" --keyring-backend "$KEYRING" --home "$HOME_DIR" >/dev/null
+if ! "$BIN" genesis gentx validator "$GENTX_STAKE" \
+    --chain-id "$CHAIN_ID" --keyring-backend "$KEYRING" --home "$HOME_DIR" \
+    >/dev/null 2>"$HOME_DIR/gentx.log"; then
+  cat "$HOME_DIR/gentx.log" >&2
+  die "gentx failed"
+fi
 
-GENTX="$(find "$HOME_DIR/config/gentx" -name 'gentx-*.json' -maxdepth 1 | head -1)"
+GENTX="$(ls "$HOME_DIR"/config/gentx/gentx-*.json 2>/dev/null | head -1)"
 [ -n "$GENTX" ] || die "gentx was not created"
 cp "$GENTX" "$HOME_DIR/gentx.json"
 
