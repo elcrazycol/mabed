@@ -2,6 +2,10 @@
 
 # Mabed
 
+[![ci](https://github.com/elcrazycol/mabed/actions/workflows/ci.yml/badge.svg)](https://github.com/elcrazycol/mabed/actions/workflows/ci.yml)
+[![license](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![testnet](https://img.shields.io/badge/testnet-live-1668ff)](https://wallet.87-232-123-210.sslip.io)
+
 **A chain for money inside apps.** Native human accounts (no seed phrases), fees in any
 asset, tokens and NFTs without writing contracts, and an SDK that ships with indexing and
 webhooks.
