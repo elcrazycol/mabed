@@ -58,7 +58,7 @@ patch_public_config() {
 
   # --- config.toml ---------------------------------------------------------
   perl -0pi -e 's|(\[rpc\]\n(?:[^\[]*?))laddr = "[^"]*"|${1}laddr = "tcp://'"$bind"':'"$RPC_PORT"'"|s' "$cfg"
-  perl -0pi -e 's|(\[rpc\]\n(?:[^\[]*?))cors_allowed_origins = \[[^\]]*\]|${1}cors_allowed_origins = ["*"]|s' "$cfg"
+  perl -0pi -e 's/^cors_allowed_origins = .*/cors_allowed_origins = ["*"]/m' "$cfg"
   perl -0pi -e 's|(\[p2p\]\n(?:[^\[]*?))laddr = "[^"]*"|${1}laddr = "tcp://'"$bind"':'"$P2P_PORT"'"|s' "$cfg"
   perl -0pi -e 's/^timeout_commit = .*/timeout_commit = "'"$TIMEOUT_COMMIT"'"/m' "$cfg"
   # Values may contain '@' and '/', so hand them to perl through the
