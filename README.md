@@ -11,13 +11,31 @@ permissioned chain with a first-class account and asset model, built so that a d
 with a side project can accept payments in an afternoon and a first-time user never has to
 learn what "gas" means.
 
-- **Status:** pre-alpha. Phases 0–4 complete; Phase 5 is in progress: a PWA
-  wallet in a separate repository, on-chain `@names`, local-key onboarding with
-  biometric unlock, contacts, QR links, payment requests and a human-readable
-  history. Protocol accounts, key rotation, fees, tokens, NFTs, app namespaces,
-  payment intents/escrow/mandates, the indexer and signed webhooks are done.
+- **Status:** pre-alpha, public testnet live. Phase 5 is complete: wallet, SDK,
+  names, payments and the public testnet bootstrap. Protocol accounts, key
+  rotation, fees, tokens, NFTs, app namespaces, payment intents/escrow/mandates,
+  the indexer and signed webhooks are done. Phase 6 passkeys and phase 7
+  hardening are next.
 - **Stack:** Cosmos SDK + CometBFT, no general VM in v1.
-- **License:** Apache-2.0 (`LICENSE` file to be added before the first public release).
+- **License:** Apache-2.0.
+
+## Live testnet
+
+- Wallet: <https://wallet.87-232-123-210.sslip.io>
+- RPC: <https://rpc.87-232-123-210.sslip.io>
+- REST: <https://rest.87-232-123-210.sslip.io>
+- Faucet: <https://faucet.87-232-123-210.sslip.io>
+- Chain ID: `mabed-testnet-1`
+
+The network currently runs one bootstrap validator. Genesis, the install scripts
+and the node-join flow are in [`testnet/`](testnet/README.md).
+
+## Repositories
+
+- [`mabed`](https://github.com/elcrazycol/mabed) — chain, indexer, SDK, dashboard, testnet.
+- [`mabed-wallet`](https://github.com/elcrazycol/mabed-wallet) — PWA wallet.
+- [`mabed-shop`](https://github.com/elcrazycol/mabed-shop) — merchant checkout demo.
+- [`mabed-game`](https://github.com/elcrazycol/mabed-game) — provably fair dice demo.
 
 ## Layout
 
@@ -28,7 +46,7 @@ docker/          Dev images for the node and the indexer
 proto/           Protobuf definitions for mabed modules
 spikes/passkey/  De-risking spike: on-chain WebAuthn/P-256 verification
 sdk-ts/          TypeScript SDK, generated from proto
-../mabed-wallet/ PWA wallet (separate repository; not part of the chain)
+../mabed-wallet/ PWA wallet (github.com/elcrazycol/mabed-wallet)
 dashboard/       Developer dashboard (tokens, NFTs, apps, webhooks)
 devnet/          Local multi-node devnet assets
 testnet/         Public testnet genesis ceremony, VPS install, node join
